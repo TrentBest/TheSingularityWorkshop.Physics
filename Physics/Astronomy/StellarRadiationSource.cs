@@ -16,6 +16,9 @@ public sealed record StellarRadiationSource
     /// <summary>Bolometric luminosity in watts.</summary>
     public double LuminosityWatts { get; }
 
+    /// <summary>Creates a point-source star with a stable identity and bolometric luminosity.</summary>
+    /// <param name="starId">Stable identifier for the radiation source.</param>
+    /// <param name="luminosityWatts">Bolometric luminosity in watts; must be finite and positive.</param>
     public StellarRadiationSource(string starId, double luminosityWatts)
     {
         if (string.IsNullOrWhiteSpace(starId))
