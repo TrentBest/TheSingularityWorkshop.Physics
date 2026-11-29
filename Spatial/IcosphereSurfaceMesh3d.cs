@@ -116,7 +116,7 @@ public sealed class IcosphereSurfaceMesh3d
         Vertices = Array.AsReadOnly(_vertices);
         TriangleIndices = Array.AsReadOnly(_triangleIndices);
         CellCenterDirections = Array.AsReadOnly(_cellCenterDirections);
-        CellAreasSquareMeters = Array.AsReadOnly(_cellAreas);
+        CellAreasSquareUnits = Array.AsReadOnly(_cellAreas);
         CellOutwardNormals = Array.AsReadOnly(_cellNormals);
         CellNeighborIndices = Array.AsReadOnly(_cellNeighbors);
 
@@ -144,7 +144,7 @@ public sealed class IcosphereSurfaceMesh3d
     /// <summary>Gets the normalized direction from the sphere center to each cell centroid.</summary>
     public IReadOnlyList<Vector3d> CellCenterDirections { get; }
     /// <summary>Gets the spherical area of each triangular cell in squared world units.</summary>
-    public IReadOnlyList<double> CellAreasSquareMeters { get; }
+    public IReadOnlyList<double> CellAreasSquareUnits { get; }
     /// <summary>Gets the outward normal of each triangle, parallel to cell order.</summary>
     public IReadOnlyList<Vector3d> CellOutwardNormals { get; }
     /// <summary>Gets three adjacent cell indices per cell, in AB, BC, CA edge order.</summary>
