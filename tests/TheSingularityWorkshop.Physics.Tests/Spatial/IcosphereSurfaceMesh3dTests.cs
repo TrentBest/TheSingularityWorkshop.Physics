@@ -26,7 +26,7 @@ public sealed class IcosphereSurfaceMesh3dTests
         const double radius = 6_371_000d;
         var mesh = IcosphereSurfaceMesh3d.Create(radius, 3);
 
-        Assert.That(mesh.Vertices.All(vertex => vertex.Magnitude == radius), Is.True);
+        Assert.That(mesh.Vertices.All(vertex => Math.Abs(vertex.Magnitude - radius) <= radius * 1e-12d), Is.True);
         Assert.That(mesh.CellCenterDirections.All(direction =>
             Math.Abs(direction.Magnitude - 1d) < 1e-12d), Is.True);
     }
