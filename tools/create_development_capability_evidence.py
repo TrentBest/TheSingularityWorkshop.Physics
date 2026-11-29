@@ -197,6 +197,7 @@ evidence = {
     },
     "policy": {"id": "physics.development-capability", "version": 1},
     "observedAtUtc": datetime.now(timezone.utc).isoformat(),
+    "status": status,
     "satisfied": status == "satisfied",
 }
 
