@@ -82,6 +82,7 @@ This is the first Physics milestone directly shaped by Gestures' Stateful IK req
 - [x] Apply explicit net energy transfers for bounded heating/cooling while rejecting invalid properties, overflow, and states below absolute zero.
 - [x] Add bounded piecewise-linear temperature-dependent heat capacity with integrated enthalpy and deterministic energy-to-temperature inversion ([temperature-dependent heat capacity](THERMODYNAMICS_TEMPERATURE_DEPENDENT_HEAT_CAPACITY.md)).
 - [x] Add one equilibrium solid/liquid phase-transition model with latent-heat accounting and focused tests ([phase change](THERMODYNAMICS_PHASE_CHANGE.md)).
+- [x] Add signed pairwise Stefan-Boltzmann exchange between two large parallel diffuse-gray surfaces, with explicit unit-view-factor and transparent-gap assumptions ([thermal radiation exchange](THERMAL_RADIATION_EXCHANGE.md)).
 - [ ] Add spatial temperature gradients, a spatial heat equation, pressure-dependent phase boundaries, and automatic conduction/phase-change coupling.
 
 ## Stage 3 — Coupled physical processes
