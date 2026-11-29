@@ -31,6 +31,7 @@ The sequence is a dependency map, not a requirement that every subsystem use the
 | Geological time, events, and voxel-volume transactions | `Physics/Geology/GeologicalEventRecord.cs`, `GeologicalVoxelVolumeRevision3d.cs` | Implemented separate geological/simulation clocks, immutable event metadata, and an in-memory optimistic transaction that commits a sparse material envelope and its complete voxel-provenance map as one revision. Not durable persistence or a geological replay executor. |
 | Radial planetary atmosphere reference profile | `Physics/Astronomy/PlanetaryAtmosphereDefinition.cs` | Implemented spherical Newtonian gravity derived from planet mass/radius, well-mixed ideal-gas composition, lapse-rate temperature, RK4 hydrostatic pressure integration, and queryable density/number-density/scale-height samples. Not a global climate or weather model. |
 | Point-source stellar irradiance | `Physics/Astronomy/StellarRadiationSource.cs`, `Physics/Astronomy/PlanetaryStellarIrradiance.cs` | Implemented explicit bolometric luminosity, inverse-square irradiance, and surface-normal cosine incidence. No stellar structure, spectrum, atmospheric transfer, or thermal budget is claimed. |
+| Pairwise thermal radiation exchange | `Physics/Thermodynamics/ThermalRadiation.cs` | Implemented signed Stefan-Boltzmann net power between two identified, large parallel diffuse-gray surfaces with unit view factor and a transparent, non-participating gap. Not atmospheric radiative transfer, finite-view-factor enclosure exchange, or a coupled surface energy solver. |
 | Atmosphere, climate, hydrology, and terrain processes | `Physics/Hydrodynamics`, `Physics/Thermodynamics`, `Physics/Energy`; books and domain documents under `docs/books` and `docs` | Reusable neighboring physics foundations and documented domain contracts exist. A coupled planetary climate/weathering/erosion/sediment system is not implemented by those documents alone. |
 
 ## What the current foundations can already do
@@ -71,6 +72,8 @@ The sequence is a dependency map, not a requirement that every subsystem use the
 7. Only then compose a planetary history generator and accelerate measured bottlenecks on GPU.
 
 ## Evidence and limitations
+
+Pairwise thermal radiation exchange is documented in `docs/THERMAL_RADIATION_EXCHANGE.md` and covered by `tests/TheSingularityWorkshop.Physics.Tests/Thermodynamics/ThermalRadiationTests.cs`.
 
 The existing terrain authoring API is documented in `docs/TERRAIN_HEIGHT_FIELD_2D.md` and tested by `tests/TheSingularityWorkshop.Physics.Tests/TerrainHeightField2DTests.cs`. The 3D material-volume contract is documented in `docs/SPARSE_MATERIAL_VOXEL_VOLUME_3D.md`. The sampled column-grid contract is documented in `docs/STRATIGRAPHIC_COLUMN_GRIDS_3D.md`. The revision-bound voxel provenance contract is documented in `docs/GEOLOGICAL_VOXEL_PROVENANCE_3D.md`; the atomic envelope/provenance transaction is documented in `docs/GEOLOGICAL_VOXEL_VOLUME_REVISION_TRANSACTIONS_3D.md`; the geological timeline payload bridge is documented in `docs/GEOLOGICAL_TIMELINE_EVENT_ADAPTER.md`. Mountain extrusion is documented by its source and tests. Geological fault, event, revision-transaction, and stratigraphic-column primitives have focused tests.
 
