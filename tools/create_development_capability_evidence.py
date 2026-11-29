@@ -51,6 +51,7 @@ required_step_outcomes = {name: step_outcomes.get(name, "skipped") for name in r
 source_files = [
     "Physics/Kinematics/PrescribedKinematicMotion.cs",
     "TheSingularityWorkshop.Physics.MicroBundles.csproj",
+    "microbundles/PrescribedKinematicMotion/microbundle.json",
 ]
 source_file_evidence = []
 for name in source_files:
