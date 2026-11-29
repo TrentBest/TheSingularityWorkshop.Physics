@@ -42,7 +42,7 @@ public sealed class IcosphereSurfaceMesh3dTests
             var neighbors = mesh.CellNeighborIndices.Skip(cell * 3).Take(3).ToArray();
             Assert.That(neighbors.Distinct().Count(), Is.EqualTo(3));
             Assert.That(neighbors.All(index => index >= 0 && index < mesh.CellCount && index != cell), Is.True);
-            Assert.That(mesh.CellAreasSquareMeters[cell], Is.GreaterThan(0d));
+            Assert.That(mesh.CellAreasSquareUnits[cell], Is.GreaterThan(0d));
         }
     }
 
@@ -53,7 +53,7 @@ public sealed class IcosphereSurfaceMesh3dTests
         var mesh = IcosphereSurfaceMesh3d.Create(radius, 4);
         var expected = 4d * Math.PI * radius * radius;
 
-        Assert.That(mesh.CellAreasSquareMeters.Sum(), Is.EqualTo(expected).Within(expected * 1e-10d));
+        Assert.That(mesh.CellAreasSquareUnits.Sum(), Is.EqualTo(expected).Within(expected * 1e-10d));
     }
 
     [Test]
