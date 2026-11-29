@@ -113,9 +113,10 @@ public sealed class PlanetaryAtmosphereDefinition
 
         var temperature = TemperatureAt(altitudeMeters);
         var pressure = SurfacePressurePascals;
-        var stepCount = (int)Math.Ceiling(altitudeMeters / integrationStepMeters);
-        if (stepCount > 2_000_000)
+        var requestedSteps = Math.Ceiling(altitudeMeters / integrationStepMeters);
+        if (!double.IsFinite(requestedSteps) || requestedSteps > 2_000_000d)
             throw new ArgumentOutOfRangeException(nameof(altitudeMeters), "Requested altitude requires too many integration steps.");
+        var stepCount = (int)requestedSteps;
         var step = stepCount == 0 ? 0d : altitudeMeters / stepCount;
         var height = 0d;
 
