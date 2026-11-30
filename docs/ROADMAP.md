@@ -74,6 +74,19 @@ See [Prescribed Kinematic Motion](PRESCRIBED_KINEMATIC_MOTION.md) and [Consumer-
 
 This is the first Physics milestone directly shaped by Gestures' Stateful IK requirements. The 1D compliant-link experiment and threshold-state monitor remain separate. Spatial value/state contracts, a translational-only 3D compliant link, a contact-observation record, sphere-sphere narrowphase, single-contact frictionless normal impulse, and bounded positional correction are implemented as separate narrow slices. They do not form a general collision or articulated solver. The bounded free rigid-body reference integrator is implemented and tested, but it does not apply forces, detect collisions, resolve contacts, model friction, or enforce constraints. Angular contact response, friction, simultaneous-contact solving, rigid-joint constraints/reaction loads, validated structural-failure behavior, and cross-package integration tests remain unimplemented. A bounded AABB sweep-and-prune broadphase exists and is tested; it returns candidate pairs and does not confirm collision.
 
+
+## Stage 1.9 — Powered flight dynamics
+
+- [x] Compose body-fixed throttle-controlled thrust, supplied world gravity, and quadratic drag relative to supplied wind into an auditable per-step force breakdown.
+- [x] Advance translational state with the existing semi-implicit Euler reference integrator and preserve deterministic immutable snapshots.
+- [x] Test thrust orientation, gravity, relative-airflow drag, wind-driven motion, repeatability, and invalid inputs.
+- [ ] Couple flight to position/time-sampled planetary atmosphere and wind fields.
+- [ ] Couple aerodynamic heating to vehicle thermal state with explicit energy accounting.
+- [ ] Add variable-mass propulsion, lift/control surfaces, and attitude dynamics only with separately validated models.
+- [ ] Validate descent and landing against analytical/reference cases before describing it as a complete planetary-entry simulation.
+
+See [Powered Flight Dynamics Stepper](POWERED_FLIGHT_DYNAMICS_STEPPER.md). This is a bounded translational reference; it does not yet model lift, variable mass, atmospheric sampling, vehicle heating, or landing response.
+
 ## Stage 2 — Material identity and energy
 
 - [ ] Define elements versus compounds, mixtures, and alloys.
