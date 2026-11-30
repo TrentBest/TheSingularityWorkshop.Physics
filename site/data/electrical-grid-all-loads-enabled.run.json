@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "modelId": "electricity.ideal-fixed-voltage-resistive-dc-grid",
+  "modelVersion": 1,
+  "status": "computed-from-physics-model",
+  "scenarioId": "all-loads-enabled",
+  "title": "All loads enabled",
+  "units": { "voltage": "V DC", "resistance": "ohm", "current": "A", "power": "W" },
+  "definition": { "busVoltageVolts": 120, "generationCapacityWatts": 1500 },
+  "observation": {
+    "demandWatts": 1800,
+    "totalCurrentAmperes": 15,
+    "remainingCapacityWatts": -300,
+    "isOverloaded": true,
+    "loads": [
+      { "id": "lighting", "isEnabled": true, "resistanceOhms": 24, "currentAmperes": 5, "powerWatts": 600 },
+      { "id": "workshop-heater", "isEnabled": true, "resistanceOhms": 12, "currentAmperes": 10, "powerWatts": 1200 }
+    ]
+  },
+  "limitations": [
+    "Ideal fixed-voltage DC bus with independent resistive loads.",
+    "No voltage droop, generator dynamics, AC behavior, protection, load shedding, thermal response, or equipment damage."
+  ]
+}
