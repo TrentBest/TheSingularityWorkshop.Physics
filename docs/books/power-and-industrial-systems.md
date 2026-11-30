@@ -24,12 +24,19 @@ The Player path is a concise interpretation of the same observations. The Worksh
 | Layer | Physics-owned source of truth | Current status |
 |---|---|---|
 | Domain behavior | Physical quantities, declared models, solver assumptions, and observations | Bounded capabilities exist; this sourcebook does not define a separate physical ruleset |
-| Digital adapter | Evaluate supported Physics models against current declared inputs and live state | The ideal fixed-voltage DC load observer is implemented in `Physics/Electricity/ElectricalGrid.cs`; a complete facility runtime, provider-binding lifecycle, and playable power-system Pages experience are not claimed |
+| Digital adapter | Evaluate supported Physics models against current declared inputs and live state | The ideal fixed-voltage DC load observer is implemented in `Physics/Electricity/ElectricalGrid.cs`; a complete facility runtime and provider-binding lifecycle are not claimed; a bounded two-scenario Pages experiment now consumes source-generated observations |
 | Tabletop adapter | Human-scale procedure calibrated from representative Physics behavior | Not calibrated or implemented for this sourcebook; no dice target or generic damage procedure is asserted |
 | Player view | Plain-language explanation of choices and observed consequences | Editorial path defined here; scenario-specific playable presentation remains future work |
-| GM / Workshop view | Full inputs, units, model boundaries, evidence, and limitations | Source and capability links are provided; a dedicated interactive inspector for this book remains future work |
+| GM / Workshop view | Full inputs, units, model boundaries, evidence, and limitations | Source and capability links are provided; the first bounded interactive inspector is implemented at `site/power.html`; full facility authoring and provider-binding inspection remain future work |
 
 The shared contracts are [SURPS Living Rulebook and Experience Standard](https://github.com/TrentBest/TheSingularityWorkshop.SingularityUniversalRoleplayingSystem/blob/development/docs/living-rulebook-standard.md) and [SURPS Behavior Model and Adapters](https://github.com/TrentBest/TheSingularityWorkshop.SingularityUniversalRoleplayingSystem/blob/development/docs/behavior-and-adapters.md). Physics owns the electrical and energy behavior. SURPS owns the shared book and adapter semantics. A scenario repository owns its fictional facility, player objectives, and presentation.
+
+
+## Interactive experiment: operate a bounded DC bus
+
+The [Power Systems experiment](../../site/power.html) lets a visitor compare two observations from the Physics-owned `ElectricalGrid.Observe` implementation. With both loads enabled, the ideal 120 V DC bus reports 15 A and 1,800 W against 1,500 W of declared capacity. Isolating the 12 Ω workshop heater leaves the 24 Ω lighting bank at 5 A and 600 W, with 900 W of declared capacity remaining.
+
+The page selects between two source-generated run records; it does not reimplement Ohm's law in browser code. The .NET generator invokes the actual Physics API, and the Pages workflow checks both committed records against fresh generator output. The experiment therefore demonstrates an evidence-backed operating choice, not a dynamic grid simulator.
 
 ## Worked example: observe a bounded DC bus
 
