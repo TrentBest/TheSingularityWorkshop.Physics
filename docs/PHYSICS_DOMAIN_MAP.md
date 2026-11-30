@@ -59,7 +59,7 @@ These are the cross-cutting foundations to establish once, then reuse:
 - **Covers:** kinematics, forces, rigid bodies, constraints, contacts, deformation, fracture, and multibody systems.
 - **Key exchanges:** momentum and energy; contact forces; constraint reactions; deformation and failure state.
 - **First usable slice:** analytical motion followed by bounded rigid-body and constraint scenarios.
-- **Current status:** bounded constant-acceleration kinematics, spatial value/state types, AABB sweep-and-prune candidate screening, sphere-sphere contact observations, single-contact frictionless normal-impulse response, positional correction, and axial spring-damper/failure primitives are implemented and tested on `development`. These are composable narrow slices, not a general rigid-body, frictional, multi-contact, or articulated solver.
+- **Current status:** bounded constant-acceleration kinematics, spatial value/state types, AABB sweep-and-prune candidate screening, sphere-sphere contact observations, single-contact frictionless normal-impulse response, positional correction, axial spring-damper/failure primitives, and a powered-flight stepper composing body-fixed thrust, supplied gravity, and quadratic relative-airflow drag are implemented and tested on `development`. These are composable narrow slices, not a general rigid-body, frictional, multi-contact, articulated, or complete aircraft/spacecraft flight solver. Powered flight still lacks lift, variable-mass propulsion, atmospheric field sampling, vehicle heating, and landing response.
 
 ### B. Thermodynamics and energy
 - **Covers:** internal energy, temperature, heat capacity, equations of state where supported, thermal equilibrium, phase change, and energy accounting.
