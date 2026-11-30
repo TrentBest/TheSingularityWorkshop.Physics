@@ -80,7 +80,8 @@ This is the first Physics milestone directly shaped by Gestures' Stateful IK req
 - [x] Compose body-fixed throttle-controlled thrust, supplied world gravity, and quadratic drag relative to supplied wind into an auditable per-step force breakdown.
 - [x] Advance translational state with the existing semi-implicit Euler reference integrator and preserve deterministic immutable snapshots.
 - [x] Test thrust orientation, gravity, relative-airflow drag, wind-driven motion, repeatability, and invalid inputs.
-- [ ] Couple flight to position/time-sampled planetary atmosphere and wind fields.
+- [x] Couple flight position to the spherical planetary atmosphere profile and derive radial gravity; caller-supplied local wind remains an explicit boundary condition.
+- [ ] Replace caller-supplied wind with position/time-sampled planetary wind fields.
 - [ ] Couple aerodynamic heating to vehicle thermal state with explicit energy accounting.
 - [ ] Add variable-mass propulsion, lift/control surfaces, and attitude dynamics only with separately validated models.
 - [ ] Validate descent and landing against analytical/reference cases before describing it as a complete planetary-entry simulation.
