@@ -12,10 +12,20 @@ namespace TheSingularityWorkshop.Physics.Dynamics;
 /// </remarks>
 public sealed record DiagonalInertia
 {
+    /// <summary>Gets the principal moment about the body-local X axis, in kg·m².</summary>
     public double Ixx { get; }
+
+    /// <summary>Gets the principal moment about the body-local Y axis, in kg·m².</summary>
     public double Iyy { get; }
+
+    /// <summary>Gets the principal moment about the body-local Z axis, in kg·m².</summary>
     public double Izz { get; }
 
+    /// <summary>Creates diagonal principal moments of inertia, each finite and positive.</summary>
+    /// <param name="ixx">Moment about the body-local X axis, in kg·m².</param>
+    /// <param name="iyy">Moment about the body-local Y axis, in kg·m².</param>
+    /// <param name="izz">Moment about the body-local Z axis, in kg·m².</param>
+    /// <exception cref="ArgumentOutOfRangeException">A moment is not finite and positive.</exception>
     public DiagonalInertia(double ixx, double iyy, double izz)
     {
         ValidatePositiveFinite(ixx, nameof(ixx));
@@ -26,9 +36,15 @@ public sealed record DiagonalInertia
         Izz = izz;
     }
 
+    /// <summary>Multiplies body-frame angular velocity by the inertia tensor.</summary>
+    /// <param name="angularVelocity">Angular velocity in radians per second.</param>
+    /// <returns>Body-frame angular momentum in kg·m²/s.</returns>
     public Vector3d Multiply(Vector3d angularVelocity) =>
         new(Ixx * angularVelocity.X, Iyy * angularVelocity.Y, Izz * angularVelocity.Z);
 
+    /// <summary>Solves the diagonal inertia equation for angular velocity.</summary>
+    /// <param name="angularMomentum">Body-frame angular momentum in kg·m²/s.</param>
+    /// <returns>Body-frame angular velocity in radians per second.</returns>
     public Vector3d Solve(Vector3d angularMomentum) =>
         new(angularMomentum.X / Ixx, angularMomentum.Y / Iyy, angularMomentum.Z / Izz);
 
@@ -49,6 +65,16 @@ public sealed record DiagonalInertia
 public static class RigidBodyWrenchIntegrator
 {
     /// <summary>Advances one fixed step using force, torque, mass, and diagonal inertia.</summary>
+    /// <param name="state">The initial rigid-body state.</param>
+    /// <param name="massKilograms">Body mass in kilograms.</param>
+    /// <param name="inertia">Constant diagonal principal inertia in kg·m².</param>
+    /// <param name="forceWorldNewtons">Net force in world coordinates, in newtons.</param>
+    /// <param name="torqueBodyNewtonMeters">Net torque in body coordinates, in newton-metres.</param>
+    /// <param name="deltaTimeSeconds">Positive fixed timestep in seconds.</param>
+    /// <returns>The rigid-body state after one integration step.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="inertia"/> is null.</exception>
+    /// <exception cref="ArgumentException"><paramref name="state"/> is invalid.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">Mass or timestep is not finite and positive.</exception>
     public static RigidBodyState Advance(
         RigidBodyState state,
         double massKilograms,
