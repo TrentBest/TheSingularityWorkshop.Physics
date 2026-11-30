@@ -48,6 +48,7 @@ The observation reports 300 W over the declared capacity. If the heater is switc
 The same inputs can be evaluated by the actual Physics API:
 
 ```csharp
+using System.Linq;
 using TheSingularityWorkshop.Physics.Electricity;
 
 var loads = new[]
