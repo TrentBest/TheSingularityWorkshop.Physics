@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using TheSingularityWorkshop.Physics.Electricity;
 
 if (args.Length is < 1 or > 2 || (args.Length == 2 && args[1] != "--check"))
@@ -60,7 +61,7 @@ foreach (var scenario in scenarios)
     var path = Path.Combine(outputDirectory, $"electrical-grid-{scenario.Id}.run.json");
     if (args.Length == 2 && args[1] == "--check")
     {
-        if (!File.Exists(path) || File.ReadAllText(path) != json)
+        if (!File.Exists(path) || !JsonNode.DeepEquals(JsonNode.Parse(File.ReadAllText(path)), JsonNode.Parse(json)))
         {
             Console.Error.WriteLine($"Electrical grid record does not match Physics output: {path}");
             return 1;
