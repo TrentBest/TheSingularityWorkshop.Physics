@@ -10,6 +10,74 @@
 
 **Status:** first sourcebook outline, grounded in existing Physics capabilities and roadmap. The book is a domain map and teaching path; it does not claim that full power plants, reactor dynamics, industrial control systems, or manufacturing lines are implemented.
 
+## How to use this book
+
+This sourcebook has two paths into the same Physics-owned behavior.
+
+- **Player path — operate and observe:** begin with the facility overview, identify what supplies and consumes energy, then try the bounded load-observation example below. Ask what changes when a load is enabled or disabled. Read the measured current, power, demand, and remaining capacity before deciding what to do next.
+- **Game Master / Workshop path — author and inspect:** use the implementation links and model limits to choose a supported facility abstraction, declare its boundary and inputs, inspect each observation, and decide which consequences the scenario owns. Do not turn a capacity warning into an invented voltage collapse, trip, fire, or equipment failure; those require separate models and explicit rules.
+
+The Player path is a concise interpretation of the same observations. The Workshop path exposes the assumptions and evidence that constrain that interpretation.
+
+## Behavior and adapter status
+
+| Layer | Physics-owned source of truth | Current status |
+|---|---|---|
+| Domain behavior | Physical quantities, declared models, solver assumptions, and observations | Bounded capabilities exist; this sourcebook does not define a separate physical ruleset |
+| Digital adapter | Evaluate supported Physics models against current declared inputs and live state | The ideal fixed-voltage DC load observer is implemented in `Physics/Electricity/ElectricalGrid.cs`; a complete facility runtime, provider-binding lifecycle, and playable power-system Pages experience are not claimed |
+| Tabletop adapter | Human-scale procedure calibrated from representative Physics behavior | Not calibrated or implemented for this sourcebook; no dice target or generic damage procedure is asserted |
+| Player view | Plain-language explanation of choices and observed consequences | Editorial path defined here; scenario-specific playable presentation remains future work |
+| GM / Workshop view | Full inputs, units, model boundaries, evidence, and limitations | Source and capability links are provided; a dedicated interactive inspector for this book remains future work |
+
+The shared contracts are [SURPS Living Rulebook and Experience Standard](https://github.com/TrentBest/TheSingularityWorkshop.SingularityUniversalRoleplayingSystem/blob/development/docs/living-rulebook-standard.md) and [SURPS Behavior Model and Adapters](https://github.com/TrentBest/TheSingularityWorkshop.SingularityUniversalRoleplayingSystem/blob/development/docs/behavior-and-adapters.md). Physics owns the electrical and energy behavior. SURPS owns the shared book and adapter semantics. A scenario repository owns its fictional facility, player objectives, and presentation.
+
+## Worked example: observe a bounded DC bus
+
+**Question:** does the declared set of resistive loads exceed the declared generation capacity?
+
+This is an analytical observation of an ideal fixed-voltage DC bus—not a transient grid simulation. Assume a 120 V nominal bus and a declared 1,500 W generation capacity. Connect two enabled resistive loads:
+
+| Load | Resistance | Current from (I=V/R) | Power from (P=VI) |
+|---|---:|---:|---:|
+| Lighting bank | 24 Ω | 5 A | 600 W |
+| Workshop heater | 12 Ω | 10 A | 1,200 W |
+| **Total** | — | **15 A** | **1,800 W** |
+
+The observation reports 300 W over the declared capacity. If the heater is switched off, its load contributes zero current and power; the remaining 600 W leaves 900 W of declared capacity. The model reports demand and capacity comparison. It does **not** predict bus-voltage droop, generator response, protective trips, load shedding, temperature rise, or equipment damage.
+
+The same inputs can be evaluated by the actual Physics API:
+
+```csharp
+using TheSingularityWorkshop.Physics.Electricity;
+
+var loads = new[]
+{
+    new ResistiveElectricalLoad("lighting", 24d),
+    new ResistiveElectricalLoad("heater", 12d),
+};
+
+var overloaded = ElectricalGrid.Observe(
+    busVoltageVolts: 120d,
+    generationCapacityWatts: 1_500d,
+    loads);
+
+var withHeaterOff = ElectricalGrid.Observe(
+    busVoltageVolts: 120d,
+    generationCapacityWatts: 1_500d,
+    loads.Select(load => load.Id == "heater"
+        ? load.WithEnabled(false)
+        : load));
+```
+
+Expected observations:
+
+- Both loads enabled: 1,800 W demand, 15 A total current, −300 W remaining capacity, `IsOverloaded == true`.
+- Heater disabled: 600 W demand, 5 A total current, 900 W remaining capacity, `IsOverloaded == false`.
+
+The evaluator sorts observations by stable load identity and rejects invalid voltage/capacity, null or duplicate load identities, and non-finite calculated results. The implementation is deliberately small: it is useful for teaching Ohm's law and capacity accounting, not for operating or validating a real electrical network.
+
+**Evidence and next gate:** [ElectricalGrid implementation](../../Physics/Electricity/ElectricalGrid.cs) · [Physics capability catalog](../PHYSICS_CAPABILITY_CATALOG.md) · [SURPS adoption issue #63](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/63). A future interactive lesson should consume a run record or the same tested evaluator, display units and model identity, and preserve the distinction between observed overload and any separately modeled consequence.
+
 ## 1. The domain
 
 Power systems convert, transfer, store, distribute, and consume energy. Industrial systems combine those processes with materials, machines, people, control systems, logistics, and time-dependent production.
