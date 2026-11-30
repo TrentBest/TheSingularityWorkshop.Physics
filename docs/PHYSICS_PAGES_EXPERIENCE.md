@@ -1,6 +1,6 @@
 # Physics Pages Experience
 
-**Status:** static client, projectile evidence inspector, terrain height-field experience, acoustic evidence card, and navigation FSM inspector implemented on `development`; automated checks are being expanded, while browser validation and publication remain outstanding. Work is tracked by [issue #53](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/53).
+**Status:** static client, projectile evidence inspector, terrain height-field experience, acoustic evidence card, navigation FSM inspector, and a source-generated electrical-grid experiment implemented on `development`; automated checks are being expanded, while browser validation and publication remain outstanding. Work is tracked by [issue #53](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/53).
 
 ## The visitor experience
 
@@ -116,6 +116,10 @@ The initial static client now lives in `site/`. Its landing page follows the evi
 - `site/data/acoustic-observation.run.json` and `site/data/acoustic-observation.svg` expose the actual `FreeFieldAcoustics.Observe` output as a source-backed gallery card. The Pages workflow compares the site record with fresh C# generator output and both SVGs with a fresh render. This is a propagation-metadata observation, not generated audio.
 - The sample selector changes the inspected record index, and the evidence inspector exposes position, velocity, units, model/schema identity, timestep, frame, and all recorded samples.
 - `.github/workflows/physics-pages.yml` reproduces projectile, terrain, and acoustic evidence with their actual .NET generators, compares generated output with canonical/site fixtures, checks JavaScript syntax and navigation tests, and packages the static site. Deployment is restricted to an explicit `workflow_dispatch` on `development`.
+
+- `site/power.html` and `site/power.js` add a bounded electrical-grid experiment. Visitors switch between two source-generated observations: all resistive loads enabled and the workshop heater isolated. The UI displays the recorded per-load current/power, aggregate demand, and remaining declared capacity; it does not calculate a second circuit model in JavaScript.
+- `tools/ElectricalGridRunRecordGenerator/` calls the actual `ElectricalGrid.Observe` API to produce both versioned scenario records. The Pages workflow checks the committed records against fresh .NET output and validates the page assets.
+- Pages deployment is gated to an explicit `workflow_dispatch` on `development`; ordinary development pushes build and validate the static artifact but do not deploy it.
 
 **Current boundary:** this is a first working implementation slice, not yet a published Pages deployment or a complete Physics atlas. The checked-in projectile record does not currently contain a unique run ID or source revision, so the site deliberately does not invent either. Provenance enrichment belongs in a future versioned run-record contract. The terrain record identifies its Physics source, focused test, and generator path; neither record claims an unrecorded source commit. Browser/device validation and the actual Pages deployment remain outstanding.
 
