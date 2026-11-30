@@ -9,7 +9,7 @@ const buttons = { enabled: document.querySelector("#normal"), isolated: document
 let records = {};
 let selected = "enabled";
 
-const number = (value, digits = 0) => Number(value).toFixed(digits).replace(/\\.?0+$/, "");
+const number = (value, digits = 0) => Number(value).toFixed(digits).replace(/\.?0+$/, "");
 const watts = value => `${number(value)} W`;
 const amps = value => `${number(value)} A`;
 
