@@ -81,13 +81,18 @@ The focused test suite checks:
 
 The repository's Physics Build and Tests workflow passed for the commit containing this slice. That verifies implementation and tests, not the real-world accuracy of an arbitrary vehicle configuration.
 
+## Planetary environment composition now available
+
+`PlanetaryFlightEnvironment.Sample` composes the existing radial atmosphere model with a world-space vehicle position and planet-center position. It derives altitude from spherical radius, samples the atmospheric state, and constructs inward radial gravity. The caller supplies local wind in the same world frame. `ToFlightDynamicsInput` then creates the density, wind, gravity, and throttle boundary conditions consumed by `FlightDynamicsStepper`.
+
+This adapter does not provide planetary rotation, wind fields, terrain elevation, latitude/longitude, weather, or a global coordinate-frame service. The atmosphere's reference surface is the mean spherical radius; a vehicle below that surface is rejected. The caller remains responsible for consistent world-frame placement and wind sampling.
+
 ## Next coupling gates
 
-1. Couple the caller-supplied environment to a versioned planetary atmosphere sample at the vehicle's position and time.
-2. Add altitude-dependent density and wind sampling with explicit coordinate frames and interpolation semantics.
-3. Couple aerodynamic heat flux to vehicle thermal state and report an energy ledger.
-4. Add variable-mass propulsion only with explicit propellant flow, exhaust velocity, and mass conservation.
-5. Add lift and attitude-control models with a declared aerodynamic validity envelope.
-6. Add terrain-relative landing and contact only after the supported contact model is sufficient for the scenario.
+1. Replace caller-supplied wind with a versioned position/time-sampled wind field and explicit interpolation semantics.
+2. Couple atmospheric entry heat flux to vehicle thermal state and report an energy ledger.
+3. Add variable-mass propulsion only with explicit propellant flow, exhaust velocity, and mass conservation.
+4. Add lift and attitude-control models with a declared aerodynamic validity envelope.
+5. Add terrain-relative landing and contact only after the supported contact model is sufficient for the scenario.
 
 A raWWar planetary descent can use this stepper as an initial deterministic translational reference, but must not present the above future couplings as already simulated.
