@@ -1,3 +1,5 @@
+import { validateElectricalGridScenarioPair } from "./power-records.js";
+
 const paths = {
   enabled: "./data/electrical-grid-all-loads-enabled.run.json",
   isolated: "./data/electrical-grid-heater-isolated.run.json"
@@ -12,6 +14,9 @@ let selected = "enabled";
 const number = (value, digits = 0) => Number(Number(value).toFixed(digits)).toString();
 const watts = value => `${number(value)} W`;
 const amps = value => `${number(value)} A`;
+const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+})[character]);
 
 function render() {
   const record = records[selected];
@@ -36,14 +41,14 @@ function render() {
     </tbody></table>`;
   evidenceHost.innerHTML = `
     <table class="data-table">
-      <tr><td>Model</td><td>${record.modelId}</td></tr>
+      <tr><td>Model</td><td>${escapeHtml(record.modelId)}</td></tr>
       <tr><td>Version</td><td>${record.modelVersion}</td></tr>
       <tr><td>Schema</td><td>${record.schemaVersion}</td></tr>
-      <tr><td>Scenario</td><td>${record.scenarioId}</td></tr>
+      <tr><td>Scenario</td><td>${escapeHtml(record.scenarioId)}</td></tr>
       <tr><td>Generation capacity</td><td>${watts(record.definition.generationCapacityWatts)}</td></tr>
       <tr><td>Capacity exceeded</td><td>${String(overloaded)}</td></tr>
     </table>
-    <p class="muted">${record.limitations.join(" ")}</p>`;
+    <p class="muted">${record.limitations.map(escapeHtml).join(" ")}</p>`;
 }
 for (const [key, button] of Object.entries(buttons)) {
   button.addEventListener("click", () => { selected = key; render(); });
@@ -54,16 +59,14 @@ async function start() {
     const entries = await Promise.all(Object.entries(paths).map(async ([key, path]) => {
       const response = await fetch(path);
       if (!response.ok) throw new Error(`Run record request failed (${response.status}): ${path}`);
-      const record = await response.json();
-      if (record.modelId !== "electricity.ideal-fixed-voltage-resistive-dc-grid" || record.status !== "computed-from-physics-model" || !Array.isArray(record.observation?.loads)) {
-        throw new Error(`Run record failed its model/schema checks: ${path}`);
-      }
-      return [key, record];
+      return [key, await response.json()];
     }));
-    records = Object.fromEntries(entries);
+    const candidateRecords = Object.fromEntries(entries);
+    validateElectricalGridScenarioPair(candidateRecords);
+    records = candidateRecords;
     render();
   } catch (error) {
-    scenarioHost.innerHTML = `<p class="notice">Physics evidence unavailable. No substitute measurements will be fabricated. ${String(error.message)}</p>`;
+    scenarioHost.innerHTML = `<p class="notice">Physics evidence unavailable. No substitute measurements will be fabricated. ${escapeHtml(error.message)}</p>`;
     loadsHost.replaceChildren();
     evidenceHost.replaceChildren();
   }
