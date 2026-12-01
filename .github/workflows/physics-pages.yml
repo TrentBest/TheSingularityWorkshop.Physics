@@ -22,6 +22,7 @@ on:
       - development
     paths:
       - "site/**"
+      - "tools/ElectricalGridRunRecordGenerator/**"
       - "docs/experiments/projectile-trajectory.run.json"
       - "docs/experiments/terrain-height-field.run.json"
       - "docs/experiments/acoustic-observation.run.json"
@@ -134,6 +135,8 @@ jobs:
           test -s site/power.js
           test -s site/data/electrical-grid-all-loads-enabled.run.json
           test -s site/data/electrical-grid-heater-isolated.run.json
+          test -s tools/ElectricalGridRunRecordGenerator/ElectricalGridRunRecordGenerator.csproj
+          test -s tools/ElectricalGridRunRecordGenerator/Program.cs
           grep -q 'type="module" src="./app.js"' site/index.html
           echo "PASS: Physics Pages static entry points are present."
 
