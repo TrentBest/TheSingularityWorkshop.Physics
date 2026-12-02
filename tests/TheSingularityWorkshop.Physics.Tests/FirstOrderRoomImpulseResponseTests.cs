@@ -61,7 +61,10 @@ public sealed class FirstOrderRoomImpulseResponseTests
 
         var response = FirstOrderRoomImpulseResponse.Create(source, listener, room);
 
+        Assert.That(response.Taps, Has.Count.EqualTo(5));
         Assert.That(response.Taps.Select(tap => tap.DelaySeconds), Is.Ordered.Ascending);
+        Assert.That(Math.Abs(response.Taps[1].DelaySeconds - response.Taps[2].DelaySeconds), Is.LessThan(1e-12));
+        Assert.That(Math.Abs(response.Taps[3].DelaySeconds - response.Taps[4].DelaySeconds), Is.LessThan(1e-12));
         Assert.That(response.Taps.Select(tap => tap.PathId),
             Is.EqualTo(new[] { "direct", "x-min", "y-min", "x-max", "y-max" }));
     }
