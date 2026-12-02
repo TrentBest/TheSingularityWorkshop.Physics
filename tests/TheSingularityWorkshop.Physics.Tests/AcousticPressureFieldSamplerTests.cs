@@ -59,8 +59,8 @@ public sealed class AcousticPressureFieldSamplerTests
         var firstPhase = Math.Atan2(first.PressurePhasor.Imaginary, first.PressurePhasor.Real);
         var secondPhase = Math.Atan2(second.PressurePhasor.Imaginary, second.PressurePhasor.Real);
 
-        Assert.That(firstPhase, Is.EqualTo(-2d * Math.PI * 100d * distance / 343d).Within(1e-12));
-        Assert.That(secondPhase, Is.EqualTo(-2d * Math.PI * 200d * distance / 343d).Within(1e-12));
+        Assert.That(firstPhase, Is.EqualTo(Math.IEEERemainder(-2d * Math.PI * 100d * distance / 343d, 2d * Math.PI)).Within(1e-12));
+        Assert.That(secondPhase, Is.EqualTo(Math.IEEERemainder(-2d * Math.PI * 200d * distance / 343d, 2d * Math.PI)).Within(1e-12));
     }
 
     [Test]
