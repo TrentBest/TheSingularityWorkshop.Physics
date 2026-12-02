@@ -207,3 +207,20 @@ This allows the experiment to expose spatial pressure maxima and nulls caused by
 **This remains a narrow steady-state single-frequency approximation, not room audio.** The current wall reflection coefficients are real, non-negative, and frequency-independent. The model does not implement transient build-up, broadband excitation, frequency-dependent complex wall response, air absorption, scattering, diffraction, transmission, higher-order reflections, reverberant decay, a measured impulse response, a time-domain waveform, binaural reception, or playback. Do not treat a static pressure grid as a signal that can be heard.
 
 The executable contract and assumptions are specified in [the bounded acoustic pressure-volume experiment](../experiments/bounded-acoustic-pressure-volume.md). The implementation is in Physics/Acoustics/AcousticPressureFieldSampler.cs, with deterministic and validation coverage in tests/TheSingularityWorkshop.Physics.Tests/AcousticPressureFieldSamplerTests.cs. Its first BenchmarkDotNet harness measures complete grid sampling at 4, 8, 16, and 32 samples per axis (64 through 32,768 points), including grid evaluation and result materialization. Performance results are pending the benchmark workflow; no throughput claim is made here.
+
+
+## Implemented increment — sparse first-order room impulse response (2026-12-02)
+
+The FirstOrderRoomImpulseResponse contract converts the existing direct and valid first-order reflected paths for one source/listener/room configuration into a deterministic, sample-rate-independent sparse response:
+
+\[
+h(t)=\sum_i g_i\,\delta(t-\tau_i)
+\]
+
+Each tap retains path identity, geometric length, propagation delay, and dimensionless pressure gain relative to the source signal at its declared reference distance. The corresponding received signal in this approximation is the sum of delayed, scaled source signals. The consumer chooses its sample rate and fractional-delay/convolution implementation.
+
+**This is an early-arrival response, not a full room impulse response.** It contains only the direct path and at most one specular reflection from each of six walls. Gains are real, frequency-independent pressure ratios. It omits diffuse/repeated reflections, frequency-dependent complex wall response, air absorption, diffraction, transmission, structural coupling, modal room resonances, reverberant decay, binaural reception, and playback. The tap list is not PCM and does not itself produce audible output.
+
+The implementation is in Physics/Acoustics/FirstOrderRoomImpulseResponse.cs, with deterministic reference coverage in tests/TheSingularityWorkshop.Physics.Tests/FirstOrderRoomImpulseResponseTests.cs. The [sparse early-reflection impulse-response experiment](../experiments/sparse-first-order-room-impulse-response.md) defines the mathematical contract and limitations.
+
+This is a meaningful bridge for SingularitySFX: a generated or captured instrument signal can be convolved with or passed through the sparse response, while Physics remains responsible only for the declared geometric/acoustic path evidence.
