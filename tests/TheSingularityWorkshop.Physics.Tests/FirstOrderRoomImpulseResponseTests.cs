@@ -49,21 +49,21 @@ public sealed class FirstOrderRoomImpulseResponseTests
     }
 
     [Test]
-    public void Create_SortsArrivalsByDelayAndRetainsStablePathOrderForTies()
+    public void Create_SortsArrivalsByDelayAndPreservesStableWallOrderForEqualDelays()
     {
         var room = new AcousticRoomBox(
             "room", new AcousticPosition3(0d, 0d, 0d), new AcousticPosition3(10d, 10d, 10d),
             xMinReflectionCoefficient: 0.4d, xMaxReflectionCoefficient: 0.4d,
-            yMinReflectionCoefficient: 0d, yMaxReflectionCoefficient: 0d,
+            yMinReflectionCoefficient: 0.4d, yMaxReflectionCoefficient: 0.4d,
             zMinReflectionCoefficient: 0d, zMaxReflectionCoefficient: 0d);
         var source = new AcousticSource("source", new AcousticPosition3(5d, 5d, 5d), 80d);
-        var listener = new AcousticListener("listener", new AcousticPosition3(4d, 5d, 5d));
+        var listener = new AcousticListener("listener", new AcousticPosition3(4d, 4d, 5d));
 
         var response = FirstOrderRoomImpulseResponse.Create(source, listener, room);
 
         Assert.That(response.Taps.Select(tap => tap.DelaySeconds), Is.Ordered.Ascending);
         Assert.That(response.Taps.Select(tap => tap.PathId),
-            Is.EqualTo(new[] { "direct", "x-min", "x-max" }));
+            Is.EqualTo(new[] { "direct", "x-min", "y-min", "x-max", "y-max" }));
     }
 
     [Test]
