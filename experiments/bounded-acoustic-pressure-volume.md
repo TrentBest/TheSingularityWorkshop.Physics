@@ -139,3 +139,10 @@ Report sample count, path evaluations, elapsed time, allocated bytes, and field 
 - **Visualize:** may display the pressure field, paths and wave/phase views, but does not become the source of acoustic truth.
 
 The first useful visual is a slice through the volume with pressure magnitude and phase shown separately. A magnitude-only heatmap is useful for locating peaks and nulls, but phase is essential to understand why they occur.
+
+
+## Next step: sparse early-arrival response
+
+The separate [sparse first-order room impulse-response experiment](sparse-first-order-room-impulse-response.md) now converts one source/listener configuration into a sample-rate-independent list of direct and first-order reflected arrivals. It retains delay and pressure gain for each path, so an audio consumer can apply those paths to a source waveform.
+
+This does not change the scope of the pressure-field sampler above: a steady-state spatial tone field remains distinct from a time-domain source signal and from the sparse early-arrival response. Neither experiment claims a full reverberant room response or audible playback.
