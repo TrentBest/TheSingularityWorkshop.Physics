@@ -43,16 +43,20 @@ test("non-finite values, unknown loads, and invalid load states are rejected", (
   assert.throws(() => validateElectricalGridRecord(invalidState, "all-loads-enabled"), /boolean/);
 });
 
-test("scenario pair rejects changed supply assumptions or unrelated load changes", () => {
+test("scenario validation rejects changed supply assumptions, invalid states, and unrelated load changes", () => {
   const changedCapacity = structuredClone(isolated);
   changedCapacity.definition.generationCapacityWatts = 1800;
   assert.throws(() => validateElectricalGridScenarioPair({ enabled, isolated: changedCapacity }), /same bus voltage/);
 
   const changedLighting = structuredClone(isolated);
   changedLighting.observation.loads[0].isEnabled = false;
-  assert.throws(() => validateElectricalGridScenarioPair({ enabled, isolated: changedLighting }), /lighting state/);
+  assert.throws(() => validateElectricalGridScenarioPair({ enabled, isolated: changedLighting }), /Heater-isolated scenario/);
 
   const heaterStillOn = structuredClone(isolated);
   heaterStillOn.observation.loads[1].isEnabled = true;
-  assert.throws(() => validateElectricalGridScenarioPair({ enabled, isolated: heaterStillOn }), /heater isolation/);
+  assert.throws(() => validateElectricalGridScenarioPair({ enabled, isolated: heaterStillOn }), /Heater-isolated scenario/);
+
+  const changedResistance = structuredClone(isolated);
+  changedResistance.observation.loads[0].resistanceOhms += 1;
+  assert.throws(() => validateElectricalGridScenarioPair({ enabled, isolated: changedResistance }), /Scenario load definitions differ/);
 });
