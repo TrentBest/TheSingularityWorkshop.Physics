@@ -342,3 +342,53 @@ public class VolumetricTerrainSurfaceBenchmarks
         return _volume.ExtractBoundarySurfaceIncremental().TriangleCount;
     }
 }
+
+
+/// <summary>
+/// Measures bounded coherent pressure-field sampling as spatial resolution increases.
+/// The measured operation includes grid creation, path evaluation, coherent phasor summation,
+/// and result materialization; setup of the room and source is excluded.
+/// </summary>
+[MemoryDiagnoser]
+[BenchmarkCategory("PHY-ACOUSTIC-PRESSURE-FIELD")]
+public class AcousticPressureFieldSamplerBenchmarks
+{
+    private TheSingularityWorkshop.Physics.Acoustics.AcousticSource _source = null!;
+    private TheSingularityWorkshop.Physics.Acoustics.AcousticRoomBox _room = null!;
+
+    [Params(4, 8, 16, 32)]
+    public int SamplesPerAxis { get; set; }
+
+    [GlobalSetup]
+    public void Setup()
+    {
+        _room = new TheSingularityWorkshop.Physics.Acoustics.AcousticRoomBox(
+            "benchmark-studio-room",
+            new TheSingularityWorkshop.Physics.Acoustics.AcousticPosition3(0d, 0d, 0d),
+            new TheSingularityWorkshop.Physics.Acoustics.AcousticPosition3(12d, 8d, 3.5d),
+            xMinReflectionCoefficient: 0.72d,
+            xMaxReflectionCoefficient: 0.72d,
+            yMinReflectionCoefficient: 0.68d,
+            yMaxReflectionCoefficient: 0.68d,
+            zMinReflectionCoefficient: 0.55d,
+            zMaxReflectionCoefficient: 0.55d);
+        _source = new TheSingularityWorkshop.Physics.Acoustics.AcousticSource(
+            "benchmark-tone-source",
+            new TheSingularityWorkshop.Physics.Acoustics.AcousticPosition3(3d, 3d, 1.5d),
+            referenceLevelDbSpl: 94d,
+            referenceDistanceMeters: 1d);
+    }
+
+    [Benchmark]
+    public int SampleCoherentPressureField()
+    {
+        var field = TheSingularityWorkshop.Physics.Acoustics.AcousticPressureFieldSampler.Sample(
+            _source,
+            _room,
+            frequencyHertz: 440d,
+            xSamples: SamplesPerAxis,
+            ySamples: SamplesPerAxis,
+            zSamples: SamplesPerAxis);
+        return field.Samples.Count;
+    }
+}
