@@ -47,15 +47,25 @@ public sealed class AcousticPressureField
         Samples = samples;
     }
 
+    /// <summary>Stable identifier of the room used for this field.</summary>
     public string RoomId { get; }
+    /// <summary>Stable identifier of the point source used for this field.</summary>
     public string SourceId { get; }
+    /// <summary>Steady-state tone frequency in hertz.</summary>
     public double FrequencyHertz { get; }
+    /// <summary>Configured sound speed in metres per second.</summary>
     public double SpeedOfSoundMetersPerSecond { get; }
+    /// <summary>Room minimum corner in metres; grid samples lie strictly inside these bounds.</summary>
     public AcousticPosition3 GridMinimum { get; }
+    /// <summary>Room maximum corner in metres; grid samples lie strictly inside these bounds.</summary>
     public AcousticPosition3 GridMaximum { get; }
+    /// <summary>Number of interior samples along the X axis.</summary>
     public int XSamples { get; }
+    /// <summary>Number of interior samples along the Y axis.</summary>
     public int YSamples { get; }
+    /// <summary>Number of interior samples along the Z axis.</summary>
     public int ZSamples { get; }
+    /// <summary>Samples in deterministic Z-major, then Y, then X order.</summary>
     public IReadOnlyList<AcousticPressureFieldSample> Samples { get; }
 }
 
