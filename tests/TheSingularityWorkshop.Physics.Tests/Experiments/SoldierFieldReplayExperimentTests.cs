@@ -8,7 +8,10 @@ namespace TheSingularityWorkshop.Physics.Tests.Experiments;
 [TestFixture]
 public sealed class SoldierFieldReplayExperimentTests
 {
-    private static SoldierFieldExperimentConfiguration Configuration() => new(
+    private static SoldierFieldExperimentConfiguration Configuration(
+        long initialStepIndex = 0,
+        double initialElapsedTimeSeconds = 0d,
+        double deltaTimeSeconds = 0.1d) => new(
         "soldier-field-replay-test-v1",
         entityCount: 4,
         formationOriginMetres: Vector3d.Zero,
@@ -18,7 +21,9 @@ public sealed class SoldierFieldReplayExperimentTests
         impulseCenterMetres: new Vector3d(2d, 0d, 0d),
         impulseRadiusMetres: 0.1d,
         impulseNewtonSeconds: new Vector3d(4d, 0d, 0d),
-        deltaTimeSeconds: 0.1d);
+        deltaTimeSeconds: deltaTimeSeconds,
+        initialStepIndex: initialStepIndex,
+        initialElapsedTimeSeconds: initialElapsedTimeSeconds);
 
     [Test]
     public void Run_ReplaysFixedStepsAndAppliesImpulseOnlyToInitialVariantState()
@@ -77,6 +82,26 @@ public sealed class SoldierFieldReplayExperimentTests
                 SoldierFieldReplayExperiment.Run(Configuration(), stepCount: 0));
             Assert.Throws<ArgumentOutOfRangeException>(() =>
                 SoldierFieldReplayExperiment.Run(Configuration(), stepCount: 10_001));
+        });
+    }
+
+    [Test]
+    public void Run_RejectsLogicalStepAndElapsedTimeOverflowOrStagnation()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                SoldierFieldReplayExperiment.Run(
+                    Configuration(initialStepIndex: long.MaxValue), stepCount: 1));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                SoldierFieldReplayExperiment.Run(
+                    Configuration(initialElapsedTimeSeconds: double.MaxValue), stepCount: 1));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                SoldierFieldReplayExperiment.Run(
+                    Configuration(initialElapsedTimeSeconds: 1e20), stepCount: 1));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                SoldierFieldReplayExperiment.Run(
+                    Configuration(deltaTimeSeconds: double.MaxValue), stepCount: 2));
         });
     }
 

@@ -139,6 +139,14 @@ public static class SoldierFieldReplayExperiment
         ArgumentNullException.ThrowIfNull(configuration);
         if (stepCount is < 1 or > 10_000)
             throw new ArgumentOutOfRangeException(nameof(stepCount), "Replay step count must be within [1, 10000].");
+        if (configuration.InitialStepIndex > long.MaxValue - stepCount)
+            throw new ArgumentOutOfRangeException(nameof(configuration), "Replay would overflow the logical step index.");
+        var finalElapsedTimeSeconds = configuration.InitialElapsedTimeSeconds +
+            (configuration.DeltaTimeSeconds * stepCount);
+        if (!double.IsFinite(finalElapsedTimeSeconds) ||
+            configuration.InitialElapsedTimeSeconds + configuration.DeltaTimeSeconds <=
+            configuration.InitialElapsedTimeSeconds)
+            throw new ArgumentOutOfRangeException(nameof(configuration), "Replay elapsed time must remain finite and advance on every step.");
 
         var definitions = new Dictionary<string, CpuWorldBodyDefinition>(StringComparer.Ordinal);
         var baselineBodies = new CpuWorldBody[configuration.EntityCount];
