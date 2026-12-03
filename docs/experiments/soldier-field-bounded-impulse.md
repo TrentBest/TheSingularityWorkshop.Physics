@@ -16,6 +16,6 @@ The checked-in [run record](soldier-field-bounded-impulse.run.json) is regenerat
 
 ## Interpretation boundary
 
-The impulse is a declared instantaneous external event. It is not derived from detonation, blast pressure, propagation, fragment trajectories, thermal transfer, or any real-world weapon model. Bodies are abstract test instruments, not biological or tactical entities. The experiment makes no injury or lethality claims.
+The impulse is a declared instantaneous external event applied through Physics' reusable `LinearImpulseApplier` contract, which implements the impulse-momentum state transition and preserves pose, angular velocity, and logical time. It is not derived from detonation, blast pressure, propagation, fragment trajectories, thermal transfer, or any real-world weapon model. Bodies are abstract test instruments, not biological or tactical entities. The experiment makes no injury or lethality claims.
 
 The world stepper remains sphere-only and retains its documented limitations: discrete endpoint narrowphase, frictionless translational response, no angular contact response, no persistent contacts, and no simultaneous multi-contact solver. This initial formation is deliberately sparse so the experiment does not depend on unsupported contact graphs.
