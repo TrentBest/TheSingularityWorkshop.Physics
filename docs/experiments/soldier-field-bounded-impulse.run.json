@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "modelId": "experiments.soldier-field-bounded-impulse",
+  "modelVersion": 1,
+  "status": "computed",
+  "units": {
+    "length": "m",
+    "mass": "kg",
+    "time": "s",
+    "velocity": "m/s",
+    "impulse": "N*s",
+    "energy": "J"
+  },
+  "definition": {
+    "scenarioId": "soldier-field-line-formation-v1",
+    "entityCount": 5,
+    "formation": {
+      "type": "deterministic-x-axis-line",
+      "originMetres": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "spacingMetres": 2,
+      "minimumMetres": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "maximumMetres": {
+        "x": 8,
+        "y": 0,
+        "z": 0
+      },
+      "sphereRadiusMetres": 0.25,
+      "massKilograms": 2
+    },
+    "impulseField": {
+      "type": "uniform-instantaneous-external-impulse-within-centre-radius",
+      "centreMetres": {
+        "x": 4,
+        "y": 0,
+        "z": 0
+      },
+      "radiusMetres": 2.1,
+      "impulseNewtonSeconds": {
+        "x": 4,
+        "y": 0,
+        "z": 0
+      },
+      "selectionRule": "body-centre distance less than or equal to radius",
+      "velocityChangeRule": "delta-v = impulse / mass"
+    },
+    "deltaTimeSeconds": 0.1,
+    "initialStepIndex": 0,
+    "initialElapsedTimeSeconds": 0
+  },
+  "result": {
+    "impulseAppliedEntityCount": 3,
+    "baselineContactCount": 0,
+    "variantContactCount": 0,
+    "baselineKineticEnergyJoules": 0,
+    "variantKineticEnergyJoules": 12,
+    "entities": [
+      {
+        "bodyId": "dummy-0000",
+        "initialPositionMetres": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "impulseApplied": false,
+        "appliedImpulseNewtonSeconds": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "baselinePositionMetres": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "variantPositionMetres": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "baselineVelocityMetresPerSecond": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "variantVelocityMetresPerSecond": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "bodyId": "dummy-0001",
+        "initialPositionMetres": {
+          "x": 2,
+          "y": 0,
+          "z": 0
+        },
+        "impulseApplied": true,
+        "appliedImpulseNewtonSeconds": {
+          "x": 4,
+          "y": 0,
+          "z": 0
+        },
+        "baselinePositionMetres": {
+          "x": 2,
+          "y": 0,
+          "z": 0
+        },
+        "variantPositionMetres": {
+          "x": 2.2,
+          "y": 0,
+          "z": 0
+        },
+        "baselineVelocityMetresPerSecond": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "variantVelocityMetresPerSecond": {
+          "x": 2,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "bodyId": "dummy-0002",
+        "initialPositionMetres": {
+          "x": 4,
+          "y": 0,
+          "z": 0
+        },
+        "impulseApplied": true,
+        "appliedImpulseNewtonSeconds": {
+          "x": 4,
+          "y": 0,
+          "z": 0
+        },
+        "baselinePositionMetres": {
+          "x": 4,
+          "y": 0,
+          "z": 0
+        },
+        "variantPositionMetres": {
+          "x": 4.2,
+          "y": 0,
+          "z": 0
+        },
+        "baselineVelocityMetresPerSecond": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "variantVelocityMetresPerSecond": {
+          "x": 2,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "bodyId": "dummy-0003",
+        "initialPositionMetres": {
+          "x": 6,
+          "y": 0,
+          "z": 0
+        },
+        "impulseApplied": true,
+        "appliedImpulseNewtonSeconds": {
+          "x": 4,
+          "y": 0,
+          "z": 0
+        },
+        "baselinePositionMetres": {
+          "x": 6,
+          "y": 0,
+          "z": 0
+        },
+        "variantPositionMetres": {
+          "x": 6.2,
+          "y": 0,
+          "z": 0
+        },
+        "baselineVelocityMetresPerSecond": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "variantVelocityMetresPerSecond": {
+          "x": 2,
+          "y": 0,
+          "z": 0
+        }
+      },
+      {
+        "bodyId": "dummy-0004",
+        "initialPositionMetres": {
+          "x": 8,
+          "y": 0,
+          "z": 0
+        },
+        "impulseApplied": false,
+        "appliedImpulseNewtonSeconds": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "baselinePositionMetres": {
+          "x": 8,
+          "y": 0,
+          "z": 0
+        },
+        "variantPositionMetres": {
+          "x": 8,
+          "y": 0,
+          "z": 0
+        },
+        "baselineVelocityMetresPerSecond": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "variantVelocityMetresPerSecond": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "Abstract instrumented sphere bodies only; no biological or tactical entities.",
+    "The configured impulse is an instantaneous external event, not a blast-pressure or detonation model.",
+    "No propagation, pressure field, fragments, thermal exposure, injury, or real-world weapon behavior.",
+    "Both baseline and variant use the deterministic CPU sphere-world stepper and inherit its documented contact and integration limitations."
+  ]
+}
