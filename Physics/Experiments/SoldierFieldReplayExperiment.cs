@@ -143,7 +143,6 @@ public static class SoldierFieldReplayExperiment
         var definitions = new Dictionary<string, CpuWorldBodyDefinition>(StringComparer.Ordinal);
         var baselineBodies = new CpuWorldBody[configuration.EntityCount];
         var variantBodies = new CpuWorldBody[configuration.EntityCount];
-        var initialPositions = new Vector3d[configuration.EntityCount];
         var impulseSelected = new bool[configuration.EntityCount];
         var appliedImpulses = new Vector3d[configuration.EntityCount];
 
@@ -166,7 +165,6 @@ public static class SoldierFieldReplayExperiment
             variantBodies[i] = new CpuWorldBody(
                 definition,
                 LinearImpulseApplier.Apply(initialState, configuration.MassKilograms, impulse));
-            initialPositions[i] = position;
             impulseSelected[i] = selected;
             appliedImpulses[i] = impulse;
         }

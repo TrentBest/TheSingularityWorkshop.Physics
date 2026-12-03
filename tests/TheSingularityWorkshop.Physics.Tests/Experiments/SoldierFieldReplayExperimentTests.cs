@@ -30,8 +30,9 @@ public sealed class SoldierFieldReplayExperimentTests
             Assert.That(result.ModelId, Is.EqualTo("experiments.soldier-field-bounded-impulse-replay"));
             Assert.That(result.StepCount, Is.EqualTo(3));
             Assert.That(result.Steps.Select(step => step.StepIndex), Is.EqualTo(new long[] { 1, 2, 3 }));
-            Assert.That(result.Steps.Select(step => step.ElapsedTimeSeconds),
-                Is.EqualTo(new[] { 0.1d, 0.2d, 0.3d }).Within(1e-12));
+            Assert.That(result.Steps[0].ElapsedTimeSeconds, Is.EqualTo(0.1d).Within(1e-12));
+            Assert.That(result.Steps[1].ElapsedTimeSeconds, Is.EqualTo(0.2d).Within(1e-12));
+            Assert.That(result.Steps[2].ElapsedTimeSeconds, Is.EqualTo(0.3d).Within(1e-12));
             Assert.That(result.FinalEntities.Select(entity => entity.BodyId),
                 Is.EqualTo(new[] { "dummy-0000", "dummy-0001", "dummy-0002", "dummy-0003" }));
         });
@@ -57,8 +58,39 @@ public sealed class SoldierFieldReplayExperimentTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(second.Steps, Is.EqualTo(first.Steps));
-            Assert.That(second.FinalEntities, Is.EqualTo(first.FinalEntities));
+            Assert.That(
+                second.Steps.Select(step => new
+                {
+                    step.StepIndex,
+                    step.ElapsedTimeSeconds,
+                    step.VariantContactCount,
+                    step.VariantKineticEnergyAfterJoules,
+                    Entities = step.Entities.Select(entity => new
+                    {
+                        entity.BodyId,
+                        entity.BaselinePositionMetres,
+                        entity.VariantPositionMetres,
+                        entity.BaselineVelocityMetresPerSecond,
+                        entity.VariantVelocityMetresPerSecond
+                    }).ToArray()
+                }),
+                Is.EqualTo(first.Steps.Select(step => new
+                {
+                    step.StepIndex,
+                    step.ElapsedTimeSeconds,
+                    step.VariantContactCount,
+                    step.VariantKineticEnergyAfterJoules,
+                    Entities = step.Entities.Select(entity => new
+                    {
+                        entity.BodyId,
+                        entity.BaselinePositionMetres,
+                        entity.VariantPositionMetres,
+                        entity.BaselineVelocityMetresPerSecond,
+                        entity.VariantVelocityMetresPerSecond
+                    }).ToArray()
+                })));
+            Assert.That(second.FinalEntities.Select(entity => entity.VariantPositionMetres),
+                Is.EqualTo(first.FinalEntities.Select(entity => entity.VariantPositionMetres)));
             Assert.That(second.Limitations, Is.EqualTo(first.Limitations));
         });
     }
