@@ -228,16 +228,13 @@ public static class SoldierFieldExperiment
                 new Vector3d(i * configuration.SpacingMetres, 0d, 0d);
             var selected = Vector3d.Distance(position, configuration.ImpulseCenterMetres) <= configuration.ImpulseRadiusMetres;
             var impulse = selected ? configuration.ImpulseNewtonSeconds : Vector3d.Zero;
-            var initialVelocity = impulse / configuration.MassKilograms;
-
             var definition = new CpuWorldBodyDefinition(
                 id, configuration.MassKilograms, configuration.SphereRadiusMetres, Vector3d.Zero);
             var baselineState = new RigidBodyState(
                 id, new Pose3d(position, Quaterniond.Identity), Vector3d.Zero, Vector3d.Zero,
                 configuration.InitialStepIndex, configuration.InitialElapsedTimeSeconds);
-            var variantState = new RigidBodyState(
-                id, new Pose3d(position, Quaterniond.Identity), initialVelocity, Vector3d.Zero,
-                configuration.InitialStepIndex, configuration.InitialElapsedTimeSeconds);
+            var variantState = LinearImpulseApplier.Apply(
+                baselineState, configuration.MassKilograms, impulse);
 
             definitions[i] = new CpuWorldBody(definition, baselineState);
             variantInputs[i] = new CpuWorldBody(definition, variantState);
