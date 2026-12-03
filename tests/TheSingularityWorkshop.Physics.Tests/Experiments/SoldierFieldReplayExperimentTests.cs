@@ -1,3 +1,4 @@
+using System.Text.Json;
 using NUnit.Framework;
 using TheSingularityWorkshop.Physics.Experiments;
 using TheSingularityWorkshop.Physics.Spatial;
@@ -59,36 +60,8 @@ public sealed class SoldierFieldReplayExperimentTests
         Assert.Multiple(() =>
         {
             Assert.That(
-                second.Steps.Select(step => new
-                {
-                    step.StepIndex,
-                    step.ElapsedTimeSeconds,
-                    step.VariantContactCount,
-                    step.VariantKineticEnergyAfterJoules,
-                    Entities = step.Entities.Select(entity => new
-                    {
-                        entity.BodyId,
-                        entity.BaselinePositionMetres,
-                        entity.VariantPositionMetres,
-                        entity.BaselineVelocityMetresPerSecond,
-                        entity.VariantVelocityMetresPerSecond
-                    }).ToArray()
-                }),
-                Is.EqualTo(first.Steps.Select(step => new
-                {
-                    step.StepIndex,
-                    step.ElapsedTimeSeconds,
-                    step.VariantContactCount,
-                    step.VariantKineticEnergyAfterJoules,
-                    Entities = step.Entities.Select(entity => new
-                    {
-                        entity.BodyId,
-                        entity.BaselinePositionMetres,
-                        entity.VariantPositionMetres,
-                        entity.BaselineVelocityMetresPerSecond,
-                        entity.VariantVelocityMetresPerSecond
-                    }).ToArray()
-                })));
+                JsonSerializer.Serialize(second.Steps),
+                Is.EqualTo(JsonSerializer.Serialize(first.Steps)));
             Assert.That(second.FinalEntities.Select(entity => entity.VariantPositionMetres),
                 Is.EqualTo(first.FinalEntities.Select(entity => entity.VariantPositionMetres)));
             Assert.That(second.Limitations, Is.EqualTo(first.Limitations));
