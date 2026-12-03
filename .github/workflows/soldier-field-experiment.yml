@@ -5,7 +5,9 @@ on:
     branches: [development]
     paths:
       - "Physics/Experiments/SoldierFieldExperiment.cs"
+      - "Physics/Dynamics/LinearImpulseApplier.cs"
       - "tests/TheSingularityWorkshop.Physics.Tests/Experiments/SoldierFieldExperimentTests.cs"
+      - "tests/TheSingularityWorkshop.Physics.Tests/Dynamics/LinearImpulseApplierTests.cs"
       - "tools/SoldierFieldRunRecordGenerator/**"
       - "docs/experiments/soldier-field-bounded-impulse.run.json"
       - ".github/workflows/soldier-field-experiment.yml"
