@@ -15,7 +15,6 @@ namespace TheSingularityWorkshop.Physics.Experiments;
 public sealed record SoldierFieldExperimentConfiguration
 {
     /// <summary>Gets the stable scenario identity.</summary>
-    /// <summary>Gets the stable scenario identity.</summary>
     public string ScenarioId { get; }
     /// <summary>Gets the number of abstract instrumented bodies in the formation.</summary>
     public int EntityCount { get; }
@@ -34,7 +33,6 @@ public sealed record SoldierFieldExperimentConfiguration
     /// <summary>Gets the instantaneous external impulse vector applied to each selected body in newton-seconds.</summary>
     public Vector3d ImpulseNewtonSeconds { get; }
     /// <summary>Gets the fixed timestep used for both world executions in seconds.</summary>
-    /// <summary>Gets the fixed world timestep in seconds.</summary>
     public double DeltaTimeSeconds { get; }
     /// <summary>Gets the shared initial logical step index.</summary>
     public long InitialStepIndex { get; }
@@ -42,6 +40,18 @@ public sealed record SoldierFieldExperimentConfiguration
     public double InitialElapsedTimeSeconds { get; }
 
     /// <summary>Creates a validated deterministic formation and bounded impulse scenario.</summary>
+    /// <param name="scenarioId">Stable scenario identity.</param>
+    /// <param name="entityCount">Number of abstract instrumented sphere bodies.</param>
+    /// <param name="formationOriginMetres">World-frame position of the first body in metres.</param>
+    /// <param name="spacingMetres">Centre-to-centre spacing along positive X in metres.</param>
+    /// <param name="massKilograms">Common positive body mass in kilograms.</param>
+    /// <param name="sphereRadiusMetres">Common positive sphere radius in metres.</param>
+    /// <param name="impulseCenterMetres">World-frame centre of the bounded selection region in metres.</param>
+    /// <param name="impulseRadiusMetres">Non-negative inclusive selection radius in metres.</param>
+    /// <param name="impulseNewtonSeconds">Non-zero external impulse applied to each selected body.</param>
+    /// <param name="deltaTimeSeconds">Positive fixed timestep in seconds.</param>
+    /// <param name="initialStepIndex">Shared initial logical step index.</param>
+    /// <param name="initialElapsedTimeSeconds">Shared initial elapsed logical time in seconds.</param>
     public SoldierFieldExperimentConfiguration(
         string scenarioId,
         int entityCount,
@@ -95,22 +105,55 @@ public sealed record SoldierFieldExperimentConfiguration
 }
 
 /// <summary>Per-entity comparison from the baseline and bounded-impulse runs.</summary>
-public sealed record SoldierFieldEntityObservation(
-    string BodyId,
-    Vector3d InitialPositionMetres,
-    bool ImpulseApplied,
-    Vector3d AppliedImpulseNewtonSeconds,
-    Vector3d BaselinePositionMetres,
-    Vector3d VariantPositionMetres,
-    Vector3d BaselineVelocityMetresPerSecond,
-    Vector3d VariantVelocityMetresPerSecond);
+public sealed record SoldierFieldEntityObservation
+{
+    /// <summary>Gets the stable body identity.</summary>
+    public string BodyId { get; }
+    /// <summary>Gets the body's initial world-frame position in metres.</summary>
+    public Vector3d InitialPositionMetres { get; }
+    /// <summary>Gets whether the body's centre was inside the bounded impulse selection region.</summary>
+    public bool ImpulseApplied { get; }
+    /// <summary>Gets the external impulse applied to this body in newton-seconds.</summary>
+    public Vector3d AppliedImpulseNewtonSeconds { get; }
+    /// <summary>Gets the final no-effect baseline position in metres.</summary>
+    public Vector3d BaselinePositionMetres { get; }
+    /// <summary>Gets the final impulse-variant position in metres.</summary>
+    public Vector3d VariantPositionMetres { get; }
+    /// <summary>Gets the final no-effect baseline velocity in metres per second.</summary>
+    public Vector3d BaselineVelocityMetresPerSecond { get; }
+    /// <summary>Gets the final impulse-variant velocity in metres per second.</summary>
+    public Vector3d VariantVelocityMetresPerSecond { get; }
+
+    /// <summary>Creates one immutable per-entity baseline/variant comparison.</summary>
+    public SoldierFieldEntityObservation(
+        string bodyId,
+        Vector3d initialPositionMetres,
+        bool impulseApplied,
+        Vector3d appliedImpulseNewtonSeconds,
+        Vector3d baselinePositionMetres,
+        Vector3d variantPositionMetres,
+        Vector3d baselineVelocityMetresPerSecond,
+        Vector3d variantVelocityMetresPerSecond)
+    {
+        BodyId = bodyId;
+        InitialPositionMetres = initialPositionMetres;
+        ImpulseApplied = impulseApplied;
+        AppliedImpulseNewtonSeconds = appliedImpulseNewtonSeconds;
+        BaselinePositionMetres = baselinePositionMetres;
+        VariantPositionMetres = variantPositionMetres;
+        BaselineVelocityMetresPerSecond = baselineVelocityMetresPerSecond;
+        VariantVelocityMetresPerSecond = variantVelocityMetresPerSecond;
+    }
+}
 
 /// <summary>Immutable output from both production-stepper executions.</summary>
 public sealed class SoldierFieldExperimentResult
 {
+    /// <summary>Gets the stable scenario identity.</summary>
     public string ScenarioId { get; }
     /// <summary>Gets the deterministic CPU world-step model identity.</summary>
     public string ModelId { get; }
+    /// <summary>Gets the fixed world timestep in seconds.</summary>
     public double DeltaTimeSeconds { get; }
     /// <summary>Gets the minimum corner of the line-formation bounds in metres.</summary>
     public Vector3d FormationMinimumMetres { get; }
@@ -166,6 +209,8 @@ public sealed class SoldierFieldExperimentResult
 public static class SoldierFieldExperiment
 {
     /// <summary>Executes the baseline and bounded-impulse variant through the production deterministic CPU world stepper.</summary>
+    /// <param name="configuration">Validated formation, impulse, and timestep inputs.</param>
+    /// <returns>Immutable per-entity observations and aggregate baseline/variant metrics.</returns>
     public static SoldierFieldExperimentResult Run(SoldierFieldExperimentConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(configuration);
