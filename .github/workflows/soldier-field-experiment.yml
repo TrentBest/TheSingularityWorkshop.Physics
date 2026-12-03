@@ -36,10 +36,19 @@ jobs:
           dotnet-version: 10.0.x
       - name: Run focused experiment tests
         run: dotnet test tests/TheSingularityWorkshop.Physics.Tests/TheSingularityWorkshop.Physics.Tests.csproj --configuration Release --filter FullyQualifiedName~SoldierField
-      - name: Reproduce checked-in run record
+      - name: Reproduce checked-in one-step run record
         run: dotnet run --project tools/SoldierFieldRunRecordGenerator/SoldierFieldRunRecordGenerator.csproj --configuration Release -- docs/experiments/soldier-field-bounded-impulse.run.json --check
-      - name: Upload executable experiment record
+      - name: Generate deterministic five-step replay record twice
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet run --project tools/SoldierFieldRunRecordGenerator/SoldierFieldRunRecordGenerator.csproj --configuration Release -- "$RUNNER_TEMP/soldier-field-replay.json" --replay 5
+          dotnet run --project tools/SoldierFieldRunRecordGenerator/SoldierFieldRunRecordGenerator.csproj --configuration Release -- "$RUNNER_TEMP/soldier-field-replay-repeat.json" --replay 5
+          cmp "$RUNNER_TEMP/soldier-field-replay.json" "$RUNNER_TEMP/soldier-field-replay-repeat.json"
+      - name: Upload executable experiment records
         uses: actions/upload-artifact@v7
         with:
           name: soldier-field-bounded-impulse-run-record
-          path: docs/experiments/soldier-field-bounded-impulse.run.json
+          path: |
+            docs/experiments/soldier-field-bounded-impulse.run.json
+            ${{ runner.temp }}/soldier-field-replay.json

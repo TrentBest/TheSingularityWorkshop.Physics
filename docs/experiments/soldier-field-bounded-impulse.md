@@ -9,10 +9,10 @@ This experiment compares a no-effect baseline with one explicitly declared, boun
 - Field selection: body-centre distance from (4, 0, 0) m is less than or equal to 2.1 m.
 - Applied event: each selected body receives the same instantaneous external impulse vector (4, 0, 0) N·s.
 - Initial velocity change: impulse divided by mass, producing 2 m/s in +X for selected bodies.
-- Time integration: the initial slice advances one 0.1 s step; the replay extension composes a configurable sequence of 0.1 s steps.
-- Evidence: per-entity baseline/variant positions and velocities, per-step contact counts, momentum residuals, and kinetic-energy accounting are exposed by the C# experiments.
+- Time integration: the original checked-in fixture advances one 0.1 s step; the replay evidence advances five 0.1 s steps.
+- Evidence: per-entity baseline/variant positions and velocities, per-step contact counts, momentum residuals, and kinetic-energy accounting are emitted from the C# experiments.
 
-The checked-in [run record](soldier-field-bounded-impulse.run.json) reproduces the initial one-step fixture. The replay API emits ordered per-step observations for deterministic multi-step runs; CI validates the focused replay tests as part of the experiment workflow. Neither path performs browser-side simulation.
+The checked-in [run record](soldier-field-bounded-impulse.run.json) remains the reproducible one-step fixture. CI also generates a five-step replay record directly from `SoldierFieldReplayExperiment`, generates it twice, byte-compares the outputs, and uploads the replay JSON as an artifact. Neither path performs browser-side simulation.
 
 ## Replay semantics
 
