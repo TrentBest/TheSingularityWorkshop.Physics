@@ -1,0 +1,39 @@
+name: Soldier-field experiment evidence
+
+on:
+  push:
+    branches: [development]
+    paths:
+      - "Physics/Experiments/SoldierFieldExperiment.cs"
+      - "tests/TheSingularityWorkshop.Physics.Tests/Experiments/SoldierFieldExperimentTests.cs"
+      - "tools/SoldierFieldRunRecordGenerator/**"
+      - "docs/experiments/soldier-field-bounded-impulse.run.json"
+      - ".github/workflows/soldier-field-experiment.yml"
+  pull_request:
+    paths:
+      - "Physics/Experiments/SoldierFieldExperiment.cs"
+      - "tests/TheSingularityWorkshop.Physics.Tests/Experiments/SoldierFieldExperimentTests.cs"
+      - "tools/SoldierFieldRunRecordGenerator/**"
+      - "docs/experiments/soldier-field-bounded-impulse.run.json"
+      - ".github/workflows/soldier-field-experiment.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Run focused experiment tests
+        run: dotnet test tests/TheSingularityWorkshop.Physics.Tests/TheSingularityWorkshop.Physics.Tests.csproj --configuration Release --filter FullyQualifiedName~SoldierFieldExperimentTests
+      - name: Reproduce checked-in run record
+        run: dotnet run --project tools/SoldierFieldRunRecordGenerator/SoldierFieldRunRecordGenerator.csproj --configuration Release -- docs/experiments/soldier-field-bounded-impulse.run.json --check
+      - name: Upload executable experiment record
+        uses: actions/upload-artifact@v7
+        with:
+          name: soldier-field-bounded-impulse-run-record
+          path: docs/experiments/soldier-field-bounded-impulse.run.json
