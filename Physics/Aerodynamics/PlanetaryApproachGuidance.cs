@@ -3,26 +3,37 @@ namespace TheSingularityWorkshop.Physics.Aerodynamics;
 /// <summary>Discrete gates in a planetary shuttle arrival profile.</summary>
 public enum PlanetaryApproachPhase
 {
+    /// <summary>Descent from the initial orbital approach.</summary>
     OrbitalDescent,
+    /// <summary>Passage into the atmosphere and its increasing aerodynamic loads.</summary>
     AtmosphericEntry,
+    /// <summary>Transition through the cloud layer toward visual terrain references.</summary>
     CloudBreak,
+    /// <summary>Acquisition of terrain-relative approach references.</summary>
     TerrainAcquisition,
+    /// <summary>Controlled approach toward the landing area.</summary>
     FinalApproach,
+    /// <summary>Touchdown gate; contact dynamics are handled separately.</summary>
     Touchdown
 }
 
 /// <summary>Authority permitted to issue flight guidance for the current step.</summary>
 public enum FlightGuidanceAuthority
 {
+    /// <summary>Human pilot retains actuator authority.</summary>
     Manual,
+    /// <summary>Guidance policy may issue bounded normalized commands.</summary>
     Autopilot
 }
 
 /// <summary>Non-actuating guidance disposition for the observed approach state.</summary>
 public enum PlanetaryApproachDisposition
 {
+    /// <summary>Continue the current approach profile.</summary>
     Continue,
+    /// <summary>Abort the approach and enter a separately implemented recovery procedure.</summary>
     AbortAndRecover,
+    /// <summary>Profile reached its touchdown gate; this does not resolve physical contact.</summary>
     TouchdownReady
 }
 
