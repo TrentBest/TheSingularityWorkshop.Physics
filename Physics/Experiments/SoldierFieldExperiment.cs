@@ -14,19 +14,34 @@ namespace TheSingularityWorkshop.Physics.Experiments;
 /// </remarks>
 public sealed record SoldierFieldExperimentConfiguration
 {
+    /// <summary>Gets the stable scenario identity.</summary>
+    /// <summary>Gets the stable scenario identity.</summary>
     public string ScenarioId { get; }
+    /// <summary>Gets the number of abstract instrumented bodies in the formation.</summary>
     public int EntityCount { get; }
+    /// <summary>Gets the first body's world-frame formation position in metres.</summary>
     public Vector3d FormationOriginMetres { get; }
+    /// <summary>Gets the centre-to-centre spacing along the positive X axis in metres.</summary>
     public double SpacingMetres { get; }
+    /// <summary>Gets the common body mass in kilograms.</summary>
     public double MassKilograms { get; }
+    /// <summary>Gets the common spherical collision radius in metres.</summary>
     public double SphereRadiusMetres { get; }
+    /// <summary>Gets the world-frame centre of the bounded impulse selection region in metres.</summary>
     public Vector3d ImpulseCenterMetres { get; }
+    /// <summary>Gets the inclusive body-centre selection radius in metres.</summary>
     public double ImpulseRadiusMetres { get; }
+    /// <summary>Gets the instantaneous external impulse vector applied to each selected body in newton-seconds.</summary>
     public Vector3d ImpulseNewtonSeconds { get; }
+    /// <summary>Gets the fixed timestep used for both world executions in seconds.</summary>
+    /// <summary>Gets the fixed world timestep in seconds.</summary>
     public double DeltaTimeSeconds { get; }
+    /// <summary>Gets the shared initial logical step index.</summary>
     public long InitialStepIndex { get; }
+    /// <summary>Gets the shared initial elapsed logical time in seconds.</summary>
     public double InitialElapsedTimeSeconds { get; }
 
+    /// <summary>Creates a validated deterministic formation and bounded impulse scenario.</summary>
     public SoldierFieldExperimentConfiguration(
         string scenarioId,
         int entityCount,
@@ -94,15 +109,24 @@ public sealed record SoldierFieldEntityObservation(
 public sealed class SoldierFieldExperimentResult
 {
     public string ScenarioId { get; }
+    /// <summary>Gets the deterministic CPU world-step model identity.</summary>
     public string ModelId { get; }
     public double DeltaTimeSeconds { get; }
+    /// <summary>Gets the minimum corner of the line-formation bounds in metres.</summary>
     public Vector3d FormationMinimumMetres { get; }
+    /// <summary>Gets the maximum corner of the line-formation bounds in metres.</summary>
     public Vector3d FormationMaximumMetres { get; }
+    /// <summary>Gets per-entity baseline and variant observations in stable ID order.</summary>
     public IReadOnlyList<SoldierFieldEntityObservation> Entities { get; }
+    /// <summary>Gets the number of bodies selected by the bounded impulse field.</summary>
     public int ImpulseAppliedEntityCount { get; }
+    /// <summary>Gets the final contact count from the no-effect baseline world.</summary>
     public int BaselineContactCount { get; }
+    /// <summary>Gets the final contact count from the impulse-variant world.</summary>
     public int VariantContactCount { get; }
+    /// <summary>Gets the baseline's final translational kinetic energy in joules.</summary>
     public double BaselineKineticEnergyJoules { get; }
+    /// <summary>Gets the variant's final translational kinetic energy in joules.</summary>
     public double VariantKineticEnergyJoules { get; }
 
     internal SoldierFieldExperimentResult(
@@ -141,6 +165,7 @@ public sealed class SoldierFieldExperimentResult
 /// </remarks>
 public static class SoldierFieldExperiment
 {
+    /// <summary>Executes the baseline and bounded-impulse variant through the production deterministic CPU world stepper.</summary>
     public static SoldierFieldExperimentResult Run(SoldierFieldExperimentConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(configuration);
