@@ -84,6 +84,30 @@ public sealed class SoldierFieldExperimentTests
         });
     }
 
+    [Test]
+    public void Configuration_RejectsNonFiniteVectorsAndUnrepresentableFormationOrImpulse()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => new SoldierFieldExperimentConfiguration(
+                "invalid", 2, new Vector3d(double.NaN, 0d, 0d), 1d, 1d, 0.25d,
+                Vector3d.Zero, 1d, new Vector3d(1d, 0d, 0d), 0.1d));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new SoldierFieldExperimentConfiguration(
+                "invalid", 2, Vector3d.Zero, 1d, 1d, 0.25d,
+                new Vector3d(0d, double.PositiveInfinity, 0d), 1d,
+                new Vector3d(1d, 0d, 0d), 0.1d));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new SoldierFieldExperimentConfiguration(
+                "invalid", 2, Vector3d.Zero, 1d, 1d, 0.25d,
+                Vector3d.Zero, 1d, new Vector3d(double.NegativeInfinity, 0d, 0d), 0.1d));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new SoldierFieldExperimentConfiguration(
+                "invalid", 4096, new Vector3d(double.MaxValue, 0d, 0d), double.MaxValue,
+                1d, 0.25d, Vector3d.Zero, 1d, new Vector3d(1d, 0d, 0d), 0.1d));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new SoldierFieldExperimentConfiguration(
+                "invalid", 1, Vector3d.Zero, 1d, double.Epsilon, 0.25d,
+                Vector3d.Zero, 1d, new Vector3d(double.MaxValue, 0d, 0d), 0.1d));
+        });
+    }
+
     private sealed class VectorComparer : IEqualityComparer<Vector3d>
     {
         public static VectorComparer Instance { get; } = new();

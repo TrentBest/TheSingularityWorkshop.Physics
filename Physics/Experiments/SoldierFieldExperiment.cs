@@ -70,6 +70,10 @@ public sealed record SoldierFieldExperimentConfiguration
             throw new ArgumentException("A stable scenario identity is required.", nameof(scenarioId));
         if (entityCount < 1 || entityCount > 4096)
             throw new ArgumentOutOfRangeException(nameof(entityCount), "Entity count must be within [1, 4096].");
+        if (!IsFinite(formationOriginMetres))
+            throw new ArgumentOutOfRangeException(nameof(formationOriginMetres), "Formation origin components must be finite.");
+        if (!IsFinite(impulseCenterMetres))
+            throw new ArgumentOutOfRangeException(nameof(impulseCenterMetres), "Impulse centre components must be finite.");
         if (!double.IsFinite(spacingMetres) || spacingMetres <= 0d)
             throw new ArgumentOutOfRangeException(nameof(spacingMetres));
         if (!double.IsFinite(massKilograms) || massKilograms <= 0d)
@@ -78,10 +82,20 @@ public sealed record SoldierFieldExperimentConfiguration
             throw new ArgumentOutOfRangeException(nameof(sphereRadiusMetres));
         if (spacingMetres <= 2d * sphereRadiusMetres)
             throw new ArgumentOutOfRangeException(nameof(spacingMetres), "Formation spacing must exceed the sphere diameter.");
+        var formationExtentX = (entityCount - 1) * spacingMetres;
+        if (!double.IsFinite(formationExtentX) ||
+            !double.IsFinite(formationOriginMetres.X + formationExtentX))
+            throw new ArgumentOutOfRangeException(nameof(spacingMetres), "Formation extent must remain finite.");
         if (!double.IsFinite(impulseRadiusMetres) || impulseRadiusMetres < 0d)
             throw new ArgumentOutOfRangeException(nameof(impulseRadiusMetres));
+        if (!IsFinite(impulseNewtonSeconds))
+            throw new ArgumentOutOfRangeException(nameof(impulseNewtonSeconds), "Impulse components must be finite.");
         if (impulseNewtonSeconds == Vector3d.Zero)
             throw new ArgumentException("The variant impulse vector must be non-zero.", nameof(impulseNewtonSeconds));
+        if (!double.IsFinite(impulseNewtonSeconds.X / massKilograms) ||
+            !double.IsFinite(impulseNewtonSeconds.Y / massKilograms) ||
+            !double.IsFinite(impulseNewtonSeconds.Z / massKilograms))
+            throw new ArgumentOutOfRangeException(nameof(impulseNewtonSeconds), "Impulse divided by mass must remain finite.");
         if (!double.IsFinite(deltaTimeSeconds) || deltaTimeSeconds <= 0d)
             throw new ArgumentOutOfRangeException(nameof(deltaTimeSeconds));
         if (initialStepIndex < 0)
@@ -102,6 +116,9 @@ public sealed record SoldierFieldExperimentConfiguration
         InitialStepIndex = initialStepIndex;
         InitialElapsedTimeSeconds = initialElapsedTimeSeconds;
     }
+
+    private static bool IsFinite(Vector3d value) =>
+        double.IsFinite(value.X) && double.IsFinite(value.Y) && double.IsFinite(value.Z);
 }
 
 /// <summary>Per-entity comparison from the baseline and bounded-impulse runs.</summary>
