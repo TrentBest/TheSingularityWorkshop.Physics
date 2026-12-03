@@ -5,8 +5,10 @@ on:
     branches: [development]
     paths:
       - "Physics/Experiments/SoldierFieldExperiment.cs"
+      - "Physics/Experiments/SoldierFieldReplayExperiment.cs"
       - "Physics/Dynamics/LinearImpulseApplier.cs"
       - "tests/TheSingularityWorkshop.Physics.Tests/Experiments/SoldierFieldExperimentTests.cs"
+      - "tests/TheSingularityWorkshop.Physics.Tests/Experiments/SoldierFieldReplayExperimentTests.cs"
       - "tests/TheSingularityWorkshop.Physics.Tests/Dynamics/LinearImpulseApplierTests.cs"
       - "tools/SoldierFieldRunRecordGenerator/**"
       - "docs/experiments/soldier-field-bounded-impulse.run.json"
@@ -14,7 +16,9 @@ on:
   pull_request:
     paths:
       - "Physics/Experiments/SoldierFieldExperiment.cs"
+      - "Physics/Experiments/SoldierFieldReplayExperiment.cs"
       - "tests/TheSingularityWorkshop.Physics.Tests/Experiments/SoldierFieldExperimentTests.cs"
+      - "tests/TheSingularityWorkshop.Physics.Tests/Experiments/SoldierFieldReplayExperimentTests.cs"
       - "tools/SoldierFieldRunRecordGenerator/**"
       - "docs/experiments/soldier-field-bounded-impulse.run.json"
       - ".github/workflows/soldier-field-experiment.yml"
@@ -31,7 +35,7 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - name: Run focused experiment tests
-        run: dotnet test tests/TheSingularityWorkshop.Physics.Tests/TheSingularityWorkshop.Physics.Tests.csproj --configuration Release --filter FullyQualifiedName~SoldierFieldExperimentTests
+        run: dotnet test tests/TheSingularityWorkshop.Physics.Tests/TheSingularityWorkshop.Physics.Tests.csproj --configuration Release --filter FullyQualifiedName~SoldierField
       - name: Reproduce checked-in run record
         run: dotnet run --project tools/SoldierFieldRunRecordGenerator/SoldierFieldRunRecordGenerator.csproj --configuration Release -- docs/experiments/soldier-field-bounded-impulse.run.json --check
       - name: Upload executable experiment record
