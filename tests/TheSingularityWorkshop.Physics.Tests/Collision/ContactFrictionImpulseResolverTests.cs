@@ -101,6 +101,44 @@ public sealed class ContactFrictionImpulseResolverTests
         });
     }
 
+    [Test]
+    public void Resolve_OffCentreFrictionImpulse_PreservesTotalLinearAndAngularMomentum()
+    {
+        var inertia = new DiagonalInertia(2d, 3d, 4d);
+        var bodyA = Body("a", new Vector3d(1d, 0d, 0d));
+        var bodyB = Body("b", new Vector3d(-1d, 4d, 0d));
+        var contact = new ContactObservation(
+            "off-centre", "a", "b",
+            new Vector3d(0d, 0d, 1d),
+            new Vector3d(1d, 0d, 0d),
+            new Vector3d(-2d, 4d, 0d),
+            -0.1d, true, 3, 0.3d);
+
+        var result = ContactFrictionImpulseResolver.Resolve(
+            contact, bodyA, 2d, inertia, bodyB, 3d, inertia,
+            Friction(staticValue: 1d, dynamicValue: 0.5d));
+
+        var initialLinearMomentum = (bodyA.LinearVelocity * 2d) + (bodyB.LinearVelocity * 3d);
+        var finalLinearMomentum =
+            (result.BodyA.LinearVelocity * 2d) + (result.BodyB.LinearVelocity * 3d);
+        var finalAngularMomentum = new Vector3d(
+            inertia.Ixx * result.BodyA.AngularVelocity.X + inertia.Ixx * result.BodyB.AngularVelocity.X,
+            inertia.Iyy * result.BodyA.AngularVelocity.Y + inertia.Iyy * result.BodyB.AngularVelocity.Y,
+            inertia.Izz * result.BodyA.AngularVelocity.Z + inertia.Izz * result.BodyB.AngularVelocity.Z);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.FrictionRegime, Is.EqualTo(ContactFrictionRegime.Dynamic));
+            Assert.That(result.TangentialImpulseNewtonSeconds, Is.GreaterThan(0d));
+            Assert.That(finalLinearMomentum.X, Is.EqualTo(initialLinearMomentum.X).Within(1e-12));
+            Assert.That(finalLinearMomentum.Y, Is.EqualTo(initialLinearMomentum.Y).Within(1e-12));
+            Assert.That(finalLinearMomentum.Z, Is.EqualTo(initialLinearMomentum.Z).Within(1e-12));
+            Assert.That(finalAngularMomentum.X, Is.EqualTo(0d).Within(1e-12));
+            Assert.That(finalAngularMomentum.Y, Is.EqualTo(0d).Within(1e-12));
+            Assert.That(finalAngularMomentum.Z, Is.EqualTo(0d).Within(1e-12));
+        });
+    }
+
     private static ContactFrictionImpulseResolver.Result Resolve(
         RigidBodyState a,
         RigidBodyState b,
