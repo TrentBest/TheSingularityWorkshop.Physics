@@ -57,6 +57,35 @@ public sealed class ContactAngularImpulseResolverTests
         });
     }
 
+
+    [Test]
+    public void Resolve_RotatedAnisotropicBodies_UsesBodyLocalPrincipalInertia()
+    {
+        var quarterTurn = new Quaterniond(Math.Sqrt(0.5d), 0d, 0d, Math.Sqrt(0.5d));
+        var a = new RigidBodyState("a",
+            new Pose3d(Vector3d.Zero, quarterTurn),
+            new Vector3d(1d, 0d, 0d), Vector3d.Zero, 2, 0.2d);
+        var b = new RigidBodyState("b",
+            new Pose3d(Vector3d.Zero, quarterTurn),
+            new Vector3d(-1d, 0d, 0d), Vector3d.Zero, 2, 0.2d);
+        var contact = new ContactObservation(
+            "a-b", "a", "b", new Vector3d(0d, 0d, 1d),
+            new Vector3d(1d, 0d, 0d), new Vector3d(-2d, 0d, 0d),
+            -0.1d, true, 3, 0.3d);
+
+        var anisotropic = new DiagonalInertia(2d, 1d, 1d);
+        var result = ContactAngularImpulseResolver.Resolve(
+            contact, a, 1d, anisotropic, b, 1d, anisotropic);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Contact.NormalImpulseNewtonSeconds, Is.EqualTo(2d / 3d).Within(1e-12));
+            Assert.That(result.BodyA.AngularVelocity.Y, Is.EqualTo(-1d / 3d).Within(1e-12));
+            Assert.That(result.BodyB.AngularVelocity.Y, Is.EqualTo(1d / 3d).Within(1e-12));
+            Assert.That(result.Contact.RelativeVelocity.X, Is.EqualTo(0d).Within(1e-12));
+        });
+    }
+
     [Test]
     public void Resolve_SeparatingBodies_DoesNotApplyImpulse()
     {
