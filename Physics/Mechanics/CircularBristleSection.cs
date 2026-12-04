@@ -106,15 +106,24 @@ public static class CircularBristleSection
         var maximumEi = modulus * maximumI;
 
         if (!double.IsFinite(minimumDiameter) ||
+            minimumDiameter <= 0d ||
             !double.IsFinite(maximumDiameter) ||
+            maximumDiameter <= 0d ||
             !double.IsFinite(area) ||
+            area <= 0d ||
             !double.IsFinite(nominalI) ||
+            nominalI <= 0d ||
             !double.IsFinite(minimumI) ||
+            minimumI <= 0d ||
             !double.IsFinite(maximumI) ||
+            maximumI <= 0d ||
             !double.IsFinite(nominalEi) ||
+            nominalEi <= 0d ||
             !double.IsFinite(minimumEi) ||
-            !double.IsFinite(maximumEi))
-            throw new OverflowException("Circular bristle section properties exceeded the finite numeric range.");
+            minimumEi <= 0d ||
+            !double.IsFinite(maximumEi) ||
+            maximumEi <= 0d)
+            throw new OverflowException("Circular bristle section properties exceeded the representable positive numeric range.");
 
         return new Result(
             definition.MaterialId,
