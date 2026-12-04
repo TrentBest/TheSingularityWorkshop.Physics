@@ -20,6 +20,20 @@ For a cantilever of length L, flexural rigidity EI, and transverse tip load F:
 
 The vector response uses the supplied unit axis and the transverse component of the applied tip force. The root moment follows r × F with r directed along the bristle axis.
 
+## Evidence-backed section-property derivation
+
+`CircularBristleSection` derives the nominal flexural rigidity from a separately identified tensile-modulus observation and an explicitly approximate circular cross-section:
+
+- Area moment: I = πd⁴/64
+- Flexural rigidity: EI = E I
+- Manufacturer diameter tolerance is propagated through d⁴ to provide lower and upper EI bounds while holding E fixed.
+- The source modulus retains its own `Sourced` (or other declared) evidence status. Derived EI is marked `Estimated`, because the circular-section geometry and tensile-to-bending approximation are not direct cantilever measurements.
+- The result preserves distinct modulus-source and geometry-source identities/versions and combines their validity conditions.
+
+The initial candidate evidence is recorded in [BRISTLE_MATERIAL_EVIDENCE.md](BRISTLE_MATERIAL_EVIDENCE.md). It documents Monahan Filaments WYTEX 6.12 as round Nylon 6.12, with a manufacturer-reported ±7% average diameter tolerance and distinct tensile-modulus observations under declared conditioning/methods. The 450 kpsi humidity-series observation and the separate 480 kpsi initial-modulus observation must remain distinct; the model does not average them. The nominal diameter is a fixture choice, not an asserted measured filament diameter.
+
+This is a reduced-order analytical candidate, not a calibrated brush prediction. In particular, the circular approximation must not be applied to hollow QUILL filament or another non-circular grade. Diameter tolerance is not a statistical distribution, and the current bounds do not include modulus uncertainty, ovality-specific section geometry, or correlations between material conditioning and geometry.
+
 ## Explicit limitations
 
 This primitive does not model a brush bundle, filament-to-filament interaction, nonlinear large deflection, anisotropic or tapered filaments, bristle dynamics/damping, brush-head geometry, substrate contact, friction, paint rheology, wetting, capillary transport, or paint transfer. It contains no empirical brush parameters. Illustrative test values are analytical fixtures only.
