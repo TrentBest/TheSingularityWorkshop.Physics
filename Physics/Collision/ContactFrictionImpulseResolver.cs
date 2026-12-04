@@ -1,3 +1,8 @@
+using TheSingularityWorkshop.Physics.Dynamics;
+using TheSingularityWorkshop.Physics.Spatial;
+
+namespace TheSingularityWorkshop.Physics.Collision;
+
 /// <summary>Classifies the tangential response selected by the Coulomb friction limit.</summary>
 public enum ContactFrictionRegime
 {
