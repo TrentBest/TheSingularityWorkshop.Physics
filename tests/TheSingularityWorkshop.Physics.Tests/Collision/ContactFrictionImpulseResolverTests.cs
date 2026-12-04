@@ -121,10 +121,9 @@ public sealed class ContactFrictionImpulseResolverTests
         var initialLinearMomentum = (bodyA.LinearVelocity * 2d) + (bodyB.LinearVelocity * 3d);
         var finalLinearMomentum =
             (result.BodyA.LinearVelocity * 2d) + (result.BodyB.LinearVelocity * 3d);
-        var finalAngularMomentum = new Vector3d(
-            inertia.Ixx * result.BodyA.AngularVelocity.X + inertia.Ixx * result.BodyB.AngularVelocity.X,
-            inertia.Iyy * result.BodyA.AngularVelocity.Y + inertia.Iyy * result.BodyB.AngularVelocity.Y,
-            inertia.Izz * result.BodyA.AngularVelocity.Z + inertia.Izz * result.BodyB.AngularVelocity.Z);
+        // Both bodies use the same diagonal inertia and identity orientation,
+        // so the summed angular velocity is proportional to total spin angular momentum.
+        var finalAngularMomentum = result.BodyA.AngularVelocity + result.BodyB.AngularVelocity;
 
         Assert.Multiple(() =>
         {
