@@ -10,7 +10,8 @@
 | `SweepAndPruneBroadphase` | Deterministic candidate pairs from conservative AABBs | Candidate generation only; overlap does not prove contact |
 | `SphereSphereContactDetector` | Sphere/sphere narrowphase; signed separation, world contact point, A-to-B unit normal, relative linear velocity, explicit tolerance | Sphere geometry only; coincident centers return no observation; no force calculation |
 | `ContactObservation` | Immutable, validated contact evidence with body IDs, geometry, logical time, and optional normal force/impulse | Observation only; no detection, friction, support, or state mutation |
-| `ContactImpulseResolver` | Single-contact frictionless normal impulse; linear velocity update; restitution in [0, 1]; equal-and-opposite linear impulse | Ignores angular inertia and friction; no position correction or coupled-contact solve |
+| `ContactImpulseResolver` | Single-contact frictionless translational normal impulse; restitution in [0, 1] | Ignores angular inertia and friction; retained as the simpler translational-only resolver |
+| `ContactAngularImpulseResolver` | Single-contact frictionless normal impulse using contact-point velocity, diagonal principal inertia, angular effective mass, and equal-and-opposite linear/angular impulse | Diagonal inertia only; no friction, positional correction, or coupled-contact solve |
 | `ContactPositionCorrector` | Bounded inverse-mass-weighted translational penetration correction | Stabilization only; preserves velocity/orientation; does not resolve angular or coupled penetration |
 
 Focused tests exist for contact observations, sphere/sphere detection, normal impulse response, position correction, and broadphase. These are the relevant existing foundations; do not create a parallel collision pipeline.
@@ -21,8 +22,9 @@ Focused tests exist for contact observations, sphere/sphere detection, normal im
 - `SpatialDistanceSpringDamper` models a three-dimensional central axial spring/damper between body origins and advances translational motion.
 - Both are compliant-link models, not rigid joints, contact solvers, or articulated-body solvers.
 - `RigidBodyState` carries pose, linear velocity, angular velocity, and logical time; mass and inertia are supplied separately to applicable models.
-- The repository already has `DiagonalInertia` in `Dynamics/DiagonalInertia.cs`, with positive body-local principal moments, and `RigidBodyWrenchIntegrator` in the same file. The latter evaluates the body-frame Euler rigid-body equation using the gyroscopic term and advances angular velocity from supplied body torque.
-- `FlightDynamicsWrenchStepper` already composes that inertia/wrench integration with the flight force model. This is a reusable rotational foundation, but it is not currently connected to `ContactImpulseResolver`; the contact resolver leaves angular velocity unchanged.
+- The repository has `DiagonalInertia` and `RigidBodyWrenchIntegrator` in `Dynamics/DiagonalInertia.cs`; the integrator evaluates the body-frame Euler rigid-body equation using the gyroscopic term.
+- `FlightDynamicsWrenchStepper` composes that inertia/wrench integration with the flight force model.
+- `ContactAngularImpulseResolver` now reuses `DiagonalInertia` and the existing body-local/world quaternion convention for instantaneous angular contact response. The older `ContactImpulseResolver` remains translational-only.
 
 ## Brush-specific foundations
 
@@ -34,7 +36,7 @@ Focused tests exist for contact observations, sphere/sphere detection, normal im
 ## Gaps to close before claiming a general contact/material interaction system
 
 1. **Shape coverage:** contact geometry beyond sphere/sphere, including capsules/cylinders or explicit filament/brush geometry, with stable feature identity and well-defined contact frames.
-2. **Contact rotational response:** reuse the existing `DiagonalInertia` and `RigidBodyWrenchIntegrator` conventions; calculate contact-point velocity including angular motion; apply equal-and-opposite angular impulse using world/local inertia transforms. Do not introduce a competing inertia type without a demonstrated need.
+2. **Full inertia support:** the angular contact resolver currently supports diagonal principal inertia only. Products of inertia and arbitrary full tensors remain unsupported.
 3. **Tangential response:** a declared friction model with explicit coefficient provenance, static/dynamic regime assumptions, bounded tangential impulse, and tests for sticking/sliding limits.
 4. **Multiple contacts:** deterministic contact ordering, accumulated impulses or another documented solver, convergence/iteration controls, and stack/resting-contact validation.
 5. **Continuous collision:** rotational and curved-path bounds or a documented limitation; current swept AABBs only cover linear translation.
@@ -44,7 +46,7 @@ Focused tests exist for contact observations, sphere/sphere detection, normal im
 ## Recommended implementation sequence
 
 1. Preserve and reuse the existing detector/observation/response contracts.
-2. Reuse `DiagonalInertia` and its body/local coordinate conventions to implement a single-contact angular normal impulse; validate linear and angular momentum and limiting cases before integration with other contacts.
+2. The single-contact angular normal-impulse slice is implemented; strengthen its analytical, momentum, and rotated-inertia tests before broadening the model.
 3. Add tangential friction as a separately named, coefficient-explicit response model, with static/dynamic assumptions and a clear evidence class.
 4. Only then consider a deterministic multi-contact solver.
 5. Treat brush filament geometry and brush/substrate material coupling as a later consumer of those reusable foundations, not as a reason to hard-code paint behavior into collision primitives.
