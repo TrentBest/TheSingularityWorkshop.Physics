@@ -58,7 +58,11 @@ public static class CircularBristleSection
         }
     }
 
-    /// <summary>Nominal section properties and bounds induced only by diameter tolerance.</summary>
+    /// <summary>
+    /// Nominal section properties and the arithmetic tolerance envelope induced by
+    /// the declared diameter tolerance. The envelope is not a guaranteed bound for
+    /// every individual filament when the source specifies an average-diameter tolerance.
+    /// </summary>
     public sealed record Result(
         string MaterialId,
         double NominalDiameterMeters,
