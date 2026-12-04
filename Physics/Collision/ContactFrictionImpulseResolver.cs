@@ -25,6 +25,12 @@ public enum ContactFrictionRegime
 public static class ContactFrictionImpulseResolver
 {
     /// <summary>Resolved contact, body snapshots, and the tangential friction decision.</summary>
+    /// <summary>Result of one sequential normal and tangential contact response.</summary>
+    /// <param name="Contact">Contact observation with achieved relative velocity and normal impulse.</param>
+    /// <param name="BodyA">Body A state after both impulses.</param>
+    /// <param name="BodyB">Body B state after both impulses.</param>
+    /// <param name="FrictionRegime">Static, dynamic, or no-friction regime selected.</param>
+    /// <param name="TangentialImpulseNewtonSeconds">Applied tangential impulse magnitude.</param>
     public sealed record Result(
         ContactObservation Contact,
         RigidBodyState BodyA,
@@ -36,6 +42,17 @@ public static class ContactFrictionImpulseResolver
     /// Resolves one active contact using a provenance-bearing Coulomb friction profile.
     /// The material profile is an explicit model input; no coefficient is inferred.
     /// </summary>
+    /// <summary>Resolves one contact using the supplied provenance-bearing Coulomb coefficients.</summary>
+    /// <param name="contact">Active contact observation with a world-frame unit normal and point.</param>
+    /// <param name="bodyA">Body A state.</param>
+    /// <param name="massA">Body A mass in kilograms.</param>
+    /// <param name="inertiaA">Body A diagonal principal inertia in kg·m².</param>
+    /// <param name="bodyB">Body B state.</param>
+    /// <param name="massB">Body B mass in kilograms.</param>
+    /// <param name="inertiaB">Body B diagonal principal inertia in kg·m².</param>
+    /// <param name="friction">Static/dynamic friction definition with material provenance.</param>
+    /// <param name="restitution">Normal restitution coefficient in [0, 1].</param>
+    /// <returns>The resolved contact and body snapshots plus the selected friction regime.</returns>
     public static Result Resolve(
         ContactObservation contact,
         RigidBodyState bodyA,
