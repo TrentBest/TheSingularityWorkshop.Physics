@@ -79,7 +79,8 @@ public sealed class CircularBristleSectionTests
         var sourceProperty = Definition().TensileModulus with
         {
             Value = 480000d * PsiToPascals,
-            SourceVersion = "WYTEX 6.12; 480 kpsi; initial-modulus method at 50% RH and 72°F"
+            SourceVersion = "WYTEX 6.12; 480 kpsi; initial-modulus method at 50% RH and 72°F",
+            ValidConditions = "Initial-modulus method calculated from the first few percent of strain; 50% RH and 72°F. This is a separate test method from the two-week humidity-conditioning series."
         };
         var definition = Definition() with { TensileModulus = sourceProperty };
 
