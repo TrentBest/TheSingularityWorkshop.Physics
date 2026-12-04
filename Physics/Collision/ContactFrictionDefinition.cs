@@ -15,13 +15,21 @@ namespace TheSingularityWorkshop.Physics.Collision;
 /// </remarks>
 public sealed class ContactFrictionDefinition
 {
+    /// <summary>Stable property identity required for the static coefficient.</summary>
     public const string StaticCoefficientPropertyId = "coefficient-of-static-friction";
+    /// <summary>Stable property identity required for the dynamic coefficient.</summary>
     public const string DynamicCoefficientPropertyId = "coefficient-of-dynamic-friction";
 
+    /// <summary>Provenance-bearing static friction coefficient definition.</summary>
     public MaterialPropertyDefinition StaticCoefficient { get; }
+    /// <summary>Provenance-bearing dynamic friction coefficient definition.</summary>
     public MaterialPropertyDefinition DynamicCoefficient { get; }
+    /// <summary>Stable material identity shared by both coefficient definitions.</summary>
     public string MaterialId => StaticCoefficient.MaterialId;
 
+    /// <summary>Creates a validated pair of static and dynamic Coulomb coefficients.</summary>
+    /// <param name="staticCoefficient">Static coefficient and its source/validity evidence.</param>
+    /// <param name="dynamicCoefficient">Dynamic coefficient and its source/validity evidence.</param>
     public ContactFrictionDefinition(
         MaterialPropertyDefinition staticCoefficient,
         MaterialPropertyDefinition dynamicCoefficient)
