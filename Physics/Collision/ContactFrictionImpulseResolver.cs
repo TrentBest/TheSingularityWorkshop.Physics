@@ -121,7 +121,7 @@ public static class ContactFrictionImpulseResolver
         }
 
         if (impulseMagnitude <= 0d)
-            return new Result(normal.Contact, resolvedA, resolvedB, ContactFrictionRegime.None, 0d);
+            return new Result(normal.Contact, resolvedA, resolvedB, regime, 0d);
 
         var impulseOnB = tangentDirection * -impulseMagnitude;
         var velocityA = resolvedA.LinearVelocity - (impulseOnB * (1d / massA));
