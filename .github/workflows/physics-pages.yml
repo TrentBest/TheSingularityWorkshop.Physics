@@ -148,7 +148,7 @@ jobs:
           path: site
 
   deploy:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/development'
     needs: build
     permissions:
       pages: write
