@@ -49,6 +49,29 @@ The source reports average/typical values but does not provide a standard uncert
 - Do not substitute WYTEX 6.12 values into QUILL, WYTEX 6, WYTEX 6.6, WYTEX 6.12S, or another polymer grade without matching product-specific evidence.
 - No bristle bundle interaction, crimp, viscoelastic time response, fluid coupling, brush/canvas contact, paint loading, or paint transfer is established by this data.
 
+## Current analytical fixture used by the integration test
+
+The first named analytical fixture now uses the following explicit choices. These are test-fixture inputs, not a claim that a physical brush or filament has been measured:
+
+| Input | Fixture value | Evidence / interpretation |
+|---|---:|---|
+| Material | WYTEX 6.12 round Nylon 6.12 | Manufacturer product identity and paintbrush application |
+| Nominal diameter | 0.010 in (0.254 mm) | Selected nominal input within the published 0.006–0.080 in range |
+| Diameter tolerance | ±7% | Manufacturer-published average diameter tolerance; used as a nominal calculation envelope, not an individual-filament measurement or statistical confidence interval |
+| Ovality | 1.01–1.10 | Manufacturer typical range; recorded but not represented by the circular-section calculation |
+| Nominal cut length | 1.125 in (28.575 mm) | Selected fixture input |
+| Cut-length tolerance | ±1/16 in (±1.5875 mm) | Manufacturer-published tolerance; fixture interval is 1.0625–1.1875 in, remaining above the published 1 in minimum |
+| Tensile modulus | 450 kpsi (approximately 3.10264 GPa) | Humidity-conditioning series, two weeks at 70°F and 50% RH |
+| Cross-section model | Solid circle, I = πd⁴/64 | Explicit approximation; not an ovality-corrected or measured cross-section |
+
+For the selected nominal diameter and the 450 kpsi modulus observation, the derived nominal flexural rigidity is approximately **6.3392 × 10⁻⁷ N·m²**. Propagating only the ±7% diameter tolerance while holding the modulus fixed gives an approximate nominal-diameter tolerance envelope of **4.2152 × 10⁻⁷ to 9.9713 × 10⁻⁷ N·m²**.
+
+These calculated values are not measured bending rigidity. The envelope does not include modulus uncertainty, ovality-specific second moments, filament-to-filament variability, or coupling between moisture conditioning and geometry. Because the source calls this an *average diameter tolerance*, the envelope must not be represented as a guaranteed bound for every individual filament.
+
+The integration test `tests/TheSingularityWorkshop.Physics.Tests/CircularBristleCantileverIntegrationTests.cs` composes the sourced modulus observation, estimated circular-section `EI`, and the existing static cantilever solver at the nominal cut length and both ends of the stated cut-length tolerance. Its 1e-5 N tip load and 0.05 deflection-ratio guard are illustrative analytical test inputs only; neither is an empirically measured brush load or a pressure conversion.
+
+The separate 480 kpsi initial-modulus observation at 50% RH and 72°F remains a distinct property record with its own method conditions. It is not substituted for or averaged with the 450 kpsi humidity-series value.
+
 ## Recommended first analytical fixture
 
 Use a named fixture configuration (not a universal material constant) that declares:
