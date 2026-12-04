@@ -1,0 +1,102 @@
+using NUnit.Framework;
+using TheSingularityWorkshop.Physics.Collision;
+using TheSingularityWorkshop.Physics.Dynamics;
+using TheSingularityWorkshop.Physics.Spatial;
+
+namespace TheSingularityWorkshop.Physics.Tests.Collision;
+
+[TestFixture]
+public sealed class ContactAngularImpulseResolverTests
+{
+    [Test]
+    public void Resolve_OffCentreImpact_ChangesAngularVelocityAndRemovesClosingPointVelocity()
+    {
+        var a = Body("a", new Vector3d(1d, 0d, 0d));
+        var b = Body("b", new Vector3d(-1d, 0d, 0d));
+        var contact = Contact();
+
+        var result = ContactAngularImpulseResolver.Resolve(
+            contact, a, 1d, UnitInertia(), b, 1d, UnitInertia());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Contact.NormalImpulseNewtonSeconds, Is.EqualTo(0.5d).Within(1e-12));
+            Assert.That(result.BodyA.LinearVelocity.X, Is.EqualTo(0.5d).Within(1e-12));
+            Assert.That(result.BodyB.LinearVelocity.X, Is.EqualTo(-0.5d).Within(1e-12));
+            Assert.That(result.BodyA.AngularVelocity.Z, Is.EqualTo(0.5d).Within(1e-12));
+            Assert.That(result.BodyB.AngularVelocity.Z, Is.EqualTo(-0.5d).Within(1e-12));
+            Assert.That(result.Contact.RelativeVelocity.X, Is.EqualTo(0d).Within(1e-12));
+            Assert.That(result.Contact.RelativeVelocity.Y, Is.EqualTo(0d).Within(1e-12));
+            Assert.That(result.Contact.RelativeVelocity.Z, Is.EqualTo(0d).Within(1e-12));
+            Assert.That(result.BodyA.Pose, Is.EqualTo(a.Pose));
+            Assert.That(result.BodyB.Pose, Is.EqualTo(b.Pose));
+            Assert.That(result.BodyA.StepIndex, Is.EqualTo(contact.StepIndex));
+            Assert.That(result.BodyA.ElapsedTime, Is.EqualTo(contact.ElapsedTime));
+        });
+    }
+
+    [Test]
+    public void Resolve_CentralImpact_HasNoAngularResponseAndMatchesTranslationalImpulse()
+    {
+        var a = Body("a", new Vector3d(1d, 0d, 0d));
+        var b = Body("b", new Vector3d(-1d, 0d, 0d));
+        var contact = new ContactObservation(
+            "a-b", "a", "b", Vector3d.Zero, new Vector3d(1d, 0d, 0d),
+            new Vector3d(-2d, 0d, 0d), -0.1d, true, 3, 0.3d);
+
+        var result = ContactAngularImpulseResolver.Resolve(
+            contact, a, 1d, UnitInertia(), b, 1d, UnitInertia());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Contact.NormalImpulseNewtonSeconds, Is.EqualTo(1d).Within(1e-12));
+            Assert.That(result.BodyA.LinearVelocity, Is.EqualTo(Vector3d.Zero));
+            Assert.That(result.BodyB.LinearVelocity, Is.EqualTo(Vector3d.Zero));
+            Assert.That(result.BodyA.AngularVelocity, Is.EqualTo(Vector3d.Zero));
+            Assert.That(result.BodyB.AngularVelocity, Is.EqualTo(Vector3d.Zero));
+        });
+    }
+
+    [Test]
+    public void Resolve_SeparatingBodies_DoesNotApplyImpulse()
+    {
+        var a = Body("a", new Vector3d(-1d, 0d, 0d));
+        var b = Body("b", new Vector3d(1d, 0d, 0d));
+
+        var result = ContactAngularImpulseResolver.Resolve(
+            Contact(), a, 1d, UnitInertia(), b, 1d, UnitInertia());
+
+        Assert.That(result.Contact.NormalImpulseNewtonSeconds, Is.EqualTo(0d));
+        Assert.That(result.BodyA.AngularVelocity, Is.EqualTo(a.AngularVelocity));
+        Assert.That(result.BodyB.AngularVelocity, Is.EqualTo(b.AngularVelocity));
+    }
+
+    [Test]
+    public void Resolve_RejectsInvalidMassAndMismatchedIdentity()
+    {
+        var a = Body("a", new Vector3d(1d, 0d, 0d));
+        var b = Body("b", new Vector3d(-1d, 0d, 0d));
+        var wrong = Body("wrong", Vector3d.Zero);
+
+        Assert.Multiple(() =>
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                ContactAngularImpulseResolver.Resolve(Contact(), a, 0d, UnitInertia(), b, 1d, UnitInertia()));
+            Assert.Throws<ArgumentException>(() =>
+                ContactAngularImpulseResolver.Resolve(Contact(), wrong, 1d, UnitInertia(), b, 1d, UnitInertia()));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                ContactAngularImpulseResolver.Resolve(Contact(), a, 1d, UnitInertia(), b, 1d, UnitInertia(), restitution: 1.1d));
+        });
+    }
+
+    private static ContactObservation Contact() =>
+        new("a-b", "a", "b", new Vector3d(0d, 1d, 0d),
+            new Vector3d(1d, 0d, 0d), new Vector3d(-2d, 0d, 0d),
+            -0.1d, true, 3, 0.3d);
+
+    private static RigidBodyState Body(string id, Vector3d velocity) =>
+        new(id, new Pose3d(Vector3d.Zero, Quaterniond.Identity),
+            velocity, Vector3d.Zero, 2, 0.2d);
+
+    private static DiagonalInertia UnitInertia() => new(1d, 1d, 1d);
+}
