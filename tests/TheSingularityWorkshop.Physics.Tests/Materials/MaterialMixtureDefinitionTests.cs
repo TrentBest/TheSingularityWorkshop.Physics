@@ -119,9 +119,9 @@ public sealed class MaterialMixtureDefinitionTests
     }
 
     [Test]
-    public void Constructor_RequiresCompositionProvenanceAndValidityConditions()
+    public void Constructor_RejectsUndefinedEvidenceStatus()
     {
-        Assert.Throws<ArgumentException>(() => new MaterialMixtureDefinition(
+        Assert.Throws<ArgumentOutOfRangeException>(() => new MaterialMixtureDefinition(
             "paint:example", "1", MaterialCompositionFractionBasis.Mass,
             [
                 new MaterialMixtureConstituent("material:a", MaterialConstituentRole.Component, 0.5d),
