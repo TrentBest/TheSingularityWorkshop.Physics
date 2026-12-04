@@ -40,7 +40,8 @@ public sealed class CircularBristleSectionTests
         var result = CircularBristleSection.Evaluate(Definition());
 
         var diameter = 0.000254d;
-        var expectedI = Math.PI * Math.Pow(diameter, 4d) / 64d;
+        var diameterSquared = diameter * diameter;
+        var expectedI = (Math.PI * diameterSquared * diameterSquared) / 64d;
         var expectedModulus = 450000d * PsiToPascals;
 
         Assert.That(result.CrossSectionAreaSquareMeters,
