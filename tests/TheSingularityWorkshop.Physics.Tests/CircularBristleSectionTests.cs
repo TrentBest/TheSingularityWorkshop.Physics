@@ -96,6 +96,8 @@ public sealed class CircularBristleSectionTests
             CircularBristleSection.Evaluate(Definition(diameterMeters: 0d)));
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             CircularBristleSection.Evaluate(Definition(diameterTolerance: 1d)));
+        Assert.Throws<OverflowException>(() =>
+            CircularBristleSection.Evaluate(Definition(diameterMeters: 1e-100d)));
         Assert.Throws<ArgumentException>(() =>
             CircularBristleSection.Evaluate(Definition() with
             {
