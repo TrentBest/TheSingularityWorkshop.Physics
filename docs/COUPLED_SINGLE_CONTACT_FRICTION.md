@@ -30,11 +30,11 @@ Out of scope: contact manifolds, multiple simultaneous contacts, rolling or tors
 
 Let the contact basis be the orthonormal frame produced by `ContactSpaceEffectiveMassMatrix`:
 
-- (n): normal from body A toward body B;
-- (t_1,t_2): deterministic tangent axes;
-- (v=(v_n,v_{t1},v_{t2})): relative contact-point velocity of B minus A, expressed in that frame;
-- (j=(j_n,j_{t1},j_{t2})): impulse applied to B, with the opposite impulse applied to A;
-- (K): the symmetric positive-definite contact-space effective inverse-mass matrix.
+- `n`: normal from body A toward body B;
+- `t₁, t₂`: deterministic tangent axes;
+- `v = (vₙ, vₜ₁, vₜ₂)`: relative contact-point velocity of B minus A, expressed in that frame;
+- `j = (jₙ, jₜ₁, jₜ₂)`: impulse applied to B, with the opposite impulse applied to A;
+- `K`: the symmetric positive-definite contact-space effective inverse-mass matrix.
 
 The post-impulse relative velocity is
 
@@ -58,10 +58,10 @@ First solve the unconstrained sticking candidate:
 
 It is a valid static-friction solution only when:
 
-- (j_{stick,n}>0);
+- `j_stick,n > 0`;
 - `sqrt(j_stick,t1² + j_stick,t2²) <= μ_static * j_stick,n`.
 
-If both conditions hold, the coupled impulse is the sticking candidate. Unlike the sequential resolver, this candidate accounts for all normal/tangent cross terms in (K).
+If both conditions hold, the coupled impulse is the sticking candidate. Unlike the sequential resolver, this candidate accounts for all normal/tangent cross terms in `K`.
 
 If it is infeasible, solve the dynamic-friction problem using the dynamic coefficient. Do not clamp the unconstrained tangent vector after independently solving the normal scalar; that would reintroduce the split-axis approximation.
 
@@ -75,21 +75,21 @@ subject to the Coulomb cone
 
 `j_n >= 0,  ||(j_t1,j_t2)|| <= μ_d * j_n`.
 
-This is a three-variable convex quadratic program over a second-order cone. The positive-definite (K) makes the minimizer unique.
+This is a three-variable convex quadratic program over a second-order cone. The positive-definite `K` makes the minimizer unique.
 
-For (μ_d=0), the cone reduces to (j_t=0,j_n\ge0), so use the scalar normal solution and retain zero tangential impulse.
+For `μ_d = 0`, the cone reduces to (j_t=0,j_n\ge0), so use the scalar normal solution and retain zero tangential impulse.
 
-For (μ_d>0), transform to a standard second-order cone with
+For `μ_d > 0`, transform to a standard second-order cone with
 
 `j = L y,  L = diag(1, μ_d, μ_d)`.
 
-Then (y_n\ge||y_t||), and the transformed objective has Hessian (H=LᵀKL) and linear term (c=Lᵀq). A deterministic projected-gradient reference solver can use the exact Euclidean projection onto the standard cone:
+Then (y_n\ge||y_t||), and the transformed objective has Hessian `H = Lᵀ K L` and linear term `c = Lᵀ q`. A deterministic projected-gradient reference solver can use the exact Euclidean projection onto the standard cone:
 
-- return (z) when (||z_t||\le z_n);
+- return `z` when (||z_t||\le z_n);
 - return zero when (||z_t||\le -z_n);
-- otherwise return (0.5(z_n+||z_t||)(1,z_t/||z_t||)).
+- otherwise return `0.5(z_n + ||z_t||) * (1, z_t / ||z_t||)`.
 
-Use a fixed conservative step no larger than (1/||H||_F), where the Frobenius norm is a safe upper bound on the spectral norm. Bound the iteration count. Stop only when the projected-gradient mapping residual meets declared absolute and relative tolerances. If the iteration cap is reached first, report non-convergence and publish no body-state changes. Do not silently return the last iterate as a successful physical response.
+Use a fixed conservative step no larger than `1 / ||H||_F`, where the Frobenius norm is a safe upper bound on the spectral norm. Bound the iteration count. Stop only when the projected-gradient mapping residual meets declared absolute and relative tolerances. If the iteration cap is reached first, report non-convergence and publish no body-state changes. Do not silently return the last iterate as a successful physical response.
 
 This is a proposed deterministic reference algorithm, not a performance claim. A more specialized solver may replace it only after it demonstrates the same contract and validation cases.
 
@@ -110,7 +110,7 @@ Keep the existing sequential resolver available as a comparison baseline until t
 ## Acceptance tests
 
 1. **Central isotropic contact:** coupled response agrees with the existing scalar normal/tangent result when cross terms are zero.
-2. **Off-centre anisotropic contact:** exercise non-zero (K_{01}) and/or (K_{02}); show that the coupled response satisfies the target better than the sequential baseline for the same input.
+2. **Off-centre anisotropic contact:** exercise non-zero `K01` and/or `K02`; show that the coupled response satisfies the target better than the sequential baseline for the same input.
 3. **Static regime:** a feasible unconstrained sticking impulse lies inside the static cone and leaves both tangent velocity components within tolerance.
 4. **Dynamic regime:** an infeasible static candidate resolves on the dynamic cone boundary, with non-negative normal impulse and `||j_t|| = μ_d j_n` within tolerance.
 5. **Zero dynamic friction:** tangential impulse is exactly zero.
