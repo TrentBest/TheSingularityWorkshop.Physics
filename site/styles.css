@@ -42,3 +42,6 @@ main{width:min(1180px,90vw);margin:0 auto}.hero{padding:clamp(58px,9vw,112px) 0 
 @media(prefers-reduced-motion:reduce){.showcase-card,.path,.tile{transition:none}}
 
 .acoustic-preview img{display:block;width:100%;height:auto;max-height:280px;object-fit:contain;border-radius:8px}
+
+/* Vertical cannon experience */
+.cannon-stage{display:flex;justify-content:center;margin:18px auto 0;max-width:620px;background:radial-gradient(ellipse at 50% 80%,#244155,#0d1825 68%);border:1px solid var(--line);border-radius:14px;overflow:hidden}.cannon-stage svg{display:block;width:min(100%,520px);height:auto}.panel button:disabled{opacity:.45;cursor:not-allowed}
