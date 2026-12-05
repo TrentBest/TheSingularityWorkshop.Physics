@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2a">
+  <meta name="description" content="A source-generated vertical motion experiment with synchronized position, velocity, and acceleration evidence.">
+  <title>Vertical Cannon · Physics Observatory</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html#/home"><span class="brand-mark">✳</span><span>THE SINGULARITY WORKSHOP <small>PHYSICS</small></span></a>
+    <nav aria-label="Primary navigation"><a href="./index.html#/home">Atlas</a><a href="./index.html#/experience/projectile">Projectile</a><a href="./power.html">Power Systems</a><a href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/54">Experiment brief ↗</a></nav>
+  </header>
+  <main>
+    <div class="crumb"><a href="./index.html#/home">ATLAS</a> / MECHANICS / VERTICAL CANNON</div>
+    <section class="intro">
+      <div><div class="kicker">Mechanics · Constant acceleration</div><h1>One launch. One clock. Three views.</h1><p class="muted">Follow a vertical launch through the recorded Physics states. The projectile, all three plots, event markers, and inspector select the same sample index—there is no browser-side physics solver.</p></div>
+      <span class="tag">SOURCE-GENERATED RUN</span>
+    </section>
+    <section class="panel">
+      <div class="toolbar" role="group" aria-label="Playback controls">
+        <button class="button primary" id="play">Play</button><button class="button" id="step-back">Step −</button><button class="button" id="step-forward">Step +</button><button class="button" id="replay">Replay</button>
+        <label class="muted" for="speed">Playback <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+      </div>
+      <label class="muted" for="scrubber">Logical time · <output id="time">0.00 s</output></label>
+      <input class="range" id="scrubber" type="range" min="0" max="16" value="0" step="1">
+      <div class="stats" id="event-stats"></div>
+      <div class="cannon-stage">
+        <svg id="cannon-scene" viewBox="0 0 520 420" role="img" aria-label="Vertical cannon and projectile at the selected recorded height">
+          <defs><linearGradient id="barrel" x1="0" x2="1"><stop stop-color="#6d8796"/><stop offset=".5" stop-color="#d4e1e6"/><stop offset="1" stop-color="#506879"/></linearGradient></defs>
+          <path d="M0 382H520" stroke="#526b7d" stroke-width="2"/><path d="M190 382L330 382L310 350L210 350Z" fill="#253c50" stroke="#7894a6"/>
+          <rect x="244" y="285" width="32" height="80" rx="5" fill="#253c50" stroke="#8aa5b5"/>
+          <rect x="249" y="100" width="22" height="255" rx="8" fill="url(#barrel)" stroke="#d6e0e5" stroke-width="2"/>
+          <path d="M238 110H282V126H238Z" fill="#344c60" stroke="#d6e0e5"/>
+          <path id="projectile" d="M260 0L270 18L260 30L250 18Z" fill="#f0c77a" stroke="#fff0c7" stroke-width="2"/>
+          <path id="trail" d="" stroke="#7fe0d0" stroke-width="2" stroke-dasharray="5 7" opacity=".65"/>
+          <text x="24" y="34" fill="#9bb0bf" font-size="12">HEIGHT · METRES · Z-UP</text>
+          <text x="260" y="408" text-anchor="middle" fill="#9bb0bf" font-size="11">SCHEMATIC · NOT A REAL CANNON MODEL</text>
+        </svg>
+      </div>
+    </section>
+    <section class="grid" id="plots">
+      <article class="panel"><div class="kicker">01 · Position</div><h2>Height vs time</h2><div class="plot-wrap" id="height-plot"></div></article>
+      <article class="panel"><div class="kicker">02 · Velocity</div><h2>Vertical velocity vs time</h2><div class="plot-wrap" id="velocity-plot"></div></article>
+      <article class="panel"><div class="kicker">03 · Acceleration</div><h2>Vertical acceleration vs time</h2><div class="plot-wrap" id="acceleration-plot"></div></article>
+    </section>
+    <section class="panel">
+      <div class="kicker">Selected source sample</div><h2 id="sample-title">Sample 0</h2>
+      <div class="inspector" id="inspector"></div>
+      <p class="notice">Ideal one-dimensional point motion only: constant downward acceleration, no aerodynamic drag, wind, barrel dynamics, combustion, recoil, structural loading, or impact response. The cannon drawing is a teaching schematic.</p>
+    </section>
+  </main>
+  <footer><span>THE SINGULARITY WORKSHOP · PHYSICS</span><a href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/Physics/Experiments/ProjectileTrajectoryExperiment.cs">Solver source ↗</a></footer>
+  <script type="module" src="./cannon.js"></script>
+</body>
+</html>
