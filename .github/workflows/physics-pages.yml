@@ -70,7 +70,7 @@ jobs:
         run: dotnet run --project tools/ProjectileRunRecordGenerator/ProjectileRunRecordGenerator.csproj --configuration Release -- /tmp/projectile-trajectory.actual.json
 
       - name: Generate vertical cannon run from Physics
-        run: dotnet run --project tools/ProjectileRunRecordGenerator/ProjectileRunRecordGenerator.csproj --configuration Release -- site/data/vertical-cannon.run.json --delta-time=0.25 --steps=16 --vz=19.62 --az=-9.81
+        run: dotnet run --project tools/ProjectileRunRecordGenerator/ProjectileRunRecordGenerator.csproj --configuration Release -- site/data/vertical-cannon.run.json --delta-time=0.25 --steps=16 --vx=0 --vz=19.62 --az=-9.81
 
       - name: Validate vertical cannon source record and event symmetry
         run: |
