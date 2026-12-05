@@ -169,6 +169,42 @@ public sealed class ContactSpaceEffectiveMassMatrixTests
         });
     }
 
+    [Test]
+    public void Create_RejectsNonFiniteContactGeometry()
+    {
+        var a = Body("a", Vector3d.Zero, Quaterniond.Identity);
+        var b = Body("b", Vector3d.Zero, Quaterniond.Identity);
+        var inertia = Inertia();
+
+        Assert.Multiple(() =>
+        {
+            Assert.Throws<ArgumentException>(() => ContactSpaceEffectiveMassMatrix.Create(
+                a, 1d, inertia, b, 1d, inertia,
+                new Vector3d(double.NaN, 0d, 0d), new Vector3d(1d, 0d, 0d)));
+            Assert.Throws<ArgumentException>(() => ContactSpaceEffectiveMassMatrix.Create(
+                a, 1d, inertia, b, 1d, inertia,
+                Vector3d.Zero, new Vector3d(double.PositiveInfinity, 0d, 0d)));
+        });
+    }
+
+    [Test]
+    public void MultiplyAndSolve_RejectNonFiniteInputs()
+    {
+        var a = Body("a", Vector3d.Zero, Quaterniond.Identity);
+        var b = Body("b", Vector3d.Zero, Quaterniond.Identity);
+        var matrix = ContactSpaceEffectiveMassMatrix.Create(
+            a, 1d, Inertia(), b, 1d, Inertia(),
+            Vector3d.Zero, new Vector3d(1d, 0d, 0d));
+
+        Assert.Multiple(() =>
+        {
+            Assert.Throws<ArgumentException>(() =>
+                matrix.Multiply(new Vector3d(double.NaN, 0d, 0d)));
+            Assert.Throws<ArgumentException>(() =>
+                matrix.Solve(new Vector3d(0d, double.PositiveInfinity, 0d)));
+        });
+    }
+
     private static Vector3d ApplyInverseInertia(
         RigidBodyState body, DiagonalInertia inertia, Vector3d angularImpulseWorld)
     {
