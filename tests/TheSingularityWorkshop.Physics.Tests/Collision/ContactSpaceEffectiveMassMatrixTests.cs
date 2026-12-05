@@ -98,6 +98,48 @@ public sealed class ContactSpaceEffectiveMassMatrixTests
     }
 
     [Test]
+    public void Multiply_NormalImpulse_CanProduceTangentialVelocityAtOffCentreContact()
+    {
+        var rotationA = new Quaterniond(Math.Cos(0.31d), 0d, 0d, Math.Sin(0.31d));
+        var rotationB = new Quaterniond(Math.Cos(-0.47d), Math.Sin(-0.47d), 0d, 0d);
+        var a = Body("a", new Vector3d(-0.5d, 0.1d, -0.2d), rotationA);
+        var b = Body("b", new Vector3d(0.5d, -0.2d, 0.3d), rotationB);
+        var matrix = ContactSpaceEffectiveMassMatrix.Create(
+            a, 2d, new DiagonalInertia(2d, 3d, 5d),
+            b, 4d, new DiagonalInertia(7d, 11d, 13d),
+            new Vector3d(0.1d, 0.8d, 0.6d),
+            new Vector3d(1d, 2d, -1d));
+
+        var response = matrix.Multiply(new Vector3d(1d, 0d, 0d));
+
+        Assert.That(Math.Sqrt((response.Y * response.Y) + (response.Z * response.Z)),
+            Is.GreaterThan(1e-8),
+            "A normal impulse at an off-centre anisotropic contact should be able to create tangential relative velocity.");
+    }
+
+    [Test]
+    public void Multiply_TangentialImpulse_CanProduceNormalVelocityAtOffCentreContact()
+    {
+        var rotationA = new Quaterniond(Math.Cos(0.31d), 0d, 0d, Math.Sin(0.31d));
+        var rotationB = new Quaterniond(Math.Cos(-0.47d), Math.Sin(-0.47d), 0d, 0d);
+        var a = Body("a", new Vector3d(-0.5d, 0.1d, -0.2d), rotationA);
+        var b = Body("b", new Vector3d(0.5d, -0.2d, 0.3d), rotationB);
+        var matrix = ContactSpaceEffectiveMassMatrix.Create(
+            a, 2d, new DiagonalInertia(2d, 3d, 5d),
+            b, 4d, new DiagonalInertia(7d, 11d, 13d),
+            new Vector3d(0.1d, 0.8d, 0.6d),
+            new Vector3d(1d, 2d, -1d));
+
+        var tangentImpulse = Math.Abs(matrix.K01) >= Math.Abs(matrix.K02)
+            ? new Vector3d(0d, 1d, 0d)
+            : new Vector3d(0d, 0d, 1d);
+        var response = matrix.Multiply(tangentImpulse);
+
+        Assert.That(Math.Abs(response.X), Is.GreaterThan(1e-8),
+            "A tangential impulse at an off-centre anisotropic contact should be able to change normal relative velocity.");
+    }
+
+    [Test]
     public void Create_OffCentreContact_ProducesSymmetricPositiveDefiniteOperator()
     {
         var a = Body("a", new Vector3d(-0.5d, 0d, 0d), Quaterniond.Identity);
