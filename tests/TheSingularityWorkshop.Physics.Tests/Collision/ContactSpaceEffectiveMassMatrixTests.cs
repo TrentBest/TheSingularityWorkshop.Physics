@@ -181,7 +181,7 @@ public sealed class ContactSpaceEffectiveMassMatrixTests
             Assert.Throws<ArgumentOutOfRangeException>(() => ContactSpaceEffectiveMassMatrix.Create(
                 a, 1d, inertia, b, 1d, inertia,
                 new Vector3d(double.NaN, 0d, 0d), new Vector3d(1d, 0d, 0d)));
-            Assert.Throws<ArgumentException>(() => ContactSpaceEffectiveMassMatrix.Create(
+            Assert.Throws<ArgumentOutOfRangeException>(() => ContactSpaceEffectiveMassMatrix.Create(
                 a, 1d, inertia, b, 1d, inertia,
                 Vector3d.Zero, new Vector3d(double.PositiveInfinity, 0d, 0d)));
         });
