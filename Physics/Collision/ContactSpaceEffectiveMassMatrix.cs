@@ -154,10 +154,7 @@ public sealed class ContactSpaceEffectiveMassMatrix
         var angularB = offsetB.Cross(impulseAxis);
         var responseA = ApplyInverseInertiaWorld(bodyA, inertiaA, angularA);
         var responseB = ApplyInverseInertiaWorld(bodyB, inertiaB, angularB);
-        var rotationalA = offsetA.Cross(responseA);
-        var rotationalB = offsetB.Cross(responseB);
         return ((1d / massA) + (1d / massB)) * impulseAxis.Dot(velocityAxis) +
-            rotationalA.Dot(velocityAxis.Cross(Vector3d.Zero)) +
             responseA.Dot(offsetA.Cross(velocityAxis)) +
             responseB.Dot(offsetB.Cross(velocityAxis));
     }
