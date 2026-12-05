@@ -51,9 +51,8 @@ public sealed class ContactSpaceEffectiveMassMatrixTests
             Assert.That(actualImpulse.X, Is.EqualTo(expectedImpulse.X).Within(1e-11));
             Assert.That(actualImpulse.Y, Is.EqualTo(expectedImpulse.Y).Within(1e-11));
             Assert.That(actualImpulse.Z, Is.EqualTo(expectedImpulse.Z).Within(1e-11));
-            Assert.That(matrix.K01, Is.EqualTo(matrix.K01).Within(0d));
-            Assert.That(matrix.K02, Is.EqualTo(matrix.K02).Within(0d));
-            Assert.That(matrix.K12, Is.EqualTo(matrix.K12).Within(0d));
+            Assert.That(Math.Abs(matrix.K01) + Math.Abs(matrix.K02) + Math.Abs(matrix.K12),
+                Is.GreaterThan(1e-8), "The off-centre anisotropic fixture should exercise coupled contact axes.");
         });
     }
 
@@ -76,6 +75,11 @@ public sealed class ContactSpaceEffectiveMassMatrixTests
         Assert.Multiple(() =>
         {
             Assert.That(energy, Is.GreaterThan(0d));
+            var axisN = new Vector3d(1d, 0d, 0d);
+            var axisT = new Vector3d(0d, 1d, 0d);
+            Assert.That(axisN.Dot(matrix.Multiply(axisT)),
+                Is.EqualTo(axisT.Dot(matrix.Multiply(axisN))).Within(1e-12),
+                "The effective-mass operator must be symmetric.");
             Assert.That(recovered.X, Is.EqualTo(probe.X).Within(1e-11));
             Assert.That(recovered.Y, Is.EqualTo(probe.Y).Within(1e-11));
             Assert.That(recovered.Z, Is.EqualTo(probe.Z).Within(1e-11));
