@@ -127,6 +127,14 @@ public sealed class ContactSpaceEffectiveMassMatrixTests
         });
     }
 
+    private static Vector3d ApplyInverseInertia(
+        RigidBodyState body, DiagonalInertia inertia, Vector3d angularImpulseWorld)
+    {
+        var orientation = body.Pose.Orientation.Normalized();
+        var bodyImpulse = orientation.Conjugate().Rotate(angularImpulseWorld);
+        return orientation.Rotate(inertia.Solve(bodyImpulse));
+    }
+
     private static RigidBodyState Body(string id, Vector3d position, Quaterniond orientation) =>
         new(id, new Pose3d(position, orientation), Vector3d.Zero, Vector3d.Zero, 0, 0d);
 
