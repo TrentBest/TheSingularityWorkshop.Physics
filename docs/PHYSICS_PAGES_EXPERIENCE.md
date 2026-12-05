@@ -1,6 +1,6 @@
 # Physics Pages Experience
 
-**Status:** static client, projectile evidence inspector, terrain height-field experience, acoustic evidence card, navigation FSM inspector, and a source-generated electrical-grid experiment implemented on `development`; automated checks are being expanded, while browser validation and publication remain outstanding. Work is tracked by [issue #53](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/53).
+**Status:** the static Physics observatory is deployed from `development` through the pinned CiAi Pages workflow. The current experience includes the domain atlas, projectile and terrain inspectors, acoustic evidence, a navigation FSM inspector, and a source-generated electrical-grid experiment. Build, evidence reproduction, JavaScript syntax, and navigation/power-record tests run in CI. Browser/device validation remains a separate outstanding check; this is an operational first slice, not a complete Physics atlas. Work is tracked by [issue #53](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/53).
 
 ## The visitor experience
 
@@ -63,7 +63,7 @@ Prefer a small number of real, verifiable experiences over a broad catalog of de
 2. **3D projectile** — declared launch parameters, z-up coordinate convention, gravity vector, fixed logical timestep, and trajectory samples.
 3. **First-order room reflection** — a bounded analytical acoustic path model with source/listener/room assumptions and source-generated run record.
 
-The Pages UI must not fabricate physical outcomes. A model runs from the actual Physics implementation, or the site loads a checked-in/generated run record whose producing source commit is recorded. If the experience is a visualization of a record rather than a live solver, say so.
+The Pages UI must not fabricate physical outcomes. A model runs from the actual Physics implementation, or the site loads a checked-in/generated run record. Preserve producing-source identity wherever the record contract supplies it; never invent a source commit or run identity that the record does not contain. If the experience is a visualization of a record rather than a live solver, say so.
 
 ## Living evidence
 
@@ -84,7 +84,7 @@ The state inspector should show the current navigation/experience state, availab
 Use the Learning Center Pages workflow as a reference: check out exact source repositories, generate or validate artifacts from real source, record the source SHAs, build/test the browser app, assemble a static Pages artifact, and upload it.
 
 - Build and test on pushes and pull requests to development.
-- Deploy only through an explicit workflow_dispatch from development.
+- Deploy automatically after a successful relevant push to `development`; pull requests validate but do not publish. `workflow_dispatch` on `development` remains available for recovery.
 - Do not automatically deploy master.
 - Preserve source provenance for every generated run record or catalog.
 - Test browser-history/deep-link reconciliation and invalid URL handling.
@@ -115,13 +115,13 @@ The initial static client now lives in `site/`. Its landing page follows the evi
 - `site/data/projectile-trajectory.run.json` is the checked-in copy of the canonical projectile fixture. The browser reads and visualizes recorded samples; it does not recalculate the trajectory.
 - `site/data/acoustic-observation.run.json` and `site/data/acoustic-observation.svg` expose the actual `FreeFieldAcoustics.Observe` output as a source-backed gallery card. The Pages workflow compares the site record with fresh C# generator output and both SVGs with a fresh render. This is a propagation-metadata observation, not generated audio.
 - The sample selector changes the inspected record index, and the evidence inspector exposes position, velocity, units, model/schema identity, timestep, frame, and all recorded samples.
-- `.github/workflows/physics-pages.yml` reproduces projectile, terrain, and acoustic evidence with their actual .NET generators, compares generated output with canonical/site fixtures, checks JavaScript syntax and navigation tests, and packages the static site. Deployment is restricted to an explicit `workflow_dispatch` on `development`.
+- `.github/workflows/physics-pages.yml` reproduces projectile, terrain, acoustic, and electrical-grid evidence with their actual .NET generators; compares generated output with canonical/site fixtures; checks JavaScript syntax, navigation transitions, and power-record contracts; and packages the static site. On a successful relevant push to `development`, the deploy job calls the pinned CiAi reusable workflow. Pull requests validate without publishing; manual dispatch on `development` remains available.
 
 - `site/power.html` and `site/power.js` add a bounded electrical-grid experiment. Visitors switch between two source-generated observations: all resistive loads enabled and the workshop heater isolated. The UI displays the recorded per-load current/power, aggregate demand, and remaining declared capacity; it does not calculate a second circuit model in JavaScript.
 - `tools/ElectricalGridRunRecordGenerator/` calls the actual `ElectricalGrid.Observe` API to produce both versioned scenario records. The Pages workflow checks the committed records against fresh .NET output and validates the page assets. `site/power-records.js` now validates the complete versioned record contract and the relationship between both scenarios before rendering; `site/tests/power-records.test.mjs` covers valid fixtures, unsupported identities/versions, non-finite values, unexpected loads, and scenario drift. The UI escapes source-record text before inserting it into the evidence view.
-- Pages deployment is gated to an explicit `workflow_dispatch` on `development`; ordinary development pushes build and validate the static artifact but do not deploy it.
+- Pages deployment is gated to successful relevant pushes or manual dispatches on `development`; pull requests build and validate without deploying. The reusable CiAi deployment workflow is pinned to an exact commit.
 
-**Current boundary:** this is a first working implementation slice, not yet a published Pages deployment or a complete Physics atlas. The checked-in projectile record does not currently contain a unique run ID or source revision, so the site deliberately does not invent either. Provenance enrichment belongs in a future versioned run-record contract. The terrain record identifies its Physics source, focused test, and generator path; neither record claims an unrecorded source commit. Browser/device validation and the actual Pages deployment remain outstanding.
+**Current boundary:** the first implementation slice is deployed at [Physics Pages](https://trentbest.github.io/TheSingularityWorkshop.Physics/). The CiAi deployment job reported success for commit `c67dced11fc1329b982621602ba934cb64d0b6b3` in Pages run [#65](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/47269680232); the preceding Pages run [#64](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/47269668340) also completed successfully. These are workflow/deployment confirmations, not independent browser/device validation. The checked-in projectile record does not currently contain a unique run ID or source revision, so the site deliberately does not invent either. Provenance enrichment belongs in a future versioned run-record contract. The terrain record identifies its Physics source, focused test, and generator path; neither record claims an unrecorded source commit. The extra `adp/development-capability-evidence` branch and draft PR #64 remain separate Sith-policy cleanup items; no branch deletion, PR closure, merge, or release is implied.
 
 
 ## Planned experience: vertical cannon and synchronized graphs
