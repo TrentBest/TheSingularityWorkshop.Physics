@@ -24,7 +24,6 @@ public enum ContactFrictionRegime
 /// </remarks>
 public static class ContactFrictionImpulseResolver
 {
-    /// <summary>Resolved contact, body snapshots, and the tangential friction decision.</summary>
     /// <summary>Result of one sequential normal and tangential contact response.</summary>
     /// <param name="Contact">Contact observation with achieved relative velocity and normal impulse.</param>
     /// <param name="BodyA">Body A state after both impulses.</param>
@@ -42,7 +41,6 @@ public static class ContactFrictionImpulseResolver
     /// Resolves one active contact using a provenance-bearing Coulomb friction profile.
     /// The material profile is an explicit model input; no coefficient is inferred.
     /// </summary>
-    /// <summary>Resolves one contact using the supplied provenance-bearing Coulomb coefficients.</summary>
     /// <param name="contact">Active contact observation with a world-frame unit normal and point.</param>
     /// <param name="bodyA">Body A state.</param>
     /// <param name="massA">Body A mass in kilograms.</param>
