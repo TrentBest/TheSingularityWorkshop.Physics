@@ -82,6 +82,11 @@ public sealed class ContactSpaceEffectiveMassMatrix
         ValidateBody(bodyA, massA, inertiaA, nameof(bodyA), nameof(massA), nameof(inertiaA));
         ValidateBody(bodyB, massB, inertiaB, nameof(bodyB), nameof(massB), nameof(inertiaB));
 
+        if (!IsFinite(contactPointWorld))
+            throw new ArgumentException("The world-frame contact point must be finite.", nameof(contactPointWorld));
+        if (!IsFinite(normalFromAToB) || normalFromAToB.Magnitude <= 0d)
+            throw new ArgumentException("The contact normal must be finite and non-zero.", nameof(normalFromAToB));
+
         var normal = normalFromAToB.Normalized();
         var reference = LeastAlignedAxis(normal);
         var tangent1 = reference.Cross(normal).Normalized();
@@ -111,16 +116,28 @@ public sealed class ContactSpaceEffectiveMassMatrix
     }
 
     /// <summary>Maps a contact-space impulse (N·s) to relative contact velocity change (m/s).</summary>
-    public Vector3d Multiply(Vector3d impulseCoordinates) => new(
-        (K00 * impulseCoordinates.X) + (K01 * impulseCoordinates.Y) + (K02 * impulseCoordinates.Z),
-        (K01 * impulseCoordinates.X) + (K11 * impulseCoordinates.Y) + (K12 * impulseCoordinates.Z),
-        (K02 * impulseCoordinates.X) + (K12 * impulseCoordinates.Y) + (K22 * impulseCoordinates.Z));
+    public Vector3d Multiply(Vector3d impulseCoordinates)
+    {
+        if (!IsFinite(impulseCoordinates))
+            throw new ArgumentException("Contact-space impulse coordinates must be finite.", nameof(impulseCoordinates));
+
+        var result = new Vector3d(
+            (K00 * impulseCoordinates.X) + (K01 * impulseCoordinates.Y) + (K02 * impulseCoordinates.Z),
+            (K01 * impulseCoordinates.X) + (K11 * impulseCoordinates.Y) + (K12 * impulseCoordinates.Z),
+            (K02 * impulseCoordinates.X) + (K12 * impulseCoordinates.Y) + (K22 * impulseCoordinates.Z));
+        if (!IsFinite(result))
+            throw new OverflowException("Contact-space impulse multiplication produced a non-finite velocity change.");
+        return result;
+    }
 
     /// <summary>Solves the symmetric positive-definite contact operator for an impulse.</summary>
     /// <param name="relativeVelocityChange">Desired relative contact velocity change in contact coordinates, m/s.</param>
     /// <returns>Contact-space impulse coordinates in N·s.</returns>
     public Vector3d Solve(Vector3d relativeVelocityChange)
     {
+        if (!IsFinite(relativeVelocityChange))
+            throw new ArgumentException("Relative contact velocity change must be finite.", nameof(relativeVelocityChange));
+
         // Cholesky factorization K = L·Lᵀ. The pivots are checked rather than
         // silently regularized, so singular/ill-conditioned inputs remain visible.
         var l00 = Math.Sqrt(K00);
@@ -142,7 +159,10 @@ public sealed class ContactSpaceEffectiveMassMatrix
         var x2 = y2 / l22;
         var x1 = (y1 - (l21 * x2)) / l11;
         var x0 = (y0 - (l10 * x1) - (l20 * x2)) / l00;
-        return new Vector3d(x0, x1, x2);
+        var result = new Vector3d(x0, x1, x2);
+        if (!IsFinite(result))
+            throw new OverflowException("Contact-space effective-mass solve produced a non-finite impulse.");
+        return result;
     }
 
     private static double EffectiveInverseMass(
@@ -176,6 +196,9 @@ public sealed class ContactSpaceEffectiveMassMatrix
         if (y <= z) return new Vector3d(0d, 1d, 0d);
         return new Vector3d(0d, 0d, 1d);
     }
+
+    private static bool IsFinite(Vector3d value) =>
+        double.IsFinite(value.X) && double.IsFinite(value.Y) && double.IsFinite(value.Z);
 
     private static void ValidateBody(
         RigidBodyState body, double mass, DiagonalInertia? inertia,
