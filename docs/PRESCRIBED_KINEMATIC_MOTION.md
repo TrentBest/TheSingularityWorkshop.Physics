@@ -86,7 +86,7 @@ Focused NUnit tests cover both motion profiles, translation and orientation-only
 
 ## CiAi development capability identity
 
-This bounded capability is registered as `physics.kinematics.prescribed-motion.v1` (capability version `1`). Its repository-ingestion MicroBundle is bundle ID `5203`, version `0.1.0-alpha.1`. The Physics CI evidence lane emits `ciai.development-capability-evidence.v1` with the exact candidate source SHA, workflow definition/run/attempt, dependency checkout SHAs, TRX test results, and MicroBundle digest. This is a development capability candidate, not a published NuGet package or release; CiAi must independently verify the artifact digest, exact workflow/job identity, source checkout, and policy before a consumer may use it.
+This bounded capability is registered as `physics.kinematics.prescribed-motion.v1` (capability version `1`). Its repository-ingestion MicroBundle is bundle ID `5203`, version `0.1.0-alpha.1`. The Physics CI evidence lane emits `ciai.development-capability-evidence` with the exact candidate source SHA, workflow definition/run/attempt, dependency checkout SHAs, TRX test results, and MicroBundle digest. This is a development capability candidate, not a published NuGet package or release; CiAi must independently verify the artifact digest, exact workflow/job identity, source checkout, and policy before a consumer may use it.
 
 ## Related contracts
 
