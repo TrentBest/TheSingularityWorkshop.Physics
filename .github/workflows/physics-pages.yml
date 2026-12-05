@@ -68,6 +68,31 @@ jobs:
       - name: Reproduce projectile run from Physics
         run: dotnet run --project tools/ProjectileRunRecordGenerator/ProjectileRunRecordGenerator.csproj --configuration Release -- /tmp/projectile-trajectory.actual.json
 
+      - name: Generate vertical cannon run from Physics
+        run: dotnet run --project tools/ProjectileRunRecordGenerator/ProjectileRunRecordGenerator.csproj --configuration Release -- site/data/vertical-cannon.run.json --delta-time=0.25 --steps=16 --vz=19.62 --az=-9.81
+
+      - name: Validate vertical cannon source record and event symmetry
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          record = json.loads(Path("site/data/vertical-cannon.run.json").read_text(encoding="utf-8"))
+          definition = record["definition"]
+          samples = record["samples"]
+          assert record["modelId"] == "kinematics.constant-acceleration-projectile"
+          assert definition["coordinateFrame"] == "world, Z-up"
+          assert definition["initialState"]["velocity"]["z"] == 19.62
+          assert definition["acceleration"]["z"] == -9.81
+          assert len(samples) == 17 and samples[8]["elapsedTime"] == 2
+          assert abs(samples[8]["velocity"]["z"]) < 1e-10
+          assert abs(samples[8]["position"]["z"] - 19.62) < 1e-10
+          assert abs(samples[16]["position"]["z"]) < 1e-10
+          assert abs(abs(samples[0]["velocity"]["z"]) - abs(samples[16]["velocity"]["z"])) < 1e-10
+          assert samples[0]["velocity"]["z"] > 0 > samples[16]["velocity"]["z"]
+          print("PASS: source-generated vertical cannon record reaches its apex and returns symmetrically.")
+          PY
+
       - name: Validate source, published, and generated run records agree
         run: |
           python3 - <<'PY'
