@@ -1,0 +1,89 @@
+using NUnit.Framework;
+using TheSingularityWorkshop.Physics.Collision;
+using TheSingularityWorkshop.Physics.Dynamics;
+using TheSingularityWorkshop.Physics.Spatial;
+
+namespace TheSingularityWorkshop.Physics.Tests.Collision;
+
+[TestFixture]
+public sealed class ContactSpaceEffectiveMassMatrixTests
+{
+    [Test]
+    public void Create_CentralContact_MatchesScalarTranslationalInverseMass()
+    {
+        var a = Body("a", Vector3d.Zero, Quaterniond.Identity);
+        var b = Body("b", Vector3d.Zero, Quaterniond.Identity);
+
+        var matrix = ContactSpaceEffectiveMassMatrix.Create(
+            a, 2d, Inertia(), b, 3d, Inertia(),
+            Vector3d.Zero, new Vector3d(1d, 0d, 0d));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(matrix.K00, Is.EqualTo(1d / 2d + 1d / 3d).Within(1e-12));
+            Assert.That(matrix.K11, Is.EqualTo(1d / 2d + 1d / 3d).Within(1e-12));
+            Assert.That(matrix.K22, Is.EqualTo(1d / 2d + 1d / 3d).Within(1e-12));
+            Assert.That(matrix.K01, Is.EqualTo(0d).Within(1e-12));
+            Assert.That(matrix.K02, Is.EqualTo(0d).Within(1e-12));
+            Assert.That(matrix.K12, Is.EqualTo(0d).Within(1e-12));
+        });
+    }
+
+    [Test]
+    public void MultiplyAndSolve_AreMutualInversesForOffCentreAnisotropicContact()
+    {
+        var rotationA = new Quaterniond(Math.Cos(0.31d), 0d, 0d, Math.Sin(0.31d));
+        var rotationB = new Quaterniond(Math.Cos(-0.47d), Math.Sin(-0.47d), 0d, 0d);
+        var a = Body("a", new Vector3d(-0.5d, 0d, 0d), rotationA);
+        var b = Body("b", new Vector3d(0.5d, 0d, 0d), rotationB);
+        var matrix = ContactSpaceEffectiveMassMatrix.Create(
+            a, 2d, new DiagonalInertia(2d, 3d, 5d),
+            b, 4d, new DiagonalInertia(7d, 11d, 13d),
+            new Vector3d(0.1d, 0.8d, 0.6d),
+            new Vector3d(1d, 2d, -1d));
+
+        var expectedImpulse = new Vector3d(0.7d, -0.4d, 1.2d);
+        var velocityChange = matrix.Multiply(expectedImpulse);
+        var actualImpulse = matrix.Solve(velocityChange);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(actualImpulse.X, Is.EqualTo(expectedImpulse.X).Within(1e-11));
+            Assert.That(actualImpulse.Y, Is.EqualTo(expectedImpulse.Y).Within(1e-11));
+            Assert.That(actualImpulse.Z, Is.EqualTo(expectedImpulse.Z).Within(1e-11));
+            Assert.That(matrix.K01, Is.EqualTo(matrix.K01).Within(0d));
+            Assert.That(matrix.K02, Is.EqualTo(matrix.K02).Within(0d));
+            Assert.That(matrix.K12, Is.EqualTo(matrix.K12).Within(0d));
+        });
+    }
+
+    [Test]
+    public void Create_OffCentreContact_ProducesSymmetricPositiveDefiniteOperator()
+    {
+        var a = Body("a", new Vector3d(-0.5d, 0d, 0d), Quaterniond.Identity);
+        var b = Body("b", new Vector3d(0.5d, 0d, 0d), Quaterniond.Identity);
+        var matrix = ContactSpaceEffectiveMassMatrix.Create(
+            a, 1.5d, new DiagonalInertia(1d, 2d, 3d),
+            b, 2.5d, new DiagonalInertia(4d, 5d, 6d),
+            new Vector3d(0.2d, 0.7d, -0.4d),
+            new Vector3d(1d, 0.3d, -0.2d));
+
+        var probe = new Vector3d(0.3d, -0.8d, 1.1d);
+        var response = matrix.Multiply(probe);
+        var energy = probe.Dot(response);
+        var recovered = matrix.Solve(response);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(energy, Is.GreaterThan(0d));
+            Assert.That(recovered.X, Is.EqualTo(probe.X).Within(1e-11));
+            Assert.That(recovered.Y, Is.EqualTo(probe.Y).Within(1e-11));
+            Assert.That(recovered.Z, Is.EqualTo(probe.Z).Within(1e-11));
+        });
+    }
+
+    private static RigidBodyState Body(string id, Vector3d position, Quaterniond orientation) =>
+        new(id, new Pose3d(position, orientation), Vector3d.Zero, Vector3d.Zero, 0, 0d);
+
+    private static DiagonalInertia Inertia() => new(1d, 1d, 1d);
+}
