@@ -170,7 +170,7 @@ public sealed class ContactSpaceEffectiveMassMatrixTests
     }
 
     [Test]
-    public void Create_RejectsNonFiniteContactGeometry()
+    public void Vector3d_RejectsNonFiniteContactGeometry()
     {
         var a = Body("a", Vector3d.Zero, Quaterniond.Identity);
         var b = Body("b", Vector3d.Zero, Quaterniond.Identity);
@@ -178,7 +178,7 @@ public sealed class ContactSpaceEffectiveMassMatrixTests
 
         Assert.Multiple(() =>
         {
-            Assert.Throws<ArgumentException>(() => ContactSpaceEffectiveMassMatrix.Create(
+            Assert.Throws<ArgumentOutOfRangeException>(() => ContactSpaceEffectiveMassMatrix.Create(
                 a, 1d, inertia, b, 1d, inertia,
                 new Vector3d(double.NaN, 0d, 0d), new Vector3d(1d, 0d, 0d)));
             Assert.Throws<ArgumentException>(() => ContactSpaceEffectiveMassMatrix.Create(
@@ -188,7 +188,7 @@ public sealed class ContactSpaceEffectiveMassMatrixTests
     }
 
     [Test]
-    public void MultiplyAndSolve_RejectNonFiniteInputs()
+    public void Vector3d_RejectsNonFiniteImpulseCoordinates()
     {
         var a = Body("a", Vector3d.Zero, Quaterniond.Identity);
         var b = Body("b", Vector3d.Zero, Quaterniond.Identity);
@@ -198,9 +198,9 @@ public sealed class ContactSpaceEffectiveMassMatrixTests
 
         Assert.Multiple(() =>
         {
-            Assert.Throws<ArgumentException>(() =>
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
                 matrix.Multiply(new Vector3d(double.NaN, 0d, 0d)));
-            Assert.Throws<ArgumentException>(() =>
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
                 matrix.Solve(new Vector3d(0d, double.PositiveInfinity, 0d)));
         });
     }
