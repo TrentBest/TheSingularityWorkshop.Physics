@@ -154,8 +154,8 @@ checkout = {
     "dependencies": dependencies,
 }
 evidence = {
-    "schema": "ciai.development-capability-evidence.v1",
-    "evidenceContract": "ciai.development-capability-evidence.v1",
+    "schema": "ciai.development-capability-evidence",
+    "evidenceContract": "ciai.development-capability-evidence",
     "providerRepository": env("PHYSICS_REPOSITORY"),
     "artifactName": "physics-development-capability-" + env("PHYSICS_RUN_ID") + "-" + env("PHYSICS_RUN_ATTEMPT"),
     "capability": {
