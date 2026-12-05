@@ -40,7 +40,7 @@ The post-impulse relative velocity is
 
 `v_post = v_pre + K j`.
 
-For an active, closing contact, define the normal target using restitution (e\in[0,1]):
+For an active, closing contact, define the normal target using restitution `e ∈ [0, 1]`:
 
 `v_target = (-e v_n, 0, 0)`.
 
@@ -67,7 +67,7 @@ If it is infeasible, solve the dynamic-friction problem using the dynamic coeffi
 
 ## Dynamic maximum-dissipation problem
 
-For dynamic coefficient (μ_d\ge0), choose the impulse minimizing the strictly convex quadratic objective
+For dynamic coefficient `μ_d ≥ 0`, choose the impulse minimizing the strictly convex quadratic objective
 
 `φ(j) = 0.5 * jᵀ K j + qᵀ j`
 
@@ -77,16 +77,16 @@ subject to the Coulomb cone
 
 This is a three-variable convex quadratic program over a second-order cone. The positive-definite `K` makes the minimizer unique.
 
-For `μ_d = 0`, the cone reduces to (j_t=0,j_n\ge0), so use the scalar normal solution and retain zero tangential impulse.
+For `μ_d = 0`, the cone reduces to `j_t = 0, j_n ≥ 0`, so use the scalar normal solution and retain zero tangential impulse.
 
 For `μ_d > 0`, transform to a standard second-order cone with
 
 `j = L y,  L = diag(1, μ_d, μ_d)`.
 
-Then (y_n\ge||y_t||), and the transformed objective has Hessian `H = Lᵀ K L` and linear term `c = Lᵀ q`. A deterministic projected-gradient reference solver can use the exact Euclidean projection onto the standard cone:
+Then `y_n ≥ ||y_t||`, and the transformed objective has Hessian `H = Lᵀ K L` and linear term `c = Lᵀ q`. A deterministic projected-gradient reference solver can use the exact Euclidean projection onto the standard cone:
 
-- return `z` when (||z_t||\le z_n);
-- return zero when (||z_t||\le -z_n);
+- return `z` when `||z_t|| ≤ z_n`;
+- return zero when `||z_t|| ≤ -z_n`;
 - otherwise return `0.5(z_n + ||z_t||) * (1, z_t / ||z_t||)`.
 
 Use a fixed conservative step no larger than `1 / ||H||_F`, where the Frobenius norm is a safe upper bound on the spectral norm. Bound the iteration count. Stop only when the projected-gradient mapping residual meets declared absolute and relative tolerances. If the iteration cap is reached first, report non-convergence and publish no body-state changes. Do not silently return the last iterate as a successful physical response.
