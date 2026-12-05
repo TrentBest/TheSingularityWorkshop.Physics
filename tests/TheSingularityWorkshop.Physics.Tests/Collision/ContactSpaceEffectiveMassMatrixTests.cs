@@ -57,6 +57,47 @@ public sealed class ContactSpaceEffectiveMassMatrixTests
     }
 
     [Test]
+    public void Multiply_MatchesIndependentlyAppliedWorldImpulseAndPointVelocityResponse()
+    {
+        var rotationA = new Quaterniond(Math.Cos(0.31d), 0d, 0d, Math.Sin(0.31d));
+        var rotationB = new Quaterniond(Math.Cos(-0.47d), Math.Sin(-0.47d), 0d, 0d);
+        var a = Body("a", new Vector3d(-0.5d, 0.1d, -0.2d), rotationA);
+        var b = Body("b", new Vector3d(0.5d, -0.2d, 0.3d), rotationB);
+        var inertiaA = new DiagonalInertia(2d, 3d, 5d);
+        var inertiaB = new DiagonalInertia(7d, 11d, 13d);
+        var point = new Vector3d(0.1d, 0.8d, 0.6d);
+        var matrix = ContactSpaceEffectiveMassMatrix.Create(
+            a, 2d, inertiaA, b, 4d, inertiaB,
+            point, new Vector3d(1d, 2d, -1d));
+        var coordinates = new Vector3d(0.7d, -0.4d, 1.2d);
+
+        var impulseWorld = (matrix.Normal * coordinates.X) +
+            (matrix.Tangent1 * coordinates.Y) + (matrix.Tangent2 * coordinates.Z);
+        var offsetA = point - a.Pose.Position;
+        var offsetB = point - b.Pose.Position;
+        var deltaLinearA = impulseWorld * (-1d / 2d);
+        var deltaLinearB = impulseWorld * (1d / 4d);
+        var deltaAngularA = ApplyInverseInertia(a, inertiaA, offsetA.Cross(impulseWorld)) * -1d;
+        var deltaAngularB = ApplyInverseInertia(b, inertiaB, offsetB.Cross(impulseWorld));
+        var deltaRelativePointVelocity =
+            (deltaLinearB + deltaAngularB.Cross(offsetB)) -
+            (deltaLinearA + deltaAngularA.Cross(offsetA));
+        var independentlyCalculated = new Vector3d(
+            deltaRelativePointVelocity.Dot(matrix.Normal),
+            deltaRelativePointVelocity.Dot(matrix.Tangent1),
+            deltaRelativePointVelocity.Dot(matrix.Tangent2));
+
+        var actual = matrix.Multiply(coordinates);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(actual.X, Is.EqualTo(independentlyCalculated.X).Within(1e-11));
+            Assert.That(actual.Y, Is.EqualTo(independentlyCalculated.Y).Within(1e-11));
+            Assert.That(actual.Z, Is.EqualTo(independentlyCalculated.Z).Within(1e-11));
+        });
+    }
+
+    [Test]
     public void Create_OffCentreContact_ProducesSymmetricPositiveDefiniteOperator()
     {
         var a = Body("a", new Vector3d(-0.5d, 0d, 0d), Quaterniond.Identity);
