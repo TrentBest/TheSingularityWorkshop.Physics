@@ -17,7 +17,7 @@ function eventIndices(){
  return {launch:0,apex,landing};
 }
 function plot(target,key,label,unit){
- const values=samples().map(s=>s[key]),times=samples().map(s=>s.elapsedTime);
+ const values=samples().map(s=>key.split(".").reduce((value,part)=>value[part],s)),times=samples().map(s=>s.elapsedTime);
  const min=Math.min(...values),max=Math.max(...values),span=max-min||1,W=720,H=230,L=54,R=18,T=18,B=38;
  const x=t=>L+t/(times.at(-1)||1)*(W-L-R),y=v=>H-B-(v-min)/span*(H-T-B);
  const points=values.map((v,i)=>`${x(times[i])},${y(v)}`).join(" ");
