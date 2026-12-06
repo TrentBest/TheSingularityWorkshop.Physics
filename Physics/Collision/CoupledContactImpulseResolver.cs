@@ -112,7 +112,7 @@ public static class CoupledContactImpulseResolver
             return ApplyImpulse(
                 contact, bodyA, massA, inertiaA, bodyB, massB, inertiaB,
                 matrix, stickingImpulse, CoupledContactFrictionRegime.Static,
-                0, 0d, materialId);
+                0, 0d, friction.StaticCoefficient, friction.DynamicCoefficient);
         }
 
         var dynamicCoefficient = friction.DynamicCoefficient.Value;
@@ -147,7 +147,7 @@ public static class CoupledContactImpulseResolver
         }
 
         if (dynamicImpulse.X <= 0d)
-            return NoImpulse(materialId);
+            return NoImpulse(friction);
 
         return ApplyImpulse(
             contact, bodyA, massA, inertiaA, bodyB, massB, inertiaB,
