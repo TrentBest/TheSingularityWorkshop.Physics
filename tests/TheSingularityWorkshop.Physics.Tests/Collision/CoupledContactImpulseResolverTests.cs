@@ -25,6 +25,9 @@ public sealed class CoupledContactImpulseResolverTests
         {
             Assert.That(coupled.Status, Is.EqualTo(CoupledContactSolveStatus.Success));
             Assert.That(coupled.FrictionRegime, Is.EqualTo(CoupledContactFrictionRegime.Static));
+            Assert.That(coupled.MaterialId, Is.EqualTo("illustrative-contact"));
+            Assert.That(coupled.StaticCoefficientEvidence.SourceId, Is.EqualTo("coupled-friction-tests"));
+            Assert.That(coupled.DynamicCoefficientEvidence.Value, Is.EqualTo(0.5d));
             Assert.That(coupled.ImpulseCoordinatesNewtonSeconds.X, Is.EqualTo(1d).Within(1e-10));
             Assert.That(coupled.ImpulseCoordinatesNewtonSeconds.Y, Is.EqualTo(0d).Within(1e-10));
             Assert.That(coupled.ImpulseCoordinatesNewtonSeconds.Z, Is.EqualTo(-0.5d).Within(1e-10));
