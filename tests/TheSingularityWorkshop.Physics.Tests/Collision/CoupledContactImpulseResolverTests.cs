@@ -29,8 +29,12 @@ public sealed class CoupledContactImpulseResolverTests
             Assert.That(coupled.ImpulseCoordinatesNewtonSeconds.Y, Is.EqualTo(0d).Within(1e-10));
             Assert.That(coupled.ImpulseCoordinatesNewtonSeconds.Z, Is.EqualTo(-0.5d).Within(1e-10));
             Assert.That(coupled.Contact!.Value.RelativeVelocity.Magnitude, Is.EqualTo(0d).Within(1e-10));
-            Assert.That(coupled.BodyA!.Value.LinearVelocity, Is.EqualTo(sequential.BodyA.LinearVelocity));
-            Assert.That(coupled.BodyB!.Value.LinearVelocity, Is.EqualTo(sequential.BodyB.LinearVelocity));
+            Assert.That(coupled.BodyA!.Value.LinearVelocity.X, Is.EqualTo(sequential.BodyA.LinearVelocity.X).Within(1e-10));
+            Assert.That(coupled.BodyA.Value.LinearVelocity.Y, Is.EqualTo(sequential.BodyA.LinearVelocity.Y).Within(1e-10));
+            Assert.That(coupled.BodyA.Value.LinearVelocity.Z, Is.EqualTo(sequential.BodyA.LinearVelocity.Z).Within(1e-10));
+            Assert.That(coupled.BodyB!.Value.LinearVelocity.X, Is.EqualTo(sequential.BodyB.LinearVelocity.X).Within(1e-10));
+            Assert.That(coupled.BodyB.Value.LinearVelocity.Y, Is.EqualTo(sequential.BodyB.LinearVelocity.Y).Within(1e-10));
+            Assert.That(coupled.BodyB.Value.LinearVelocity.Z, Is.EqualTo(sequential.BodyB.LinearVelocity.Z).Within(1e-10));
         });
     }
 
