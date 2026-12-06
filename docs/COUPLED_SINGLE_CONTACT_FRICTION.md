@@ -1,6 +1,6 @@
 # Coupled Single-Contact Friction Solve
 
-**Status:** design contract for the next contact-mechanics increment. The implementation is not yet present.
+**Status:** first bounded reference implementation committed on `development`; validation is in progress and the solver is not yet a production-ready general contact solver.
 
 ## Why this is the next step
 
@@ -9,6 +9,7 @@ The current contact stack has three distinct pieces:
 - `ContactAngularImpulseResolver` applies a single-contact, inertia-aware normal impulse.
 - `ContactFrictionImpulseResolver` applies friction sequentially after the normal response, choosing a tangent direction from the post-normal slip and solving one scalar tangential effective mass.
 - `ContactSpaceEffectiveMassMatrix` builds and solves the symmetric 3×3 contact-space effective-mass operator.
+- `CoupledContactImpulseResolver` now applies a coupled static candidate or a bounded projected-gradient dynamic-cone solve for one contact.
 
 The matrix exposes an important coupling: an off-centre impulse on rotated anisotropic bodies can change both normal and tangential relative contact velocity. Therefore, the sequential friction resolver is a useful bounded baseline, but it is not a simultaneous solution of the contact constraints. This document defines the next single-contact step; it does not claim that step is implemented.
 
@@ -93,6 +94,14 @@ Use a fixed conservative step no larger than `1 / ||H||_F`, where the Frobenius 
 
 This is a proposed deterministic reference algorithm, not a performance claim. A more specialized solver may replace it only after it demonstrates the same contract and validation cases.
 
+## Current implementation boundary
+
+The initial implementation is in `Physics/Collision/CoupledContactImpulseResolver.cs`. It preserves the existing sequential resolver unchanged and returns immutable body snapshots only for a successful solve. Inactive, separated, or non-closing contacts return a no-impulse result. A dynamic iteration that reaches its cap returns a non-converged result with no body snapshots. Invalid input and arithmetic failures remain explicit exceptions rather than being converted into plausible-looking physical states.
+
+The dynamic solve uses the standard-cone transformation described above, starts from the cone apex, uses a fixed step bounded by the scaled Hessian Frobenius norm, and reports the projected-gradient mapping residual. The result retains both provenance-bearing coefficient definitions, not just a copied coefficient value or material label.
+
+This is a first reference implementation. It has not yet established broad conditioning limits, performance suitability, energy behavior across restitution cases, or angular-momentum conservation over a varied anisotropic test set. Those remain validation work, not assumed properties.
+
 ## Result contract
 
 The eventual resolver should report:
@@ -120,6 +129,22 @@ Keep the existing sequential resolver available as a comparison baseline until t
 9. **Determinism:** repeated identical inputs produce identical regime, iteration count, impulse, residual, and body snapshots under the supported runtime contract.
 10. **Failure atomicity:** invalid input, non-finite arithmetic, or non-convergence produces no resolved body snapshots.
 11. **Reference comparison:** retain the current sequential implementation as a regression baseline and record the cases where coupling changes the result.
+
+## Acceptance coverage at the first implementation checkpoint
+
+| Acceptance area | Current evidence |
+|---|---|
+| Central isotropic contact | Covered; compared with the sequential resolver within numerical tolerance |
+| Off-centre anisotropic coupling | Covered; exercises the dynamic cone boundary and linear momentum |
+| Static sticking regime | Covered by the central isotropic fixture |
+| Dynamic cone boundary | Covered by an off-centre anisotropic fixture |
+| Zero dynamic friction | Covered; tangent impulse is exactly zero |
+| Separating/inactive contact | Covered; no impulse and no body snapshots |
+| Linear and angular momentum | Linear momentum covered; full angular-momentum oracle remains outstanding |
+| Energy / restitution accounting | Outstanding |
+| Determinism | Repeated identical input is covered |
+| Failure atomicity / non-convergence | Non-convergence returns no snapshots by construction; forced-cap and numerical-failure tests remain outstanding |
+| Sequential baseline comparison | Central isotropic comparison covered; broader coupled-vs-sequential case analysis remains outstanding |
 
 ## Current evidence boundary
 
