@@ -1,6 +1,6 @@
 # Coupled Single-Contact Friction Solve
 
-**Status:** first bounded reference implementation committed on `development`; validation is in progress and the solver is not yet a production-ready general contact solver.
+**Status:** first bounded reference implementation and initial conservation oracles committed on `development`; validation is in progress and the solver is not yet a production-ready general contact solver.
 
 ## Why this is the next step
 
@@ -11,7 +11,7 @@ The current contact stack has three distinct pieces:
 - `ContactSpaceEffectiveMassMatrix` builds and solves the symmetric 3×3 contact-space effective-mass operator.
 - `CoupledContactImpulseResolver` now applies a coupled static candidate or a bounded projected-gradient dynamic-cone solve for one contact.
 
-The matrix exposes an important coupling: an off-centre impulse on rotated anisotropic bodies can change both normal and tangential relative contact velocity. Therefore, the sequential friction resolver is a useful bounded baseline, but it is not a simultaneous solution of the contact constraints. This document defines the next single-contact step; it does not claim that step is implemented.
+The matrix exposes an important coupling: an off-centre impulse on rotated anisotropic bodies can change both normal and tangential relative contact velocity. Therefore, the sequential friction resolver is a useful bounded baseline, but it is not a simultaneous solution of the contact constraints. The first coupled single-contact step is implemented; this document records its formulation, scope, and evidence boundary.
 
 ## Scope
 
@@ -84,7 +84,7 @@ For `μ_d > 0`, transform to a standard second-order cone with
 
 `j = L y,  L = diag(1, μ_d, μ_d)`.
 
-Then `y_n ≥ ||y_t||`, and the transformed objective has Hessian `H = Lᵀ K L` and linear term `c = Lᵀ q`. A deterministic projected-gradient reference solver can use the exact Euclidean projection onto the standard cone:
+Then `y_n ≥ ||y_t||`, and the transformed objective has Hessian `H = Lᵀ K L` and linear term `c = Lᵀ q`. The implemented deterministic projected-gradient reference solver uses the exact Euclidean projection onto the standard cone:
 
 - return `z` when `||z_t|| ≤ z_n`;
 - return zero when `||z_t|| ≤ -z_n`;
@@ -92,7 +92,7 @@ Then `y_n ≥ ||y_t||`, and the transformed objective has Hessian `H = Lᵀ K L`
 
 Use a fixed conservative step no larger than `1 / ||H||_F`, where the Frobenius norm is a safe upper bound on the spectral norm. Bound the iteration count. Stop only when the projected-gradient mapping residual meets declared absolute and relative tolerances. If the iteration cap is reached first, report non-convergence and publish no body-state changes. Do not silently return the last iterate as a successful physical response.
 
-This is a proposed deterministic reference algorithm, not a performance claim. A more specialized solver may replace it only after it demonstrates the same contract and validation cases.
+This is a bounded deterministic reference algorithm, not a performance claim. A more specialized solver may replace it only after it demonstrates the same contract and validation cases.
 
 ## Current implementation boundary
 
@@ -100,7 +100,7 @@ The initial implementation is in `Physics/Collision/CoupledContactImpulseResolve
 
 The dynamic solve uses the standard-cone transformation described above, starts from the cone apex, uses a fixed step bounded by the scaled Hessian Frobenius norm, and reports the projected-gradient mapping residual. The result retains both provenance-bearing coefficient definitions, not just a copied coefficient value or material label.
 
-This is a first reference implementation. It has not yet established broad conditioning limits, performance suitability, energy behavior across restitution cases, or angular-momentum conservation over a varied anisotropic test set. Those remain validation work, not assumed properties.
+This is a first reference implementation. A focused off-centre anisotropic oracle now checks total angular momentum about the world origin and verifies no kinetic-energy increase for a zero-restitution friction solve. Broad conditioning limits, restitution-specific energy behavior, performance suitability, forced non-convergence, and numerical-failure tests remain open.
 
 ## Result contract
 
@@ -140,15 +140,15 @@ Keep the existing sequential resolver available as a comparison baseline until t
 | Dynamic cone boundary | Covered by an off-centre anisotropic fixture |
 | Zero dynamic friction | Covered; tangent impulse is exactly zero |
 | Separating/inactive contact | Covered; no impulse and no body snapshots |
-| Linear and angular momentum | Linear momentum covered; full angular-momentum oracle remains outstanding |
-| Energy / restitution accounting | Outstanding |
+| Linear and angular momentum | Linear momentum and a world-origin angular-momentum oracle covered for an off-centre anisotropic contact |
+| Energy / restitution accounting | No kinetic-energy increase covered for one zero-restitution off-centre friction case; restitution-specific bounds and broader energy cases remain outstanding |
 | Determinism | Repeated identical input is covered |
 | Failure atomicity / non-convergence | Non-convergence returns no snapshots by construction; forced-cap and numerical-failure tests remain outstanding |
 | Sequential baseline comparison | Central isotropic comparison covered; broader coupled-vs-sequential case analysis remains outstanding |
 
 ## Current evidence boundary
 
-The existing matrix tests establish central-contact scalar agreement, off-centre anisotropic coupling, symmetry, positive energy, a solve/multiply round trip, an independent world-space impulse-response oracle, and cross-axis response. Existing normal/friction tests establish the current sequential behavior and selected momentum checks. They do not validate this coupled optimization problem. The implementation and acceptance tests above remain future work.
+The existing matrix tests establish central-contact scalar agreement, off-centre anisotropic coupling, symmetry, positive energy, a solve/multiply round trip, an independent world-space impulse-response oracle, and cross-axis response. The coupled tests now cover the static and dynamic regimes, cone boundary, zero dynamic friction, inactive/separating contacts, determinism, linear momentum, world-origin angular momentum, and a zero-restitution kinetic-energy non-increase case. This is meaningful initial evidence, not a complete validation envelope: broad conditioning, forced failure paths, restitution-specific energy behavior, and wider sequential comparisons remain open.
 
 ---
 
