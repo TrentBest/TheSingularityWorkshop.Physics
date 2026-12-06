@@ -35,4 +35,7 @@
     <None Include="docs/**/*.md" Pack="true" PackagePath="docs/" />
     <None Include="docs/**/*.svg" Pack="true" PackagePath="docs/" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="TheSingularityWorkshop.Physics.Tests" />
+  </ItemGroup>
 </Project>
