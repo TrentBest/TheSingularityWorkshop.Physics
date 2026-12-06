@@ -56,6 +56,44 @@ public sealed class CoupledContactConservationTests
         });
     }
 
+    [Test]
+    public void Resolve_CentralIsotropicRestitution_MeetsNormalTargetWithoutIncreasingKineticEnergy()
+    {
+        var a = new RigidBodyState("a",
+            new Pose3d(Vector3d.Zero, Quaterniond.Identity),
+            new Vector3d(1d, 0d, 0d), Vector3d.Zero, 3, 0.3d);
+        var b = new RigidBodyState("b",
+            new Pose3d(Vector3d.Zero, Quaterniond.Identity),
+            new Vector3d(-1d, 0.2d, 0d), Vector3d.Zero, 3, 0.3d);
+        var contact = new ContactObservation("restitution", "a", "b",
+            Vector3d.Zero, new Vector3d(1d, 0d, 0d),
+            new Vector3d(-2d, 0.2d, 0d), -0.01d, true, 3, 0.3d);
+        var friction = new ContactFrictionDefinition(
+            Property(ContactFrictionDefinition.StaticCoefficientPropertyId, 1d),
+            Property(ContactFrictionDefinition.DynamicCoefficientPropertyId, 0.5d));
+
+        var result = CoupledContactImpulseResolver.Resolve(
+            contact, a, 1d, new DiagonalInertia(1d, 1d, 1d),
+            b, 1d, new DiagonalInertia(1d, 1d, 1d), friction, restitution: 0.5d);
+
+        var finalA = result.BodyA!.Value;
+        var finalB = result.BodyB!.Value;
+        var initialEnergy = KineticEnergy(a, 1d, (1d, 1d, 1d)) +
+            KineticEnergy(b, 1d, (1d, 1d, 1d));
+        var finalEnergy = KineticEnergy(finalA, 1d, (1d, 1d, 1d)) +
+            KineticEnergy(finalB, 1d, (1d, 1d, 1d));
+        var finalRelative = finalB.LinearVelocity - finalA.LinearVelocity;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Status, Is.EqualTo(CoupledContactSolveStatus.Success));
+            Assert.That(result.FrictionRegime, Is.EqualTo(CoupledContactFrictionRegime.Static));
+            Assert.That(finalRelative.X, Is.EqualTo(1d).Within(1e-10));
+            Assert.That(finalRelative.Y, Is.EqualTo(0d).Within(1e-10));
+            Assert.That(finalEnergy, Is.LessThanOrEqualTo(initialEnergy + 1e-10));
+        });
+    }
+
     private static Vector3d AngularMomentum(
         RigidBodyState body, double mass, (double X, double Y, double Z) inertia)
     {
