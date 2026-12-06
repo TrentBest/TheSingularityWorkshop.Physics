@@ -46,7 +46,7 @@ public sealed class CoupledContactImpulseResolverTests
         var b = new RigidBodyState("b",
             new Pose3d(new Vector3d(0.5d, -0.2d, 0.3d),
                 new Quaterniond(Math.Cos(-0.47d), Math.Sin(-0.47d), 0d, 0d)),
-            new Vector3d(-1.4d, 0.9d, -0.2d), new Vector3d(-0.1d, 0.3d, 0.2d), 3, 0.3d);
+            new Vector3d(-2.216496580927726d, -0.732993161855452d, 0.616496580927726d), new Vector3d(-0.1d, 0.3d, 0.2d), 3, 0.3d);
         var point = new Vector3d(0.1d, 0.8d, 0.6d);
         var normal = new Vector3d(1d, 2d, -1d).Normalized();
         var relative = (b.LinearVelocity + b.AngularVelocity.Cross(point - b.Pose.Position)) -
