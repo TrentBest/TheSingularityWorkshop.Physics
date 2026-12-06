@@ -51,8 +51,12 @@ public static class CoupledContactImpulseResolver
         Vector3d ImpulseCoordinatesNewtonSeconds,
         int Iterations,
         double Residual,
-        string MaterialId)
+        MaterialPropertyDefinition StaticCoefficientEvidence,
+        MaterialPropertyDefinition DynamicCoefficientEvidence)
     {
+        /// <summary>Gets the stable identity of the friction material.</summary>
+        public string MaterialId => StaticCoefficientEvidence.MaterialId;
+
         /// <summary>Gets whether resolved immutable body snapshots are available.</summary>
         public bool IsSuccess => Status == CoupledContactSolveStatus.Success;
     }
@@ -74,9 +78,8 @@ public static class CoupledContactImpulseResolver
         ArgumentNullException.ThrowIfNull(friction);
         ValidateInputs(contact, bodyA, massA, inertiaA, bodyB, massB, inertiaB, restitution);
 
-        var materialId = friction.MaterialId;
         if (!contact.IsActive || contact.SignedSeparation > 0d)
-            return NoImpulse(materialId);
+            return NoImpulse(friction);
 
         var offsetA = contact.Point - bodyA.Pose.Position;
         var offsetB = contact.Point - bodyB.Pose.Position;
@@ -85,7 +88,7 @@ public static class CoupledContactImpulseResolver
         var normal = contact.NormalFromAToB;
         var normalSpeed = relativeWorld.Dot(normal);
         if (normalSpeed >= 0d)
-            return NoImpulse(materialId);
+            return NoImpulse(friction);
 
         var matrix = ContactSpaceEffectiveMassMatrix.Create(
             bodyA, massA, inertiaA, bodyB, massB, inertiaB, contact.Point, normal);
@@ -132,7 +135,8 @@ public static class CoupledContactImpulseResolver
                     CoupledContactSolveStatus.NonConverged,
                     CoupledContactFrictionRegime.Dynamic,
                     null, null, null, Vector3d.Zero,
-                    solved.Iterations, solved.Residual, materialId);
+                    solved.Iterations, solved.Residual,
+                    friction.StaticCoefficient, friction.DynamicCoefficient);
             }
             dynamicImpulse = new Vector3d(
                 solved.Impulse.X,
@@ -148,7 +152,7 @@ public static class CoupledContactImpulseResolver
         return ApplyImpulse(
             contact, bodyA, massA, inertiaA, bodyB, massB, inertiaB,
             matrix, dynamicImpulse, CoupledContactFrictionRegime.Dynamic,
-            iterations, residual, materialId);
+            iterations, residual, friction.StaticCoefficient, friction.DynamicCoefficient);
     }
 
     private static (bool Converged, Vector3d Impulse, int Iterations, double Residual)
@@ -223,7 +227,8 @@ public static class CoupledContactImpulseResolver
         CoupledContactFrictionRegime regime,
         int iterations,
         double residual,
-        string materialId)
+        MaterialPropertyDefinition staticCoefficientEvidence,
+        MaterialPropertyDefinition dynamicCoefficientEvidence)
     {
         var impulseOnB =
             (matrix.Normal * impulseCoordinates.X) +
@@ -257,12 +262,14 @@ public static class CoupledContactImpulseResolver
 
         return new Result(
             CoupledContactSolveStatus.Success, regime, achievedContact,
-            achievedA, achievedB, impulseCoordinates, iterations, residual, materialId);
+            achievedA, achievedB, impulseCoordinates, iterations, residual,
+            staticCoefficientEvidence, dynamicCoefficientEvidence);
     }
 
-    private static Result NoImpulse(string materialId) =>
+    private static Result NoImpulse(ContactFrictionDefinition friction) =>
         new(CoupledContactSolveStatus.NoImpulse, CoupledContactFrictionRegime.None,
-            null, null, null, Vector3d.Zero, 0, 0d, materialId);
+            null, null, null, Vector3d.Zero, 0, 0d,
+            friction.StaticCoefficient, friction.DynamicCoefficient);
 
     private static void ValidateInputs(
         ContactObservation contact,
