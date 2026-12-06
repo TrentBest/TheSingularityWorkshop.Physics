@@ -87,6 +87,28 @@ public sealed class CoupledContactImpulseResolverTests
         });
     }
 
+
+    [Test]
+    public void SolveDynamicCone_IterationCapReturnsNonConvergedWithoutImpulse()
+    {
+        var bodyA = Body("a", new Vector3d(1d, 0d, 0d));
+        var bodyB = Body("b", new Vector3d(-1d, 1d, 0d));
+        var matrix = ContactSpaceEffectiveMassMatrix.Create(
+            bodyA, 1d, UnitInertia(), bodyB, 1d, UnitInertia(),
+            Vector3d.Zero, new Vector3d(1d, 0d, 0d));
+
+        var result = CoupledContactImpulseResolver.SolveDynamicCone(
+            matrix, new Vector3d(-2d, 1d, 0d), 0.5d, maximumIterations: 1);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Converged, Is.False);
+            Assert.That(result.Iterations, Is.EqualTo(1));
+            Assert.That(result.Residual, Is.GreaterThan(1e-11));
+            Assert.That(result.Impulse, Is.EqualTo(Vector3d.Zero));
+        });
+    }
+
     [Test]
     public void Resolve_ZeroDynamicFriction_ProducesExactlyZeroTangentialImpulse()
     {
