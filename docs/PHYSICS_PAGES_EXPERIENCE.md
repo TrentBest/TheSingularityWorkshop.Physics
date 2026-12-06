@@ -1,6 +1,6 @@
 # Physics Pages Experience
 
-**Status:** the static Physics observatory is deployed from `development` through the pinned CiAi Pages workflow. The current experience includes the domain atlas, projectile and terrain inspectors, acoustic evidence, a navigation FSM inspector, and a source-generated electrical-grid experiment. Build, evidence reproduction, JavaScript syntax, and navigation/power-record tests run in CI. Browser/device validation remains a separate outstanding check; this is an operational first slice, not a complete Physics atlas. Work is tracked by [issue #53](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/53).
+**Status:** the static Physics observatory has an existing deployment from `development` through the pinned CiAi Pages workflow. The current client includes the domain atlas, projectile and terrain inspectors, acoustic evidence, a navigation FSM inspector, a source-generated vertical-cannon experiment, and an electrical-grid experiment. Relevant pushes and pull requests build and validate the artifact; publication is gated to an explicit `workflow_dispatch` on `development` with `deploy=true`. Browser/device validation remains a separate outstanding check; this is an operational first slice, not a complete Physics atlas. Work is tracked by [issue #53](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/53).
 
 ## The visitor experience
 
@@ -84,7 +84,7 @@ The state inspector should show the current navigation/experience state, availab
 Use the Learning Center Pages workflow as a reference: check out exact source repositories, generate or validate artifacts from real source, record the source SHAs, build/test the browser app, assemble a static Pages artifact, and upload it.
 
 - Build and test on pushes and pull requests to development.
-- Deploy automatically after a successful relevant push to `development`; pull requests validate but do not publish. `workflow_dispatch` on `development` remains available for recovery.
+- Deploy only after an explicit `workflow_dispatch` on `development` with the `deploy` input set to `true`; pushes and pull requests validate but do not publish. `master` never deploys automatically.
 - Do not automatically deploy master.
 - Preserve source provenance for every generated run record or catalog.
 - Test browser-history/deep-link reconciliation and invalid URL handling.
@@ -115,7 +115,7 @@ The initial static client now lives in `site/`. Its landing page follows the evi
 - `site/data/projectile-trajectory.run.json` is the checked-in copy of the canonical projectile fixture. The browser reads and visualizes recorded samples; it does not recalculate the trajectory.
 - `site/data/acoustic-observation.run.json` and `site/data/acoustic-observation.svg` expose the actual `FreeFieldAcoustics.Observe` output as a source-backed gallery card. The Pages workflow compares the site record with fresh C# generator output and both SVGs with a fresh render. This is a propagation-metadata observation, not generated audio.
 - The sample selector changes the inspected record index, and the evidence inspector exposes position, velocity, units, model/schema identity, timestep, frame, and all recorded samples.
-- `.github/workflows/physics-pages.yml` reproduces projectile, terrain, acoustic, and electrical-grid evidence with their actual .NET generators; compares generated output with canonical/site fixtures; checks JavaScript syntax, navigation transitions, and power-record contracts; and packages the static site. On a successful relevant push to `development`, the deploy job calls the pinned CiAi reusable workflow. Pull requests validate without publishing; manual dispatch on `development` remains available.
+- `.github/workflows/physics-pages.yml` reproduces projectile, terrain, acoustic, vertical-cannon, and electrical-grid evidence with their actual .NET generators; compares generated output with canonical/site fixtures where applicable; checks JavaScript syntax, navigation transitions, vertical-cannon event invariants, and power-record contracts; and packages the static site. Pushes and pull requests validate without publishing. The deploy job calls the pinned CiAi reusable workflow only after an explicit `workflow_dispatch` on `development` with `deploy=true`.
 
 - `site/power.html` and `site/power.js` add a bounded electrical-grid experiment. Visitors switch between two source-generated observations: all resistive loads enabled and the workshop heater isolated. The UI displays the recorded per-load current/power, aggregate demand, and remaining declared capacity; it does not calculate a second circuit model in JavaScript.
 - `tools/ElectricalGridRunRecordGenerator/` calls the actual `ElectricalGrid.Observe` API to produce both versioned scenario records. The Pages workflow checks the committed records against fresh .NET output and validates the page assets. `site/power-records.js` now validates the complete versioned record contract and the relationship between both scenarios before rendering; `site/tests/power-records.test.mjs` covers valid fixtures, unsupported identities/versions, non-finite values, unexpected loads, and scenario drift. The UI escapes source-record text before inserting it into the evidence view.
@@ -124,22 +124,18 @@ The initial static client now lives in `site/`. Its landing page follows the evi
 **Current boundary:** the first implementation slice is deployed at [Physics Pages](https://trentbest.github.io/TheSingularityWorkshop.Physics/). The CiAi deployment job reported success for commit `c67dced11fc1329b982621602ba934cb64d0b6b3` in Pages run [#65](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/47269680232); the preceding Pages run [#64](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/47269668340) also completed successfully. These are workflow/deployment confirmations, not independent browser/device validation. The checked-in projectile record does not currently contain a unique run ID or source revision, so the site deliberately does not invent either. Provenance enrichment belongs in a future versioned run-record contract. The terrain record identifies its Physics source, focused test, and generator path; neither record claims an unrecorded source commit. The extra `adp/development-capability-evidence` branch and draft PR #64 remain separate Sith-policy cleanup items; no branch deletion, PR closure, merge, or release is implied.
 
 
-## Planned experience: vertical cannon and synchronized graphs
+## Implemented experience: vertical cannon and synchronized graphs
 
-Track this as [issue #54](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/54). This is a planned experience, not an implemented model yet.
+The vertical cannon is now an implemented Pages experience backed by a run record generated during the Pages build from the actual ProjectileTrajectoryExperiment API. It is not a second browser-side solver.
 
-A cannon fires a projectile vertically from a fixed launch point. In the first ideal model, gravity is constant and air resistance is absent. The visitor watches the projectile rise, momentarily reach zero vertical velocity at the apex, and return to its launch height. At that return, the speed magnitude matches the launch speed while the velocity direction is reversed.
+- Declared launch: position (0, 0, 0) m, velocity (0, 0, 19.62) m/s, constant acceleration (0, 0, −9.81) m/s², world Z-up.
+- Fixed timestep: 0.25 s; 16 steps; 17 recorded samples.
+- The generated record places launch, apex (2 s, 19.62 m), and return to launch height (4 s) on exact sample boundaries.
+- The Pages workflow checks model identity, coordinate frame, sample count, apex velocity/height, return height, and equal launch/return speed magnitude.
+- Play, pause, step, replay, speed selection, and scrubbing select one sample index. The projectile schematic, height and velocity plots, acceleration marker, event labels, and inspector all follow that same logical time.
+- The acceleration plot displays the declared constant acceleration. Energy plots, parameter editing/re-running, and browser-side integration are not implemented.
 
-The animation and every graph must be driven by the same selected logical time and source-generated run record:
-
-- Height versus time: a symmetric parabola for the ideal constant-gravity model.
-- Vertical velocity versus time: a straight line with constant negative slope, crossing zero at the apex.
-- Vertical acceleration versus time: constant negative gravity.
-- Optional energy graphs: kinetic, gravitational potential, and total mechanical energy, only after the quantities and conservation checks are implemented and tested.
-
-The experience should mark launch, apex, and return events; support play/pause/step/replay/scrubbing; and expose the exact selected state in the evidence inspector. The ideal model must remain distinct from any later air-resistance model. A future drag comparison should explicitly expose its drag assumptions and parameters rather than quietly changing the ideal result.
-
-**Scientific boundary:** this is an idealized vertical point-projectile experiment, not a model of cannon combustion, recoil, barrel mechanics, wind, aerodynamic stability, or real-world artillery. The return-to-launch-speed result follows from the ideal model's assumptions and must not be presented as an unconditional real-world prediction.
+The cannon drawing is a teaching schematic, not a model of combustion, barrel mechanics, recoil, structural loading, or impact. The experience is ideal one-dimensional point motion with constant gravity and no drag. See the [vertical-cannon experiment contract](experiments/vertical-cannon.md) for exact inputs, expected observations, and validation boundaries.
 
 ## Planned experience: train-mounted cannon, air resistance, and curved track
 
