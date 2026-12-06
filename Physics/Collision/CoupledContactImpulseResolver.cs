@@ -128,7 +128,7 @@ public static class CoupledContactImpulseResolver
         }
         else
         {
-            var solved = SolveDynamicCone(matrix, q, dynamicCoefficient);
+            var solved = SolveDynamicCone(matrix, q, dynamicCoefficient, MaximumIterations);
             if (!solved.Converged)
             {
                 return new Result(
@@ -155,9 +155,11 @@ public static class CoupledContactImpulseResolver
             iterations, residual, friction.StaticCoefficient, friction.DynamicCoefficient);
     }
 
-    private static (bool Converged, Vector3d Impulse, int Iterations, double Residual)
-        SolveDynamicCone(ContactSpaceEffectiveMassMatrix matrix, Vector3d q, double mu)
+    internal static (bool Converged, Vector3d Impulse, int Iterations, double Residual)
+        SolveDynamicCone(ContactSpaceEffectiveMassMatrix matrix, Vector3d q, double mu, int maximumIterations)
     {
+        if (maximumIterations <= 0)
+            throw new ArgumentOutOfRangeException(nameof(maximumIterations));
         // j = L y, L = diag(1, mu, mu), so y lies in the standard SOC.
         var h00 = matrix.K00;
         var h01 = mu * matrix.K01;
@@ -175,7 +177,7 @@ public static class CoupledContactImpulseResolver
         var step = 1d / frobenius;
         var current = Vector3d.Zero;
         var residualLimit = AbsoluteTolerance;
-        for (var iteration = 1; iteration <= MaximumIterations; iteration++)
+        for (var iteration = 1; iteration <= maximumIterations; iteration++)
         {
             var gradient = new Vector3d(
                 (h00 * current.X) + (h01 * current.Y) + (h02 * current.Z) + c.X,
@@ -198,7 +200,7 @@ public static class CoupledContactImpulseResolver
             (h02 * current.X) + (h12 * current.Y) + (h22 * current.Z) + c.Z);
         var finalNext = ProjectOntoSecondOrderCone(current - (finalGradient * step));
         var finalResidual = ((current - finalNext) / step).Magnitude;
-        return (false, Vector3d.Zero, MaximumIterations, finalResidual);
+        return (false, Vector3d.Zero, maximumIterations, finalResidual);
     }
 
     private static Vector3d ProjectOntoSecondOrderCone(Vector3d value)
