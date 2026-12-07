@@ -1,6 +1,6 @@
 # Coupled Single-Contact Friction Solve
 
-**Status:** implemented bounded reference solver on `development`; exact-head Physics Build and Tests passed for source commit `3756fd10033ea03e1fadd5f530d675ecac0543d4` (Actions run [47626191233](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/47626191233)). This is not a production-ready general contact solver.
+**Status:** implemented bounded reference solver on `development`. The original solver source commit `3756fd10033ea03e1fadd5f530d675ecac0543d4` passed Build and Tests in [run #47626191233](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/47626191233); the later restitution regression and its clarified sliding-target bound passed the full Build and Tests workflow at `290a7e8` in [run #47694893446](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/47694893446). The subsequent `cf20e1b` head only refreshed Sith-policy evidence; the current documentation-only follow-ups do not change solver source. This is not a production-ready general contact solver.
 
 ## Why this exists
 
@@ -87,7 +87,7 @@ The focused tests currently cover:
 11. A dynamic sliding/restitution fixture respects the restitution lower bound, lies on the dynamic cone boundary, and does not increase kinetic energy.
 12. A forced one-iteration cone-solver test returns non-convergence, a positive residual, and no impulse iterate.
 
-The original coupled-solver source commit `3756fd10033ea03e1fadd5f530d675ecac0543d4` passed [Physics Build and Tests run #47626191233](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/47626191233). The later restitution regression was added on `development`; its exact-head validation is pending in the current Actions queue. The workflow job includes the full Physics test suite with coverage, MicroBundle validation/build/tests, executable experiment reproduction, and package-artifact creation. The workflow is code/test evidence only; it is not a package publication or release.
+The original coupled-solver source commit `3756fd10033ea03e1fadd5f530d675ecac0543d4` passed [Physics Build and Tests run #47626191233](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/47626191233). The restitution regression and clarified sliding-target bound passed the full Physics Build and Tests workflow at `290a7e8` in [run #47694893446](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/47694893446). That workflow includes the full Physics test suite with coverage, MicroBundle validation/build/tests, executable experiment reproduction, and package-artifact creation. This is code/test evidence only; it is not a package publication or release.
 
 The separate Sith Policy workflow failed because the repository still has three branches: `development`, `master`, and `adp/development-capability-evidence`. This is a branch-governance failure, not a failure of the Physics Build and Tests run. The extra branch and its draft PR remain untouched for the maintainer to reconcile.
 
