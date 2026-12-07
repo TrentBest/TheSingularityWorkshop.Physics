@@ -159,7 +159,7 @@ The fire experiment is a demanding integration test, not the definition of Physi
 
 ## Current truth
 
-This map is a plan, not a claim of completion. On `development`, bounded executable slices include constant-acceleration mechanics, spatial state and contact primitives (including a separate coupled single-contact friction resolver), lumped thermal state, 1D linear waves, 2D shallow-water flow over flat and fixed terrain beds with wet-dry shorelines, volume-accounted volcanic deposition, and free-field acoustic observations. Each has deliberately limited scope; broad coupled solvers, heat transfer, material constitutive response, chemistry/combustion, erosion, stellar physics, and complete articulated mechanics remain future work.
+This map is a plan, not a claim of completion. On `development`, bounded executable slices include constant-acceleration mechanics, spatial state and contact primitives (including a separate coupled single-contact friction resolver), constant-capacity and temperature-dependent lumped thermal models, one equilibrium solid/liquid phase transition, two-body lumped conduction, an ideal electrical-to-thermal coupling experiment, 1D linear waves, 2D shallow-water flow over flat and fixed terrain beds with wet-dry shorelines, volume-accounted volcanic deposition, and free-field acoustic observations. Each has deliberately limited scope; spatial heat equations, convection/radiation, broad coupled solvers, material constitutive response, chemistry/combustion kinetics, erosion, stellar physics, and complete articulated mechanics remain future work.
 
 ---
 [Physics roadmap](ROADMAP.md) · [Physics classes & ontology](PHYSICS_CLASSES.md) · [Theory and evidence](THEORY.md)
