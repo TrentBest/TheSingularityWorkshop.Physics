@@ -54,6 +54,7 @@ main{width:min(1180px,90vw);margin:0 auto}.hero{padding:clamp(58px,9vw,112px) 0 
 .arrival::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 70% 42%,transparent 0%,#07111d22 42%,#07111dd9 100%)}
 .arrival-copy{position:relative;z-index:1;width:min(760px,90vw);padding:clamp(28px,7vw,88px);margin:0 0 clamp(20px,6vh,72px) clamp(12px,5vw,72px);animation:arrival-copy-in .8s ease-out both}
 .arrival-label,.arrival-counter{font:11px 'DM Mono',monospace;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
+.arrival-art-note{font:9px 'DM Mono',monospace;letter-spacing:.12em;color:#a9bdc9;margin:12px 0 0}
 .arrival-copy h1{max-width:700px;font-size:clamp(38px,7vw,82px);line-height:1.02;letter-spacing:-.055em;margin:20px 0}
 .arrival-caption{max-width:620px;color:#d4e2e9;font-size:clamp(16px,2vw,21px);line-height:1.7;min-height:4.5em}
 .arrival-counter{margin-top:32px;color:var(--muted)}
