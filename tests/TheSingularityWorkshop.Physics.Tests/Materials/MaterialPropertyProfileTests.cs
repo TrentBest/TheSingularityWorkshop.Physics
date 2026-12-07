@@ -32,7 +32,7 @@ public sealed class MaterialPropertyProfileTests
             status,
             minimum,
             maximum,
-            "W/(m·K)",
+            "fixture-unit",
             new PropertyConditions(TemperatureKelvin: temperature),
             0.5d,
             new PropertyProvenance(
