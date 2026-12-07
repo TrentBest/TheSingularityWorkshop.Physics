@@ -66,13 +66,14 @@ These are the cross-cutting foundations to establish once, then reuse:
 - **Key exchanges:** heat and work; temperature-dependent material properties; latent heat; reaction energy.
 - **First usable slice:** validated material thermal properties plus a closed, lumped thermal body whose energy/temperature relation is explicit. Then heating/cooling and phase-change cases.
 - **Guardrail:** temperature is not energy; heat is energy transfer, not a stored substance. Do not assume constant heat capacity or a single phase outside the model's declared range.
-- **Current status:** a bounded lumped thermal-state primitive is implemented on `development` ([first thermodynamics primitive](THERMODYNAMICS_FIRST_PRIMITIVE.md)). It calculates sensible energy relative to a declared reference temperature and applies net energy transfers under constant specific heat; heat transfer, phase change, spatial gradients, and reaction energy remain unimplemented.
+- **Current status:** `LumpedThermalState` provides constant-capacity sensible-energy accounting; `TemperatureDependentHeatCapacity` provides a caller-evidence-backed, bounded piecewise-linear heat-capacity curve with integrated enthalpy and deterministic temperature inversion; `PhaseChangeThermalState` models one equilibrium solid/liquid transition with a fixed transition temperature and latent heat. `ElectricalThermalCouplingExperiment` transfers a declared fraction of ideal resistive-load energy into a lumped thermal body. These are bounded, separately tested primitives—not a populated material database, general equation-of-state model, pressure-dependent phase diagram, or fully coupled thermal system.
 
 ### C. Heat transfer
 - **Covers:** conduction, convection, and radiation as distinct mechanisms with explicit assumptions.
 - **Key exchanges:** thermal boundary fluxes and energy balance with solids, fluids, and reacting material.
 - **First usable slice:** a one-dimensional conduction case with specified boundary conditions and a conservation/residual check, then bounded convection/radiation models.
 - **Guardrail:** do not combine all transfer mechanisms into one unexplained temperature adjustment.
+- **Current status:** `ThermalConduction` implements signed two-body lumped energy transfer from declared conductivity, area, path length, and timestep, with property-validity and overshoot checks. It is not a spatial heat equation, and does not provide contact resistance, convection, or radiation. The conduction fixture's conductivity is illustrative.
 
 ### D. Hydrodynamics and fluid mechanics
 - **Covers:** fluid state, density, pressure, velocity, flow, viscosity, compressibility where supported, buoyancy, and fluid/solid interaction.
