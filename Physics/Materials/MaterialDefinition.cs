@@ -32,7 +32,7 @@ public enum MaterialIdentityKind
 /// <remarks>
 /// Chemical-element identity is linked only for elemental substances. Mixture composition is represented
 /// by <see cref="MaterialMixtureDefinition"/>; property facts are represented separately by
-/// <see cref="MaterialPropertyDefinition"/> or <see cref="Chemistry.PropertyValueRecord"/>.
+/// <see cref="MaterialPropertyDefinition"/> or <see cref="global::TheSingularityWorkshop.Physics.Chemistry.PropertyValueRecord"/>.
 /// Fictional materials must be marked illustrative and cannot masquerade as chemical elements.
 /// </remarks>
 public sealed record MaterialDefinition(
