@@ -8,6 +8,8 @@ Serve this directory over HTTP (for example, `python3 -m http.server 8000 --dire
 
 ## First vertical slice
 
+- **Cinematic arrival:** a 25-second, five-beat Physics Observatory introduction follows the StoryBuilder shared arrival grammar: place, purpose, Workshop composition, source-generated proof, and visitor handoff. It has a visible skip action and replay control, respects reduced-motion preferences, and is silent by design until original, rights-cleared audio is available. The sequence is presentation only; it does not simulate Physics.
+
 - **Atlas:** domain entry points with explicit implementation-status language, plus a landing-page evidence gallery that previews actual projectile and terrain records alongside a source-generated acoustic model image. Each gallery card states its proof and scientific limits.
 - **Projectile experience:** a recorded 3D point-projectile trajectory from the actual Physics generator.
 - **Vertical cannon:** a build-generated 17-sample vertical run with synchronized projectile schematic, height/velocity/acceleration plots, event markers, playback, stepping, replay, scrubbing, and state inspection. All views select the same recorded logical sample; browser code does not integrate the equations.
