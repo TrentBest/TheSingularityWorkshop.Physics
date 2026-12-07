@@ -107,9 +107,10 @@ Use the Learning Center Pages workflow as a reference: check out exact source re
 
 ## First implementation slice
 
-The initial static client now lives in `site/`. Its landing page follows the evidence-led showcase pattern established in GUI: an explorable domain atlas, source-backed artifact previews, explicit proof/limitation statements, and separate visitor paths for exploration, study, and contribution.
+The initial static client now lives in `site/`. Its landing page follows the evidence-led showcase pattern established in GUI: an explorable domain atlas, source-backed artifact previews, explicit proof/limitation statements, and separate visitor paths for exploration, study, and contribution. A five-beat, 25-second Physics Observatory arrival now introduces the place, domain purpose, Workshop ownership boundaries, a source-generated proof point, and the visitor handoff. It offers skip/replay, reduced-motion behavior, and a silent path; no score, voice-over, or audio playback is claimed.
 
 - `site/index.html` and `site/styles.css` provide the Pages-hosted shell and responsive presentation.
+- `site/cinematic-sequence.js` defines the five authored arrival beats and deterministic timing; `site/cinematic.js` presents the sequence with skip/replay, session-level first-visit behavior, and keyboard focus handoff. The sequence is silent and uses the existing conceptual observatory artwork; it is not a live 3D scene or a Physics simulation.
 - `site/app.js` consumes the pure navigation machine in `site/navigation-fsm.js`; implemented states are `HOME`, `PROJECTILE`, `INSPECTOR`, `TERRAIN`, and `FSM`. Browser hash/history navigation uses the same route parser, and `site/tests/navigation-fsm.test.mjs` checks deep links, route mappings, valid transitions, and rejected actions.
 - `site/data/terrain-height-field.run.json` is generated from `TerrainHeightField2D`; the terrain experience compares the original bowl and a smooth radial brush edit, renders the recorded grid as an isometric SVG, and exposes per-cell values and a centre-row profile. The browser does not regenerate terrain.
 - `site/data/projectile-trajectory.run.json` is the checked-in copy of the canonical projectile fixture. The browser reads and visualizes recorded samples; it does not recalculate the trajectory.
