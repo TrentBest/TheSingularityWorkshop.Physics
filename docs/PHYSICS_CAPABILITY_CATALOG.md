@@ -12,6 +12,8 @@ Visual documentation is part of the capability contract: see the [Living Image S
 
 **MicroBundle boundary:** the cross-bundle application behavior—provider discovery, arbitration orchestration, composition, provider binding, and re-arbitration after bundle changes—belongs to the MicroBundle composition/arbitration layer. Physics provides deterministic domain evaluators over caller-supplied evidence; those evaluators do not implement the MicroBundle workflow.
 
+**ConstructorBots integration:** [Physics consumer contract](CONSTRUCTORBOTS_PHYSICS_CONSUMER_CONTRACT.md) maps existing element identity, material composition, property evidence, terrain, and atmosphere primitives to construction consumers; it explicitly separates fictional illustrative material data from measured physical facts. This is an integration contract, not evidence of a complete material warehouse or structural solver.
+
 **Element/material data:** [Element and Material Data Architecture](ELEMENT_AND_MATERIAL_DATA_ARCHITECTURE.md) defines the planned breadth of property families, provenance and applicability rules, and independently loadable core/specialist profiles. It is a design contract, not evidence that a complete property warehouse or nuclear solver has been populated.
 
 **Condition-qualified property fact contract:** [`PropertyValueRecord`](../Physics/Chemistry/PropertyValueRecord.cs) represents sourced point/range values or explicit availability states, with units, conditions, uncertainty, evidence class, and provenance. Focused validation tests are in [`PropertyValueRecordTests`](../tests/TheSingularityWorkshop.Physics.Tests/Chemistry/PropertyValueRecordTests.cs). This is a data contract, not yet a property database, importer, condition matcher, or physics solver.
