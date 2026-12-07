@@ -19,6 +19,7 @@ Do not overload the word *element* across these layers. A ConstructorBots bridge
 - [`MaterialDefinition`](../Physics/Materials/MaterialDefinition.cs) — new stable, versioned, provenance-bearing material identity. Elemental substances link to a valid `ChemicalElementDefinition`; fictional materials must be explicitly illustrative. It does not supply composition, properties, or a constitutive law.
 - [`ChemicalElementDefinition`](../Physics/Chemistry/ChemicalElementDefinition.cs) — source-attributed chemical identity, atomic numbers 1–118. It does not validate a populated periodic-table dataset or supply element properties.
 - [`PropertyValueRecord`](../Physics/Chemistry/PropertyValueRecord.cs) — condition-qualified point/range facts or explicit unavailable states, with units, uncertainty, evidence class, and provenance. Missing values are not zero.
+- [`MaterialPropertyProfile`](../Physics/Materials/MaterialPropertyProfile.cs) — immutable, versioned grouping of validated property facts for one exact material-definition version. It enforces subject identity and unique property/condition pairs while retaining source-level provenance; it does not interpolate, estimate, reconcile sources, or evaluate behavior.
 - [`MaterialMixtureDefinition`](../Physics/Materials/MaterialMixtureDefinition.cs) — versioned constituent identities, roles, and fractions on one declared mass/mole/volume basis. It does not infer chemistry or derive mixture behavior.
 - [`MaterialPropertyDefinition`](../Physics/Materials/MaterialPropertyDefinition.cs) — one material property with unit, evidence classification, source/version, validity range, conditions, and optional uncertainty.
 - [`MaterialIdentityArbitrator`](../Physics/Materials/MaterialIdentityArbitrator.cs) — resolves part-to-material identity from explicit references, structured declarations, known aliases, and descriptive evidence. Conflicts remain ambiguous; identity resolution does not provide properties.
@@ -56,7 +57,7 @@ Fictional materials are valid worldbuilding inputs, but they must remain epistem
 
 The most useful shared progression is:
 
-1. Establish stable, versioned material identities and evidence-backed property profiles that ConstructorBots can reference.
+1. Establish stable, versioned material identities and evidence-backed property profiles that ConstructorBots can reference. `MaterialPropertyProfile` now supplies the first validated grouping contract; population of sourced material datasets and condition matching remain separate work.
 2. Add or select constitutive models only where inputs and validation support them (for example thermal conduction, density-dependent mass, or bounded elastic response).
 3. Define structural/contact/failure behavior as separate validated capabilities; do not infer strength, fracture, weldability, conductivity, or heat resistance from a material name.
 4. Publish immutable observations with model identity, units, conditions, validity, and diagnostics so ConstructorBots can decide whether a build is feasible.
