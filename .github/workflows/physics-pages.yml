@@ -65,6 +65,8 @@ jobs:
         run: |
           node --check site/navigation-fsm.js
           node --check site/app.js
+          node --check site/cinematic-sequence.js
+          node --check site/cinematic.js
           node --check site/cannon.js
           node --check site/power.js
           node --check site/power-records.js
