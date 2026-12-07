@@ -75,10 +75,10 @@ public sealed class MaterialPropertyProfile
             .OrderBy(fact => fact.PropertyId, StringComparer.Ordinal)
             .ThenBy(fact => fact.Conditions.TemperatureKelvin)
             .ThenBy(fact => fact.Conditions.PressurePascals)
-            .ThenBy(fact => fact.Conditions.Phase, StringComparer.Ordinal)
-            .ThenBy(fact => fact.Conditions.Composition, StringComparer.Ordinal)
-            .ThenBy(fact => fact.Conditions.Method, StringComparer.Ordinal)
-            .ThenBy(fact => fact.Conditions.Notes, StringComparer.Ordinal)
+            .ThenBy(fact => fact.Conditions.Phase ?? string.Empty, StringComparer.Ordinal)
+            .ThenBy(fact => fact.Conditions.Composition ?? string.Empty, StringComparer.Ordinal)
+            .ThenBy(fact => fact.Conditions.Method ?? string.Empty, StringComparer.Ordinal)
+            .ThenBy(fact => fact.Conditions.Notes ?? string.Empty, StringComparer.Ordinal)
             .ToArray();
 
         MaterialId = material.MaterialId;
