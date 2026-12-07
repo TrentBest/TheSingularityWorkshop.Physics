@@ -75,5 +75,6 @@ if (arrival && replay && skip && title && caption && label && counter && progres
   skip.addEventListener("click", finish);
   replay.addEventListener("click", play);
 
-  if (!hasSeen()) play();
+  const isLandingRoute = !window.location.hash || window.location.hash === "#/home";
+  if (!hasSeen() && isLandingRoute) play();
 }
