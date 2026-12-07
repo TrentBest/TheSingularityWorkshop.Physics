@@ -128,7 +128,7 @@ public sealed class MaterialPropertyProfileTests
             CreateMaterial(), "profile:test", "1", [conductivity, density]);
 
         Assert.That(profile.Properties.Select(fact => fact.PropertyId),
-            Is.EqualTo(["mechanical.density", "thermal.conductivity"]));
+            Is.EqualTo(new[] { "mechanical.density", "thermal.conductivity" }));
     }
 
     [Test]
