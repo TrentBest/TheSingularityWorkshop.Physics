@@ -374,3 +374,45 @@ The Gestures workstream added [Physics and Gestures: MicroBundle Arbitration Wit
 A wet-stone foot-placement example can demonstrate the boundary: Gesture intent → Physics contact evidence → selected support/slip assessment → adapter → Gestures recovery recommendation → next attempt → new Physics evidence. The living output must distinguish raw measurements, assessed outcomes, requested motion, and achieved physical result, and include unknown/failure cases. Until the adapter, tests, and generator exist, this remains a proposed proof—not an implemented integration.
 
 This direction follows Physics' learning principle: expose the atomic physical construct and its geometry/state first, then connect the math, units, assumptions, and derivation so a learner can follow deeper explanation at their own pace. Gestures should consume the physical result instead of duplicating its equations. No package reference, release, publication, or master promotion is authorized by this coordination entry.
+
+
+## 2026-12-07 — StoryBuilder / Physics Observatory: material evidence instrument
+
+**Owner:** Physics owns the scientific/data contract and experiment evidence; StoryBuilder owns canonical scene/beat authorship; the Physics Pages client owns local interaction and portrayal.  
+**Audience:** StoryBuilder #32 authored-scene/beat contract and #33 Pages reconciliation; Visualize/Renderer may later provide richer portrayal.  
+**Status:** handoff proposal. The material property-profile data contract is implemented on Physics development; a dedicated interactive material instrument is not yet implemented or deployed.
+
+### Proposed visitor journey
+
+Extend the existing Physics Observatory with a compact **Material Evidence Instrument**—a lab visitors can enter from the domain atlas, not a second site-wide navigation or a competing story schema.
+
+1. **Identify the specimen** — show stable material identity, identity kind, definition version, and source attribution.
+2. **Set the conditions** — expose the conditions attached to each property fact (temperature, pressure, phase, composition, and method where present); never imply that the visitor's selected condition has been evaluated unless a condition-matching model exists.
+3. **Inspect the evidence** — show value/range, unit, uncertainty, evidence class, source revision/reference, and license for each fact.
+4. **Confront the unknowns** — visibly distinguish unknown, not applicable, not reported, omitted, and out-of-model-range states; missing values are never rendered as zero.
+5. **Hand off to construction** — demonstrate how a ConstructorBots archetype may reference the material identity and request explicit properties/model capabilities without inheriting fabrication or operational lifecycle logic.
+
+The first visual specimen may be explicitly fictional (for example, a named sci-fi ceramic or alloy) with illustrative-only values and a clearly visible fictional provenance label. Do not assign real-world conductivity, strength, heat resistance, or other behavior to a fictional material unless a supported model and adequate evidence exist. A specimen card is an evidence viewer, not a materials simulator.
+
+### Current Physics contract available
+
+- `MaterialDefinition` supplies stable material identity and provenance.
+- `PropertyValueRecord` supplies condition-qualified facts or explicit availability states.
+- `MaterialPropertyProfile` now binds validated facts to one exact material-definition version, enforces subject identity and unique property/condition pairs, and exposes a deterministic read-only collection.
+- The aggregate does not interpolate, condition-match, estimate, reconcile competing sources, mix constituent properties, or evaluate constitutive behavior.
+
+### StoryBuilder boundary
+
+StoryBuilder #32 remains the sole owner of scene/beat identity, authored ordering, intent, narration/caption, timing intent, and revisions. Physics may supply technical facts and verified experiment/run references as inputs to a canonical beat; Physics must not introduce its own narrative schema or prescribe renderer commands. The Pages client owns the Material Evidence Instrument's panels, controls, visual treatment, keyboard/reduced-motion behavior, and local navigation adapter.
+
+The teaching-campus/laboratory dressing is illustrative worldbuilding. Scientific claims remain tied to actual source records, model versions, tests, and run provenance. A successful Pages artifact build is not a deployment, and an animated specimen is not proof of simulated material behavior.
+
+### Delivery gates
+
+- **Gate A — data contract:** complete; source and focused tests exist on `development`.
+- **Gate B — specimen fixture:** add a versioned, explicitly illustrative profile fixture with an unknown/unavailable fact and provenance display.
+- **Gate C — evidence instrument:** add a responsive, accessible viewer that reads the fixture/profile without computing unsupported material behavior.
+- **Gate D — StoryBuilder projection:** consume the canonical authored scene/beat contract when StoryBuilder documents and versions it; do not create a parallel beat array as the canonical source.
+- **Gate E — artifact verification:** Pages CI validates fixture/schema/source alignment, links, accessibility, and provenance; deployment remains an explicit owner-authorized action.
+
+No release, package publication, merge, or Pages deployment is authorized by this coordination entry.
