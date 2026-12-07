@@ -16,6 +16,7 @@ Do not overload the word *element* across these layers. A ConstructorBots bridge
 
 ## 2. Existing Physics contracts available to consumers
 
+- [`MaterialDefinition`](../Physics/Materials/MaterialDefinition.cs) — new stable, versioned, provenance-bearing material identity. Elemental substances link to a valid `ChemicalElementDefinition`; fictional materials must be explicitly illustrative. It does not supply composition, properties, or a constitutive law.
 - [`ChemicalElementDefinition`](../Physics/Chemistry/ChemicalElementDefinition.cs) — source-attributed chemical identity, atomic numbers 1–118. It does not validate a populated periodic-table dataset or supply element properties.
 - [`PropertyValueRecord`](../Physics/Chemistry/PropertyValueRecord.cs) — condition-qualified point/range facts or explicit unavailable states, with units, uncertainty, evidence class, and provenance. Missing values are not zero.
 - [`MaterialMixtureDefinition`](../Physics/Materials/MaterialMixtureDefinition.cs) — versioned constituent identities, roles, and fractions on one declared mass/mole/volume basis. It does not infer chemistry or derive mixture behavior.
