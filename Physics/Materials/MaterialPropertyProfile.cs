@@ -75,6 +75,7 @@ public sealed class MaterialPropertyProfile
             .OrderBy(fact => fact.PropertyId, StringComparer.Ordinal)
             .ThenBy(fact => fact.Conditions.TemperatureKelvin)
             .ThenBy(fact => fact.Conditions.PressurePascals)
+            .ThenBy(fact => fact.Conditions.RelativeHumidityFraction)
             .ThenBy(fact => fact.Conditions.Phase ?? string.Empty, StringComparer.Ordinal)
             .ThenBy(fact => fact.Conditions.Composition ?? string.Empty, StringComparer.Ordinal)
             .ThenBy(fact => fact.Conditions.Method ?? string.Empty, StringComparer.Ordinal)
