@@ -54,7 +54,7 @@ function home() {
     <article class="tile"><span class="number">04 / THERMODYNAMICS</span><h3>Heat & energy</h3><p>Trace temperature and energy through bounded thermal models and phase-change examples.</p><span class="status">◌ BOUNDED MODELS</span></article>
     <article class="tile"><span class="number">05 / FLUIDS</span><h3>Water & flow</h3><p>Explore shallow-water fields, rainfall accumulation, and numerical validation evidence.</p><span class="status">◌ BOUNDED MODELS</span></article>
     <article class="tile"><span class="number">06 / ACOUSTICS</span><h3>Waves & sound</h3><p>Compare direct and reflected paths in declared room geometry.</p><span class="status">◌ ANALYTICAL MODELS</span></article>
-    <article class="tile"><span class="number">07 / MATERIALS</span><h3>Structure & matter</h3><p>Discover the path from physical properties to stress, deformation, and failure.</p><span class="status">◇ RESEARCH DOMAIN</span></article>
+    <article class="tile"><span class="number">07 / MATERIALS</span><h3>Structure & matter</h3><p>Inspect versioned material identity, condition-qualified property evidence, provenance, and explicit unknown states.</p><span class="status">● MATERIAL EVIDENCE INSTRUMENT</span></article>
   </div>
   <section class="showcase-section">
    <div class="section-head"><div><div class="kicker">Evidence gallery</div><h2>Inspect the output—not a mockup.</h2></div><p>These previews are rendered from the same checked-in Physics run records used by the interactive experiences below. Each artifact states what it proves and what it does not.</p></div>
