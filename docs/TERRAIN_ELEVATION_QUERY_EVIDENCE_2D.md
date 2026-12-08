@@ -1,6 +1,6 @@
 # Versioned terrain elevation query evidence (2D)
 
-**Status:** implementation and focused tests are committed on `development`; exact-head CI is pending. Do not count this as validated until the Physics build/test workflow passes. This contract is intentionally limited to elevation queries against one immutable `GeologicalTerrainRevision2D`; it is not yet the unified 2D/3D world-query contract required by terrain consumers.
+**Status:** the 2D implementation and focused tests are committed on `development`. The corresponding exact-head Physics build/test run passed. A separate 3D revision-bound material/provenance query now exists; the two contracts remain representation-specific rather than pretending to be one universal sampler.
 
 ## Contract
 
@@ -20,6 +20,6 @@ The focused test fixture creates a 2 × 2 plane with base elevation 10 m, X slop
 
 ## Limits and next contract
 
-This is a first typed query boundary, not a terrain engine completion claim. It does not yet query 3D material occupancy, geological provenance per voxel, waterway geometry, material properties, cut/fill, corridor feasibility, or structural capacity. A future unified world-query contract must bind each answer to an exact world and source revision, represent partial coverage, and distinguish `Supported`, `OutsideBounds`, and `Unsupported` without treating unknown as zero. The 3D query adapter must reuse `GeologicalVoxelVolumeRevision3d` and `SparseMaterialVoxelVolume3d`; it must not duplicate their storage or confuse caller-defined material IDs with physical property evidence.
+This is a first typed query boundary, not a terrain engine completion claim. It does not query caves, overhangs, tunnels, multiple vertical surfaces, waterway geometry, material properties, cut/fill, corridor feasibility, or structural capacity. The 3D counterpart is documented in [Geological voxel query evidence](GEOLOGICAL_VOXEL_QUERY_EVIDENCE_3D.md). The current 3D sparse representation has no declared complete coverage bounds, so absent samples remain `Unsupported`; it does not claim partial-coverage geometry or infer empty space.
 
 ConstructorBots owns construction policy and feasibility decisions. Physics owns the measurements and their limits. GUI owns interaction; Visualize/Renderer consume derived observations and geometry.
