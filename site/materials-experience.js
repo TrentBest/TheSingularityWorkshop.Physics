@@ -21,7 +21,7 @@ function describeConditions(conditions) {
 function render() {
   if (location.hash !== route) return;
   if (!profile) {
-    view.innerHTML = '<div class="panel"><div class="kicker">Material evidence instrument</div><h2>Profile unavailable</h2><p class="muted">' + escapeHtml(errorMessage || "The checked-in profile could not be loaded.") + '</p><p class="notice">No material values will be invented to fill a missing profile.</p><a class="button" href="#/home">← Return to atlas</a></div>';
+    view.innerHTML = '<div data-materials-screen="true" class="panel"><div class="kicker">Material evidence instrument</div><h2>Profile unavailable</h2><p class="muted">' + escapeHtml(errorMessage || "The checked-in profile could not be loaded.") + '</p><p class="notice">No material values will be invented to fill a missing profile.</p><a class="button" href="#/home">← Return to atlas</a></div>';
     view.dataset.materialsRendered = "true";
     return;
   }
@@ -38,7 +38,7 @@ function render() {
   ).join("");
 
   view.innerHTML = `
-    <div class="crumb"><a href="#/home">ATLAS</a> / MATERIALS / EVIDENCE INSTRUMENT</div>
+    <div data-materials-screen="true"><div class="crumb"><a href="#/home">ATLAS</a> / MATERIALS / EVIDENCE INSTRUMENT</div>
     <div class="material-hero"><div><div class="kicker">Experience 03 · Materials / evidence literacy</div><h2>Meet the specimen. Question the evidence.</h2><p>Inspect a versioned material identity and the facts attached to it. This instrument reveals what the profile says—and what it does not say.</p></div><span class="tag">SOURCE-GENERATED PROFILE</span></div>
     <section class="material-warning" aria-label="Fictional illustrative material warning"><span class="material-warning-mark" aria-hidden="true">!</span><div><strong>FICTIONAL SPECIMEN · ILLUSTRATIVE ONLY</strong><p>${escapeHtml(profile.material.displayName)} is not a real material and has no measured engineering performance. Every value shown is a UI-contract demonstration, not material science.</p></div></section>
     <div class="material-layout">
@@ -58,7 +58,7 @@ function render() {
       <div><strong>No material behavior solver</strong><p>No stress, deformation, thermal response, failure, or fabrication performance is inferred from this identity/profile.</p></div>
     </div><p class="notice">ConstructorBots may reference the stable material identity and request explicit capabilities. Its fabrication and operational lifecycle remain outside Physics.</p>
     <div class="toolbar"><a class="button" href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/docs/COORDINATION.md">Physics / StoryBuilder coordination ↗</a><a class="button" href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/docs/CONSTRUCTORBOTS_PHYSICS_CONSUMER_CONTRACT.md">ConstructorBots consumer contract ↗</a><a class="button" href="./data/ceramosteel.material-profile.json" download>Download profile JSON ↓</a></div></section>
-    <div class="toolbar"><a class="button primary" href="#/home">← Return to Observatory</a><a class="button" href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/Physics/Materials/MaterialPropertyProfile.cs">Inspect the C# contract ↗</a></div>`;
+    <div class="toolbar"><a class="button primary" href="#/home">← Return to Observatory</a><a class="button" href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/Physics/Materials/MaterialPropertyProfile.cs">Inspect the C# contract ↗</a></div></div>`;
   view.dataset.materialsRendered = "true";
   view.querySelectorAll("[data-fact]").forEach(button => button.addEventListener("click", () => {
     selected = Number(button.dataset.fact);
@@ -81,7 +81,7 @@ async function load() {
 }
 
 const observer = new MutationObserver(() => {
-  if (location.hash === route && view.dataset.materialsRendered !== "true") render();
+  if (location.hash === route && !view.querySelector("[data-materials-screen]")) render();
 });
 observer.observe(view, { childList: true });
 window.addEventListener("hashchange", () => {
