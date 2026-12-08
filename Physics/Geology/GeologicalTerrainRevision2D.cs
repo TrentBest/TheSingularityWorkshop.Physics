@@ -38,103 +38,34 @@ public sealed class GeologicalTerrainRevision2D
     /// <summary>Geological event that produced this revision; null for an initial revision.</summary>
     public GeologicalEventRecord? AppliedEvent { get; }
 
+    /// <summary>
+    /// Queries elevation against this exact immutable revision.
+    /// The result carries the revision identity and the terrain's spatial conventions.
+    /// </summary>
+    public TerrainElevationQueryResult2D QueryElevation(double worldX, double worldY)
+    {
+        if (!double.IsFinite(worldX) || !double.IsFinite(worldY))
+            return TerrainElevationQueryResult2D.InvalidInput(this, worldX, worldY);
+
+        var maximumX = Terrain.OriginX + ((Terrain.Width - 1) * Terrain.CellWidth);
+        var maximumY = Terrain.OriginY + ((Terrain.Height - 1) * Terrain.CellHeight);
+        if (worldX < Terrain.OriginX || worldX > maximumX ||
+            worldY < Terrain.OriginY || worldY > maximumY)
+        {
+            return TerrainElevationQueryResult2D.OutsideBounds(this, worldX, worldY);
+        }
+
+        if (!Terrain.TrySampleElevation(worldX, worldY, out var elevation))
+            return TerrainElevationQueryResult2D.NumericalFailure(this, worldX, worldY);
+
+        return TerrainElevationQueryResult2D.Supported(this, worldX, worldY, elevation);
+    }
+
     private static string RequireText(string value, string parameterName)
     {
         if (string.IsNullOrWhiteSpace(value))
             throw new ArgumentException("A non-empty value is required.", parameterName);
         return value;
-    }
-}
-
-/// <summary>
-/// A validated, uncommitted terrain candidate derived from exactly one source revision.
-/// </summary>
-public sealed class GeologicalTerrainCandidate2D
-{
-    private GeologicalTerrainCandidate2D(
-        GeologicalTerrainRevision2D sourceRevision,
-        string resultRevisionId,
-        TerrainHeightField2D terrain,
-        GeologicalEventRecord geologicalEvent)
-    {
-        SourceRevision = sourceRevision;
-        ResultRevisionId = resultRevisionId;
-        Terrain = terrain;
-        GeologicalEvent = geologicalEvent;
-    }
-
-    /// <summary>Exact immutable source revision used to construct this candidate.</summary>
-    public GeologicalTerrainRevision2D SourceRevision { get; }
-
-    /// <summary>Stable identity requested for the candidate result revision.</summary>
-    public string ResultRevisionId { get; }
-
-    /// <summary>Validated immutable candidate terrain snapshot.</summary>
-    public TerrainHeightField2D Terrain { get; }
-
-    /// <summary>Event provenance linking the source revision to this candidate result.</summary>
-    public GeologicalEventRecord GeologicalEvent { get; }
-
-    /// <summary>
-    /// Builds and validates an uncommitted candidate without changing the source revision or any store.
-    /// </summary>
-    /// <param name="sourceRevision">Immutable revision from which the candidate is derived.</param>
-    /// <param name="resultRevisionId">Stable identity for the candidate result.</param>
-    /// <param name="geologicalEvent">Event whose source/result IDs must match this transaction.</param>
-    /// <param name="transform">Pure or deterministic operation that returns a new terrain snapshot.</param>
-    /// <param name="validateCandidate">Optional domain validator; false rejects the candidate.</param>
-    /// <returns>A candidate that may later be offered to a revision store.</returns>
-    /// <remarks>
-    /// This first transaction contract preserves the source height-field geometry and coordinate
-    /// semantics. It permits elevation changes only; resampling, reprojection, and dimension changes
-    /// require separate explicit operations. The callback must not mutate external authoritative state.
-    /// </remarks>
-    public static GeologicalTerrainCandidate2D Create(
-        GeologicalTerrainRevision2D sourceRevision,
-        string resultRevisionId,
-        GeologicalEventRecord geologicalEvent,
-        Func<TerrainHeightField2D, TerrainHeightField2D> transform,
-        Func<TerrainHeightField2D, bool>? validateCandidate = null)
-    {
-        ArgumentNullException.ThrowIfNull(sourceRevision);
-        ArgumentNullException.ThrowIfNull(geologicalEvent);
-        ArgumentNullException.ThrowIfNull(transform);
-        if (string.IsNullOrWhiteSpace(resultRevisionId))
-            throw new ArgumentException("A non-empty result revision ID is required.", nameof(resultRevisionId));
-        if (string.Equals(sourceRevision.RevisionId, resultRevisionId, StringComparison.Ordinal))
-            throw new ArgumentException("A result revision must have a new identity.", nameof(resultRevisionId));
-        if (!string.Equals(geologicalEvent.SourceRevisionId, sourceRevision.RevisionId, StringComparison.Ordinal))
-            throw new ArgumentException("Event source revision does not match the candidate source.", nameof(geologicalEvent));
-        if (!string.Equals(geologicalEvent.ResultRevisionId, resultRevisionId, StringComparison.Ordinal))
-            throw new ArgumentException("Event result revision does not match the candidate result.", nameof(geologicalEvent));
-
-        var candidateTerrain = transform(sourceRevision.Terrain)
-            ?? throw new InvalidOperationException("Terrain transformation returned null.");
-
-        EnsureSameGeometry(sourceRevision.Terrain, candidateTerrain);
-        if (validateCandidate is not null && !validateCandidate(candidateTerrain))
-            throw new InvalidOperationException("Geological candidate validation rejected the result.");
-
-        return new GeologicalTerrainCandidate2D(
-            sourceRevision, resultRevisionId, candidateTerrain, geologicalEvent);
-    }
-
-    private static void EnsureSameGeometry(TerrainHeightField2D source, TerrainHeightField2D candidate)
-    {
-        if (source.Width != candidate.Width ||
-            source.Height != candidate.Height ||
-            source.CellWidth != candidate.CellWidth ||
-            source.CellHeight != candidate.CellHeight ||
-            source.OriginX != candidate.OriginX ||
-            source.OriginY != candidate.OriginY ||
-            !string.Equals(source.CoordinateFrameId, candidate.CoordinateFrameId, StringComparison.Ordinal) ||
-            !string.Equals(source.VerticalDatum, candidate.VerticalDatum, StringComparison.Ordinal) ||
-            !string.Equals(source.LinearUnit, candidate.LinearUnit, StringComparison.Ordinal) ||
-            !string.Equals(source.PositiveVerticalDirection, candidate.PositiveVerticalDirection, StringComparison.Ordinal))
-        {
-            throw new InvalidOperationException(
-                "A geological terrain candidate must preserve source dimensions, spacing, origin, frame, datum, units, and vertical direction.");
-        }
     }
 }
 
@@ -153,7 +84,7 @@ public sealed class GeologicalTerrainRevisionStore2D
     private GeologicalTerrainRevision2D _current;
 
     /// <summary>Creates a store at the supplied initial immutable terrain revision.</summary>
-    /// <param name="initialRevision">Initial authoritative revision.</param>
+    /// <param name="initialRevision">Initial authoritative terrain revision.</param>
     public GeologicalTerrainRevisionStore2D(GeologicalTerrainRevision2D initialRevision)
     {
         _current = initialRevision ?? throw new ArgumentNullException(nameof(initialRevision));
