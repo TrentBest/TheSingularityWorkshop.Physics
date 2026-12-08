@@ -416,3 +416,18 @@ The teaching-campus/laboratory dressing is illustrative worldbuilding. Scientifi
 - **Gate E — artifact verification:** Pages CI validates fixture/schema/source alignment, links, accessibility, and provenance; deployment remains an explicit owner-authorized action.
 
 No release, package publication, merge, or Pages deployment is authorized by this coordination entry.
+
+
+## 2026-12-08 — Material Evidence Instrument implementation
+
+**Status:** implemented on Physics `development`; source-backed fixture, client instrument, route tests, and Pages validation are committed. This is not a Pages deployment.
+
+- Added `tools/MaterialPropertyProfileGenerator`, which instantiates the real `MaterialDefinition`, `PropertyValueRecord`, and `MaterialPropertyProfile` types and serializes the validated profile.
+- Added canonical and Pages copies of the explicitly fictional `Ceramosteel` specimen. The only numeric item is a clearly labeled illustrative UI-contract index, not a physical property. The conductivity fact is `Unknown` with null bounds.
+- Added a selectable evidence inspector showing material/profile versions, conditions, uncertainty, evidence class, source reference, and license marker.
+- Added the Materials route to the existing Observatory navigation FSM. StoryBuilder remains the owner of authored scene/beat identity, order, narration, timing intent, and revisions; Physics owns only the domain evidence and its limits.
+- Extended Pages CI to regenerate the profile from Physics types and compare canonical and site copies, while asserting fictional/illustrative classification, provenance, unknown-state preservation, and absence of a constitutive/behavior model.
+
+The instrument does not condition-match, interpolate, estimate, mix composition, or calculate stress, deformation, thermal response, failure, or fabrication performance. ConstructorBots retains fabrication and operational lifecycle ownership. The fixture contract is documented in [MATERIAL_PROPERTY_PROFILE_PAGES_FIXTURE.md](materials/MATERIAL_PROPERTY_PROFILE_PAGES_FIXTURE.md).
+
+**Next gate:** verify the Pages workflow and browser behavior, then ask StoryBuilder to project this destination into its canonical scene/beat contract. No new narrative schema, merge, release, package publication, or deployment is authorized.
