@@ -76,6 +76,7 @@ jobs:
           node --check site/navigation-fsm.js
           node --check site/app.js
           node --check site/materials-experience.js
+          node --check site/material-conditions.js
           node --check site/cinematic-sequence.js
           node --check site/cinematic.js
           node --check site/cannon.js
