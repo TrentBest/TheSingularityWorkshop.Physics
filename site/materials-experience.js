@@ -1,3 +1,5 @@
+import { describePropertyConditions } from "./material-conditions.js";
+
 const view = document.querySelector("#view");
 const route = "#/experience/materials";
 let profile = null;
@@ -8,15 +10,6 @@ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 })[c]);
 
-function describeConditions(conditions) {
-  const parts = [];
-  if (conditions.temperatureKelvin !== null) parts.push("Temperature: " + conditions.temperatureKelvin + " K");
-  if (conditions.pressurePascals !== null) parts.push("Pressure: " + conditions.pressurePascals + " Pa");
-  ["phase", "composition", "method", "notes"].forEach(key => {
-    if (conditions[key]) parts.push(key + ": " + conditions[key]);
-  });
-  return parts.length ? parts.join(" · ") : "No additional conditions declared";
-}
 
 function render() {
   if (location.hash !== route) return;
@@ -48,7 +41,7 @@ function render() {
       <section class="panel material-evidence"><div class="section-head"><div><div class="kicker">Property evidence</div><h3>Choose a fact to inspect</h3></div><span class="tag">${profile.facts.length} FACTS</span></div><div class="material-fact-list" role="group" aria-label="Property facts">${choices}</div>
         <div class="material-fact-detail" aria-live="polite"><div class="material-fact-heading"><div><span class="kicker">Selected property</span><h3>${escapeHtml(fact.propertyId)}</h3></div><span class="tag">${escapeHtml(fact.status)}</span></div>
           <div class="material-value ${known ? "illustrative" : "unknown"}"><span>${known ? "Illustrative value" : "Availability state"}</span><strong>${escapeHtml(value)}</strong></div>
-          <dl class="material-meta"><div><dt>Declared conditions</dt><dd>${escapeHtml(describeConditions(fact.conditions))}</dd></div><div><dt>Uncertainty</dt><dd>${fact.uncertainty === null ? "Not supplied" : escapeHtml(fact.uncertainty + " " + fact.unit)}</dd></div><div><dt>Evidence class</dt><dd>${escapeHtml(fact.provenance.evidenceClass)}</dd></div><div><dt>Source</dt><dd>${escapeHtml(fact.provenance.sourceId)} · v${escapeHtml(fact.provenance.sourceVersion)}</dd></div><div><dt>Reference</dt><dd>${escapeHtml(fact.provenance.sourceReference)}</dd></div><div><dt>License</dt><dd>${escapeHtml(fact.provenance.licenseId)}</dd></div></dl>
+          <dl class="material-meta"><div><dt>Declared conditions</dt><dd>${escapeHtml(describePropertyConditions(fact.conditions))}</dd></div><div><dt>Uncertainty</dt><dd>${fact.uncertainty === null ? "Not supplied" : escapeHtml(fact.uncertainty + " " + fact.unit)}</dd></div><div><dt>Evidence class</dt><dd>${escapeHtml(fact.provenance.evidenceClass)}</dd></div><div><dt>Source</dt><dd>${escapeHtml(fact.provenance.sourceId)} · v${escapeHtml(fact.provenance.sourceVersion)}</dd></div><div><dt>Reference</dt><dd>${escapeHtml(fact.provenance.sourceReference)}</dd></div><div><dt>License</dt><dd>${escapeHtml(fact.provenance.licenseId)}</dd></div></dl>
         </div>
       </section>
     </div>
