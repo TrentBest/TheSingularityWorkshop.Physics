@@ -80,7 +80,19 @@ async function load() {
   render();
 }
 
+function decorateAtlas() {
+  if (location.hash !== "#/home") return;
+  const tile = [...view.querySelectorAll(".tile")].find(item => item.textContent.includes("Structure & matter"));
+  if (!tile || tile.querySelector(".material-entry")) return;
+  const link = document.createElement("a");
+  link.className = "material-entry";
+  link.href = route;
+  link.textContent = "Enter material evidence →";
+  tile.append(link);
+}
+
 const observer = new MutationObserver(() => {
+  decorateAtlas();
   if (location.hash === route && !view.querySelector("[data-materials-screen]")) render();
 });
 observer.observe(view, { childList: true });
