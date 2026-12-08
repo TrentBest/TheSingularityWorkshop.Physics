@@ -28,6 +28,48 @@ public sealed class PropertyValueRecordTests
         Assert.DoesNotThrow(property.EnsureValid);
     }
 
+    [Test]
+    public void RelativeHumidityIsAValidatedFractionAndIsPreserved()
+    {
+        var property = new PropertyValueRecord(
+            "material:test-sample",
+            "mechanical.elastic-modulus",
+            PropertyValueStatus.Known,
+            3.1d,
+            3.1d,
+            "GPa",
+            new PropertyConditions(
+                TemperatureKelvin: 295.372d,
+                RelativeHumidityFraction: 0.5d,
+                Method: "humidity-conditioned tensile test"),
+            null,
+            Provenance(PropertyEvidenceClass.Measured));
+
+        Assert.That(property.IsValid, Is.True);
+        Assert.That(property.Conditions.RelativeHumidityFraction, Is.EqualTo(0.5d));
+    }
+
+    [TestCase(-0.001d)]
+    [TestCase(1.001d)]
+    [TestCase(double.NaN)]
+    [TestCase(double.PositiveInfinity)]
+    public void RelativeHumidityOutsideFractionDomainIsRejected(double humidity)
+    {
+        var property = new PropertyValueRecord(
+            "material:test-sample",
+            "test.property",
+            PropertyValueStatus.Known,
+            1d,
+            1d,
+            "test-unit",
+            new PropertyConditions(RelativeHumidityFraction: humidity),
+            null,
+            Provenance());
+
+        Assert.That(property.IsValid, Is.False);
+        Assert.Throws<ArgumentException>(property.EnsureValid);
+    }
+
     [TestCase(PropertyValueStatus.Unknown)]
     [TestCase(PropertyValueStatus.NotApplicable)]
     [TestCase(PropertyValueStatus.NotReportedBySource)]
