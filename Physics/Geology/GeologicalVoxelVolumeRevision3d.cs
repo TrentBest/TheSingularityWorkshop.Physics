@@ -100,7 +100,9 @@ public sealed class GeologicalVoxelVolumeRevision3d
                 this, worldPosition, voxel, GeologicalVoxelMaterialQueryStatus3d.Unsupported, null, null);
         }
 
-        Provenance.TryGet(voxel, out var provenance);
+        if (!Provenance.TryGet(voxel, out var provenance))
+            throw new InvalidOperationException("An occupied voxel in a geological revision must have bound provenance.");
+
         return GeologicalVoxelMaterialQueryResult3d.Create(
             this, worldPosition, voxel, GeologicalVoxelMaterialQueryStatus3d.Supported, materialId, provenance);
     }
