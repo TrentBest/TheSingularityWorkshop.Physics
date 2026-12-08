@@ -7,6 +7,11 @@ on:
     paths:
       - "site/**"
       - "tools/ElectricalGridRunRecordGenerator/**"
+      - "tools/MaterialPropertyProfileGenerator/**"
+      - "docs/materials/fictional-ceramosteel.profile.json"
+      - "Physics/Materials/MaterialPropertyProfile.cs"
+      - "Physics/Materials/MaterialDefinition.cs"
+      - "Physics/Chemistry/PropertyValueRecord.cs"
       - "docs/experiments/projectile-trajectory.run.json"
       - "docs/experiments/terrain-height-field.run.json"
       - "docs/experiments/acoustic-observation.run.json"
@@ -23,6 +28,11 @@ on:
     paths:
       - "site/**"
       - "tools/ElectricalGridRunRecordGenerator/**"
+      - "tools/MaterialPropertyProfileGenerator/**"
+      - "docs/materials/fictional-ceramosteel.profile.json"
+      - "Physics/Materials/MaterialPropertyProfile.cs"
+      - "Physics/Materials/MaterialDefinition.cs"
+      - "Physics/Chemistry/PropertyValueRecord.cs"
       - "docs/experiments/projectile-trajectory.run.json"
       - "docs/experiments/terrain-height-field.run.json"
       - "docs/experiments/acoustic-observation.run.json"
@@ -65,6 +75,7 @@ jobs:
         run: |
           node --check site/navigation-fsm.js
           node --check site/app.js
+          node --check site/materials-experience.js
           node --check site/cinematic-sequence.js
           node --check site/cinematic.js
           node --check site/cannon.js
@@ -73,6 +84,38 @@ jobs:
 
       - name: Test navigation FSM routes and transitions
         run: node --test site/tests/*.test.mjs
+
+      - name: Reproduce material profile from Physics source types
+        run: dotnet run --project tools/MaterialPropertyProfileGenerator/MaterialPropertyProfileGenerator.csproj --configuration Release -- /tmp/ceramosteel.material-profile.actual.json
+
+      - name: Validate material profile source, canonical fixture, and Pages copy
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          canonical = json.loads(Path("docs/materials/fictional-ceramosteel.profile.json").read_text(encoding="utf-8"))
+          published = json.loads(Path("site/data/ceramosteel.material-profile.json").read_text(encoding="utf-8"))
+          generated = json.loads(Path("/tmp/ceramosteel.material-profile.actual.json").read_text(encoding="utf-8"))
+          assert canonical == published, "Pages material profile differs from canonical fixture."
+          assert canonical == generated, "Canonical fixture differs from fresh Physics source output."
+          assert canonical["schemaVersion"] == "1"
+          assert canonical["fixtureKind"] == "fictional-illustrative-material-profile"
+          assert canonical["material"]["identityKind"] == "Fictional"
+          assert canonical["material"]["evidenceStatus"] == "Illustrative"
+          assert canonical["profile"]["materialId"] == canonical["material"]["id"]
+          assert canonical["profile"]["materialVersion"] == canonical["material"]["version"]
+          assert len(canonical["facts"]) == 2
+          known = next(f for f in canonical["facts"] if f["status"] == "Known")
+          unknown = next(f for f in canonical["facts"] if f["propertyId"] == "thermal.conductivity")
+          assert known["provenance"]["evidenceClass"] == "Illustrative"
+          assert known["minimumValue"] == known["maximumValue"] == 1
+          assert unknown["status"] == "Unknown"
+          assert unknown["minimumValue"] is None and unknown["maximumValue"] is None
+          assert unknown["unit"] == "not-reported"
+          assert all(f["provenance"]["sourceReference"] and f["provenance"]["licenseId"] for f in canonical["facts"])
+          assert not any(k in canonical for k in ("constitutiveModel", "behaviorModel", "engineeringPerformance"))
+          print("PASS: material profile matches Physics source types; illustrative and unknown states are preserved.")
+          PY
 
       - name: Reproduce projectile run from Physics
         run: dotnet run --project tools/ProjectileRunRecordGenerator/ProjectileRunRecordGenerator.csproj --configuration Release -- /tmp/projectile-trajectory.actual.json
@@ -162,6 +205,9 @@ jobs:
           test -s site/index.html
           test -s site/styles.css
           test -s site/app.js
+          test -s site/materials-experience.js
+          test -s site/materials.css
+          test -s site/data/ceramosteel.material-profile.json
           test -s site/cannon.html
           test -s site/cannon.js
           test -s site/data/vertical-cannon.run.json
@@ -177,6 +223,8 @@ jobs:
           test -s tools/ElectricalGridRunRecordGenerator/ElectricalGridRunRecordGenerator.csproj
           test -s tools/ElectricalGridRunRecordGenerator/Program.cs
           grep -q 'type="module" src="./app.js"' site/index.html
+          grep -q 'type="module" src="./materials-experience.js"' site/index.html
+          grep -q 'href="./materials.css"' site/index.html
           echo "PASS: Physics Pages static entry points are present."
 
       - name: Stamp Jazz Hands onto every published HTML page
