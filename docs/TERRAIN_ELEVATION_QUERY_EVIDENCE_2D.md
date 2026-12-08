@@ -1,6 +1,6 @@
 # Versioned terrain elevation query evidence (2D)
 
-**Status:** bounded implementation slice on `development`. This contract is intentionally limited to elevation queries against one immutable `GeologicalTerrainRevision2D`; it is not yet the unified 2D/3D world-query contract required by terrain consumers.
+**Status:** implementation and focused tests are committed on `development`; exact-head CI is pending. Do not count this as validated until the Physics build/test workflow passes. This contract is intentionally limited to elevation queries against one immutable `GeologicalTerrainRevision2D`; it is not yet the unified 2D/3D world-query contract required by terrain consumers.
 
 ## Contract
 
