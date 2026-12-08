@@ -84,3 +84,14 @@ Use a named fixture configuration (not a universal material constant) that decla
 - A separate evidence record for any derived EI, including the calculation method and propagated geometry/property limitations.
 
 A physical single-filament cantilever measurement under controlled temperature and humidity remains the calibration gate. Until then, report the model as an analytical candidate, not a measured brush prediction.
+
+
+## Cross-publication discrepancy and reuse gate
+
+A second Monahan publication must be kept separate from the general technical-bulletin series above. The manufacturer's [toothbrush-filament technical publication](https://monahanfilaments.com/toothbrush.html) reports a WYTEX 6.12 humidity-conditioned tensile-modulus series of 570, 490, and 410 kpsi at 0%, 50%, and 100% RH, respectively. Its conditioning description also specifies two weeks at 70°F and an Instron tensile test. This differs from the general technical bulletin's 540, 450, and 400 kpsi series at the same nominal humidity points.
+
+The two publications are not interchangeable observations. They are distinct source records with different publication/application contexts; the available descriptions do not establish whether the difference is due to specimen lot, filament specification, test revision, or another factor. Do not average the series, overwrite one with the other, or represent the difference as a measured uncertainty interval. Preserve the publication identity and exact source table alongside any future imported fact.
+
+The separate toothbrush publication also reports an initial-modulus value of 490 kpsi for WYTEX 6.12, compared with 480 kpsi in the general technical bulletin. These remain method- and publication-specific observations; neither replaces the 450 kpsi value used by the current explicitly named analytical test fixture.
+
+**Reuse gate remains open:** these pages establish publicly accessible manufacturer statements, not a data redistribution license. Before importing any of these values into a reusable material bundle or redistributing a copied source table, review the applicable website/PDF terms, attribution requirements, and permitted reuse. Until that review and source reconciliation are complete, retain the observations in this research note only. The existing integration fixture remains a documented analytical test input and must not be promoted as a canonical reusable WYTEX profile.
