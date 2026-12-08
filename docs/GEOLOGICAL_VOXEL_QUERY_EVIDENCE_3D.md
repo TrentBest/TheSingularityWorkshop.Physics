@@ -1,3 +1,5 @@
+**Status:** implementation and focused tests are committed on `development`; exact-head CI is pending. Do not count this slice as validated until the Physics build/test workflow passes.
+
 # Versioned terrain and voxel query evidence
 
 ## Current scope
