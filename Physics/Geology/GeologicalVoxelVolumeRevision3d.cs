@@ -58,6 +58,53 @@ public sealed class GeologicalVoxelVolumeRevision3d
     /// <summary>Geological event that produced this revision; null for an initial revision.</summary>
     public GeologicalEventRecord? AppliedEvent { get; }
 
+    /// <summary>
+    /// Queries the exact immutable voxel revision at a world-space point.
+    /// </summary>
+    /// <remarks>
+    /// An occupied voxel returns its caller-defined material ID and bound geological provenance.
+    /// An absent voxel returns Unsupported: this sparse envelope does not declare a complete spatial
+    /// coverage region, so absence cannot safely be interpreted as measured empty space.
+    /// </remarks>
+    public GeologicalVoxelMaterialQueryResult3d QueryMaterialAt(Vector3d worldPosition)
+    {
+        if (!double.IsFinite(worldPosition.X) ||
+            !double.IsFinite(worldPosition.Y) ||
+            !double.IsFinite(worldPosition.Z))
+        {
+            return GeologicalVoxelMaterialQueryResult3d.Create(
+                this, worldPosition, null, GeologicalVoxelMaterialQueryStatus3d.InvalidInput, null, null);
+        }
+
+        var snapshot = Envelope.Snapshot;
+        var voxelX = (worldPosition.X - snapshot.Origin.X) / snapshot.VoxelSize;
+        var voxelY = (worldPosition.Y - snapshot.Origin.Y) / snapshot.VoxelSize;
+        var voxelZ = (worldPosition.Z - snapshot.Origin.Z) / snapshot.VoxelSize;
+        if (!double.IsFinite(voxelX) || !double.IsFinite(voxelY) || !double.IsFinite(voxelZ) ||
+            voxelX < int.MinValue || voxelX >= (double)int.MaxValue + 1d ||
+            voxelY < int.MinValue || voxelY >= (double)int.MaxValue + 1d ||
+            voxelZ < int.MinValue || voxelZ >= (double)int.MaxValue + 1d)
+        {
+            return GeologicalVoxelMaterialQueryResult3d.Create(
+                this, worldPosition, null, GeologicalVoxelMaterialQueryStatus3d.NumericalFailure, null, null);
+        }
+
+        var voxel = new GridCoordinate3i(
+            (int)Math.Floor(voxelX),
+            (int)Math.Floor(voxelY),
+            (int)Math.Floor(voxelZ));
+        var materialId = snapshot.GetMaterialId(voxel);
+        if (materialId == 0)
+        {
+            return GeologicalVoxelMaterialQueryResult3d.Create(
+                this, worldPosition, voxel, GeologicalVoxelMaterialQueryStatus3d.Unsupported, null, null);
+        }
+
+        Provenance.TryGet(voxel, out var provenance);
+        return GeologicalVoxelMaterialQueryResult3d.Create(
+            this, worldPosition, voxel, GeologicalVoxelMaterialQueryStatus3d.Supported, materialId, provenance);
+    }
+
     private static string RequireText(string value, string parameterName)
     {
         if (string.IsNullOrWhiteSpace(value))
