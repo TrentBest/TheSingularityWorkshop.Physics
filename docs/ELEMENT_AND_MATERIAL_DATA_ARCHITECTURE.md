@@ -10,7 +10,7 @@ Related: [Physics domain map](PHYSICS_DOMAIN_MAP.md) · [Physics + Math: chemist
 
 The data model must be capable of representing the broad body of established chemical and physical knowledge found in a serious chemistry reference: atomic identity, electron structure, phase behavior, thermodynamics, transport, electrical and magnetic behavior, mechanical response, chemical compatibility, and nuclear behavior. A small identity record is only the join key—not the intended limit of the system.
 
-The fact that a property exists in science does not mean it is a single context-free number. Values may depend on temperature, pressure, phase, crystal structure, purity, composition, orientation, field strength, wavelength, sample history, and measurement method. A reference book may summarize one convention or set of conditions; our model must preserve those conditions rather than flatten them away.
+The fact that a property exists in science does not mean it is a single context-free number. Values may depend on temperature, pressure, relative humidity/moisture, phase, crystal structure, purity, composition, orientation, field strength, wavelength, sample history, and measurement method. `PropertyConditions.RelativeHumidityFraction` now preserves declared relative humidity as a validated fraction in [0, 1], rather than burying it in free-text notes. This is a storage/validation contract only: it does not perform condition matching, humidity conversion, or material-response calculations. A reference book may summarize one convention or set of conditions; our model must preserve those conditions rather than flatten them away.
 
 **A missing value is not zero.** Each property must distinguish at least:
 - known value or range;
