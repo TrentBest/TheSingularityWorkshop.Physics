@@ -69,6 +69,83 @@ public sealed class GeologicalTerrainRevision2D
     }
 }
 
+
+/// <summary>
+/// A validated, uncommitted terrain candidate derived from exactly one source revision.
+/// </summary>
+public sealed class GeologicalTerrainCandidate2D
+{
+    private GeologicalTerrainCandidate2D(
+        GeologicalTerrainRevision2D sourceRevision,
+        string resultRevisionId,
+        TerrainHeightField2D terrain,
+        GeologicalEventRecord geologicalEvent)
+    {
+        SourceRevision = sourceRevision;
+        ResultRevisionId = resultRevisionId;
+        Terrain = terrain;
+        GeologicalEvent = geologicalEvent;
+    }
+
+    /// <summary>Exact immutable source revision used to construct this candidate.</summary>
+    public GeologicalTerrainRevision2D SourceRevision { get; }
+    /// <summary>Stable identity requested for the candidate result revision.</summary>
+    public string ResultRevisionId { get; }
+    /// <summary>Validated immutable candidate terrain snapshot.</summary>
+    public TerrainHeightField2D Terrain { get; }
+    /// <summary>Event provenance linking the source revision to this candidate result.</summary>
+    public GeologicalEventRecord GeologicalEvent { get; }
+
+    /// <summary>Builds and validates an uncommitted candidate without changing the source revision or any store.</summary>
+    public static GeologicalTerrainCandidate2D Create(
+        GeologicalTerrainRevision2D sourceRevision,
+        string resultRevisionId,
+        GeologicalEventRecord geologicalEvent,
+        Func<TerrainHeightField2D, TerrainHeightField2D> transform,
+        Func<TerrainHeightField2D, bool>? validateCandidate = null)
+    {
+        ArgumentNullException.ThrowIfNull(sourceRevision);
+        ArgumentNullException.ThrowIfNull(geologicalEvent);
+        ArgumentNullException.ThrowIfNull(transform);
+        if (string.IsNullOrWhiteSpace(resultRevisionId))
+            throw new ArgumentException("A non-empty result revision ID is required.", nameof(resultRevisionId));
+        if (string.Equals(sourceRevision.RevisionId, resultRevisionId, StringComparison.Ordinal))
+            throw new ArgumentException("A result revision must have a new identity.", nameof(resultRevisionId));
+        if (!string.Equals(geologicalEvent.SourceRevisionId, sourceRevision.RevisionId, StringComparison.Ordinal))
+            throw new ArgumentException("Event source revision does not match the candidate source.", nameof(geologicalEvent));
+        if (!string.Equals(geologicalEvent.ResultRevisionId, resultRevisionId, StringComparison.Ordinal))
+            throw new ArgumentException("Event result revision does not match the candidate result.", nameof(geologicalEvent));
+
+        var candidateTerrain = transform(sourceRevision.Terrain)
+            ?? throw new InvalidOperationException("Terrain transformation returned null.");
+
+        EnsureSameGeometry(sourceRevision.Terrain, candidateTerrain);
+        if (validateCandidate is not null && !validateCandidate(candidateTerrain))
+            throw new InvalidOperationException("Geological candidate validation rejected the result.");
+
+        return new GeologicalTerrainCandidate2D(
+            sourceRevision, resultRevisionId, candidateTerrain, geologicalEvent);
+    }
+
+    private static void EnsureSameGeometry(TerrainHeightField2D source, TerrainHeightField2D candidate)
+    {
+        if (source.Width != candidate.Width ||
+            source.Height != candidate.Height ||
+            source.CellWidth != candidate.CellWidth ||
+            source.CellHeight != candidate.CellHeight ||
+            source.OriginX != candidate.OriginX ||
+            source.OriginY != candidate.OriginY ||
+            !string.Equals(source.CoordinateFrameId, candidate.CoordinateFrameId, StringComparison.Ordinal) ||
+            !string.Equals(source.VerticalDatum, candidate.VerticalDatum, StringComparison.Ordinal) ||
+            !string.Equals(source.LinearUnit, candidate.LinearUnit, StringComparison.Ordinal) ||
+            !string.Equals(source.PositiveVerticalDirection, candidate.PositiveVerticalDirection, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                "A geological terrain candidate must preserve source dimensions, spacing, origin, frame, datum, units, and vertical direction.");
+        }
+    }
+}
+
 /// <summary>
 /// Thread-safe in-memory commit point for a single current geological terrain revision.
 /// </summary>
