@@ -49,20 +49,26 @@ public enum PropertyEvidenceClass
 /// <param name="Composition">Stable composition/material descriptor or identifier, if applicable.</param>
 /// <param name="Method">Measurement or calculation method, if supplied.</param>
 /// <param name="Notes">Additional source conditions that do not yet have a dedicated typed field.</param>
+/// <param name="RelativeHumidityFraction">Relative humidity as a fraction from 0 to 1, when declared by the source.</param>
 public sealed record PropertyConditions(
     double? TemperatureKelvin = null,
     double? PressurePascals = null,
     string? Phase = null,
     string? Composition = null,
     string? Method = null,
-    string? Notes = null)
+    string? Notes = null,
+    double? RelativeHumidityFraction = null)
 {
     /// <summary>Whether numeric condition fields are finite and physically within their basic domains.</summary>
     public bool IsValid =>
         (TemperatureKelvin is null ||
             (double.IsFinite(TemperatureKelvin.Value) && TemperatureKelvin.Value >= 0d)) &&
         (PressurePascals is null ||
-            (double.IsFinite(PressurePascals.Value) && PressurePascals.Value >= 0d));
+            (double.IsFinite(PressurePascals.Value) && PressurePascals.Value >= 0d)) &&
+        (RelativeHumidityFraction is null ||
+            (double.IsFinite(RelativeHumidityFraction.Value) &&
+                RelativeHumidityFraction.Value >= 0d &&
+                RelativeHumidityFraction.Value <= 1d));
 }
 
 /// <summary>
