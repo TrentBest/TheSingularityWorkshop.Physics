@@ -227,3 +227,8 @@ Timeline history contracts (checkpoint envelopes, ordered event records, and val
 - [Source UML index](docs/UML/README.md) — class diagrams maintained alongside selected source changes.
 - [Procedural Geometry and Fractal Data](docs/PROCEDURAL_GEOMETRY_AND_FRACTAL_DATA.md) — Physics-owned math, renderer-independent generated data, reproducibility, and evidence gates; includes the first bounded point-sampling primitive.
 - [GPU Computation Readiness](docs/GPU_COMPUTATION_READINESS.md) — backend-neutral data and numerical contracts.
+
+
+## Material evidence instrument
+
+The Physics Observatory includes a selectable Material Evidence Instrument backed by a fixture generated from the actual `MaterialDefinition`, `PropertyValueRecord`, and `MaterialPropertyProfile` APIs. Its Ceramosteel specimen is explicitly fictional and illustrative; the demo index is not a physical property, and unknown conductivity remains null rather than zero. See [the fixture contract](docs/materials/MATERIAL_PROPERTY_PROFILE_PAGES_FIXTURE.md) and [the Pages client](site/README.md).
