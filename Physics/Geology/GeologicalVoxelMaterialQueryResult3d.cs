@@ -1,6 +1,6 @@
-namespace TheSingularityWorkshop.Physics.Geology;
-
 using TheSingularityWorkshop.Physics.Spatial;
+
+namespace TheSingularityWorkshop.Physics.Geology;
 
 /// <summary>Outcome of querying material occupancy in a sparse geological voxel revision.</summary>
 public enum GeologicalVoxelMaterialQueryStatus3d
