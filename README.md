@@ -176,6 +176,7 @@ This is an ideal point-projectile experiment under constant acceleration. A sepa
 - [Theory and evidence](docs/THEORY.md) — how explanations connect to models and results
 - [Determinism contract](docs/DETERMINISM.md) — replay, time, ordering, and numerical limits
 - [Roadmap](docs/ROADMAP.md) — staged path from mechanics to coupled phenomena
+- [Versioned terrain elevation query evidence (2D)](docs/TERRAIN_ELEVATION_QUERY_EVIDENCE_2D.md) — exact-revision elevation queries with explicit outcomes, spatial metadata, and null for unsupported values
 - [Castle Siege physics domain](docs/CASTLE_SIEGE_PHYSICS_DOMAIN.md) — the full causal domain, fidelity ladder, capability gates, and validation principles
 - [Castle Siege experiment catalog](docs/CASTLE_SIEGE_EXPERIMENT_CATALOG.md) — a staged catalog of reusable questions, controls, observations, and regression tests
 - [Castle Siege WebPageLLM build plan](docs/CASTLE_SIEGE_WEBPAGELLM_BUILD_PLAN.md) — host integration, destination/scene plan, adapter boundary, build slices, and acceptance checklist
