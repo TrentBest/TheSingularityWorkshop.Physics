@@ -25,7 +25,8 @@ public sealed class MaterialPropertyProfileTests
         PropertyValueStatus status = PropertyValueStatus.Known,
         double? minimum = 12d,
         double? maximum = 12d,
-        double? temperature = 293.15d) =>
+        double? temperature = 293.15d,
+        double? relativeHumidity = null) =>
         new(
             "material:workshop/test-alloy",
             propertyId,
@@ -33,7 +34,9 @@ public sealed class MaterialPropertyProfileTests
             minimum,
             maximum,
             "fixture-unit",
-            new PropertyConditions(TemperatureKelvin: temperature),
+            new PropertyConditions(
+                TemperatureKelvin: temperature,
+                RelativeHumidityFraction: relativeHumidity),
             0.5d,
             new PropertyProvenance(
                 "workshop-test-fixture",
@@ -102,6 +105,21 @@ public sealed class MaterialPropertyProfileTests
         Assert.That(profile.Properties, Has.Count.EqualTo(2));
         Assert.That(profile.Properties[0].Conditions.TemperatureKelvin, Is.EqualTo(293.15d));
         Assert.That(profile.Properties[1].Conditions.TemperatureKelvin, Is.EqualTo(373.15d));
+    }
+
+    [Test]
+    public void ProfileAllowsSameTemperatureAtDifferentHumidityAndOrdersItDeterministically()
+    {
+        var profile = new MaterialPropertyProfile(
+            CreateMaterial(), "profile:test", "1",
+            [
+                CreateFact(relativeHumidity: 0.5d),
+                CreateFact(minimum: 14d, maximum: 14d, relativeHumidity: 0d)
+            ]);
+
+        Assert.That(profile.Properties, Has.Count.EqualTo(2));
+        Assert.That(profile.Properties[0].Conditions.RelativeHumidityFraction, Is.EqualTo(0d));
+        Assert.That(profile.Properties[1].Conditions.RelativeHumidityFraction, Is.EqualTo(0.5d));
     }
 
     [Test]
