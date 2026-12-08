@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1",
+  "fixtureKind": "fictional-illustrative-material-profile",
+  "material": {
+    "id": "fictional:constructorbots/ceramosteel",
+    "displayName": "Ceramosteel",
+    "version": "1",
+    "identityKind": "Fictional",
+    "evidenceStatus": "Illustrative",
+    "source": {"id": "physics-pages-illustrative-fixture", "version": "1", "reference": "fictional://physics-pages/ceramosteel", "license": "illustrative-only"},
+    "description": "Fictional construction material used only to demonstrate the material evidence contract."
+  },
+  "profile": {"id": "profile:fictional:constructorbots/ceramosteel", "version": "1", "materialId": "fictional:constructorbots/ceramosteel", "materialVersion": "1"},
+  "facts": [
+    {
+      "propertyId": "illustrative.demo-index", "status": "Known", "minimumValue": 1, "maximumValue": 1, "unit": "illustrative-unit",
+      "conditions": {"temperatureKelvin": null, "pressurePascals": null, "phase": "illustrative demonstration scope", "composition": null, "method": null, "notes": "No physical conditions are claimed."},
+      "uncertainty": null,
+      "provenance": {"sourceId": "physics-pages-illustrative-fixture", "sourceVersion": "1", "sourceReference": "fictional://physics-pages/ceramosteel", "licenseId": "illustrative-only", "evidenceClass": "Illustrative"}
+    },
+    {
+      "propertyId": "thermal.conductivity", "status": "Unknown", "minimumValue": null, "maximumValue": null, "unit": "not-reported",
+      "conditions": {"temperatureKelvin": null, "pressurePascals": null, "phase": "illustrative demonstration scope", "composition": null, "method": null, "notes": "No physical conditions are claimed."},
+      "uncertainty": null,
+      "provenance": {"sourceId": "physics-pages-illustrative-fixture", "sourceVersion": "1", "sourceReference": "fictional://physics-pages/ceramosteel", "licenseId": "illustrative-only", "evidenceClass": "Illustrative"}
+    }
+  ],
+  "limitations": [
+    "This is a fictional material identity with illustrative-only evidence.",
+    "The demo index is not a physical property and has no engineering interpretation.",
+    "Unknown conductivity is represented by an explicit Unknown state and null bounds, never zero.",
+    "The profile does not condition-match, interpolate, estimate, reconcile sources, mix composition, or evaluate material behavior."
+  ]
+}
