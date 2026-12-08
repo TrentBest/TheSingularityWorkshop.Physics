@@ -8,3 +8,5 @@
 @media(max-width:800px){.material-layout{grid-template-columns:1fr}.material-limit-grid{grid-template-columns:1fr}.material-hero{display:block}.material-hero>.tag{display:inline-block;margin-top:8px}}
 @media(max-width:520px){.material-fact-list{grid-template-columns:1fr}.material-meta div{grid-template-columns:1fr;gap:4px}.material-warning{padding:14px}}
 @media(prefers-reduced-motion:reduce){.material-orbit:before,.material-orbit:after,.material-core,.material-orbit i,.material-orbit b{animation:none}}
+
+.material-entry{margin-top:15px;font-size:12px;font-weight:800;letter-spacing:.02em}
