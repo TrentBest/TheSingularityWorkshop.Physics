@@ -9,8 +9,6 @@ public enum GeologicalVoxelMaterialQueryStatus3d
     Supported,
     /// <summary>No occupied sample exists; spatial coverage is not declared, so emptiness is unknown.</summary>
     Unsupported,
-    /// <summary>One or more requested world coordinates are not finite.</summary>
-    InvalidInput,
     /// <summary>World-to-voxel mapping exceeds the supported integer grid or finite numeric range.</summary>
     NumericalFailure
 }
