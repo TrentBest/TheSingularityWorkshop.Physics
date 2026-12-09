@@ -16,7 +16,7 @@ The deterministic 2 × 2 plane fixture uses base elevation 10 m, X slope 2, and 
 
 `GeologicalVoxelVolumeRevision3d.QueryMaterialAt(worldPosition)` maps a finite world-space point into the exact immutable envelope grid and returns `GeologicalVoxelMaterialQueryResult3d`. A supported sample carries the exact dataset/revision identity, voxel address, caller-defined material ID, geological layer and formation-event provenance, coordinate frame, linear unit, axis convention, vertical datum/direction, and material-catalogue identity.
 
-The sparse envelope does not declare a complete coverage region. Therefore an unoccupied address is reported as `Unsupported`, not as empty space and not as material ID zero. Non-finite input is `InvalidInput`; coordinates outside the representable integer grid or finite mapping range are `NumericalFailure`. No `OutsideBounds` claim is made for this unbounded sparse representation.
+The sparse envelope does not declare a complete coverage region. Therefore an unoccupied address is reported as `Unsupported`, not as empty space and not as material ID zero. `Vector3d` enforces finite components at construction, so non-finite coordinates are rejected before the query can be called. Coordinates outside the representable integer grid or finite mapping range are `NumericalFailure`. No `OutsideBounds` claim is made for this unbounded sparse representation.
 
 The deterministic 3D fixture uses a 0.5 m voxel grid with origin (-10, 20, -5) m. Its occupied voxel (0,0,0) carries material ID 17 and provenance layer `layer-2` / formation event `formation-3`. Querying its center (-9.75, 20.25, -4.75) m returns that evidence; querying the adjacent unoccupied voxel returns `Unsupported`.
 
