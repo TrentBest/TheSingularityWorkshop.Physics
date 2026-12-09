@@ -18,23 +18,27 @@ public sealed class GeologicalVoxelVolumeRevision3d
     /// <param name="provenance">Complete voxel provenance bound to the exact envelope.</param>
     public GeologicalVoxelVolumeRevision3d(
         SparseMaterialVoxelVolumeEnvelope3d envelope,
-        GeologicalVoxelProvenance3d provenance)
+        GeologicalVoxelProvenance3d provenance,
+        GeologicalVoxelCoverage3d? coverage = null)
     {
         ArgumentNullException.ThrowIfNull(envelope);
         ArgumentNullException.ThrowIfNull(provenance);
         if (!ReferenceEquals(provenance.Envelope, envelope))
             throw new ArgumentException("Voxel provenance must be bound to the exact revision envelope.", nameof(provenance));
 
+        coverage?.EnsureContainsAllOccupied(envelope.Snapshot);
         Envelope = envelope;
         Provenance = provenance;
+        Coverage = coverage;
     }
 
     internal GeologicalVoxelVolumeRevision3d(
         string parentRevisionId,
         SparseMaterialVoxelVolumeEnvelope3d envelope,
         GeologicalVoxelProvenance3d provenance,
-        GeologicalEventRecord appliedEvent)
-        : this(envelope, provenance)
+        GeologicalEventRecord appliedEvent,
+        GeologicalVoxelCoverage3d? coverage)
+        : this(envelope, provenance, coverage)
     {
         ParentRevisionId = RequireText(parentRevisionId, nameof(parentRevisionId));
         AppliedEvent = appliedEvent ?? throw new ArgumentNullException(nameof(appliedEvent));
@@ -55,6 +59,9 @@ public sealed class GeologicalVoxelVolumeRevision3d
     /// <summary>Complete stratigraphic and formation-event annotations for the envelope's occupied voxels.</summary>
     public GeologicalVoxelProvenance3d Provenance { get; }
 
+    /// <summary>Optional complete classification coverage, expressed as inclusive voxel-index bounds.</summary>
+    public GeologicalVoxelCoverage3d? Coverage { get; }
+
     /// <summary>Geological event that produced this revision; null for an initial revision.</summary>
     public GeologicalEventRecord? AppliedEvent { get; }
 
@@ -63,8 +70,8 @@ public sealed class GeologicalVoxelVolumeRevision3d
     /// </summary>
     /// <remarks>
     /// An occupied voxel returns its caller-defined material ID and bound geological provenance.
-    /// An absent voxel returns Unsupported: this sparse envelope does not declare a complete spatial
-    /// coverage region, so absence cannot safely be interpreted as measured empty space.
+    /// An absent voxel is classified only when this revision declares complete coverage: within
+    /// coverage it is KnownEmpty; outside coverage it is OutsideCoverage. Without coverage it is Unknown.
     /// </remarks>
     public GeologicalVoxelMaterialQueryResult3d QueryMaterialAt(Vector3d worldPosition)
     {
@@ -89,7 +96,13 @@ public sealed class GeologicalVoxelVolumeRevision3d
         if (materialId == 0)
         {
             return GeologicalVoxelMaterialQueryResult3d.Create(
-                this, worldPosition, voxel, GeologicalVoxelMaterialQueryStatus3d.Unsupported, null, null);
+                this, worldPosition, voxel,
+                Coverage is null
+                    ? GeologicalVoxelMaterialQueryStatus3d.Unknown
+                    : Coverage.Contains(voxel)
+                        ? GeologicalVoxelMaterialQueryStatus3d.KnownEmpty
+                        : GeologicalVoxelMaterialQueryStatus3d.OutsideCoverage,
+                null, null);
         }
 
         if (!Provenance.TryGet(voxel, out var provenance))
@@ -114,12 +127,14 @@ public sealed class GeologicalVoxelVolumeCandidate3d
         GeologicalVoxelVolumeRevision3d sourceRevision,
         SparseMaterialVoxelVolumeEnvelope3d envelope,
         GeologicalVoxelProvenance3d provenance,
-        GeologicalEventRecord geologicalEvent)
+        GeologicalEventRecord geologicalEvent,
+        GeologicalVoxelCoverage3d? coverage)
     {
         SourceRevision = sourceRevision;
         Envelope = envelope;
         Provenance = provenance;
         GeologicalEvent = geologicalEvent;
+        Coverage = coverage;
     }
 
     /// <summary>Exact immutable source revision used to construct this candidate.</summary>
@@ -133,6 +148,9 @@ public sealed class GeologicalVoxelVolumeCandidate3d
 
     /// <summary>Event provenance linking the source revision to this candidate result.</summary>
     public GeologicalEventRecord GeologicalEvent { get; }
+
+    /// <summary>Complete classification coverage carried by this candidate, when declared.</summary>
+    public GeologicalVoxelCoverage3d? Coverage { get; }
 
     /// <summary>Stable identity requested for the candidate result revision.</summary>
     public string ResultRevisionId => Envelope.RevisionId;
@@ -154,7 +172,8 @@ public sealed class GeologicalVoxelVolumeCandidate3d
         GeologicalVoxelVolumeRevision3d sourceRevision,
         SparseMaterialVoxelVolumeEnvelope3d resultEnvelope,
         GeologicalVoxelProvenance3d resultProvenance,
-        GeologicalEventRecord geologicalEvent)
+        GeologicalEventRecord geologicalEvent,
+        GeologicalVoxelCoverage3d? resultCoverage = null)
     {
         ArgumentNullException.ThrowIfNull(sourceRevision);
         ArgumentNullException.ThrowIfNull(resultEnvelope);
@@ -171,8 +190,10 @@ public sealed class GeologicalVoxelVolumeCandidate3d
             throw new ArgumentException("Candidate provenance must be bound to the exact result envelope.", nameof(resultProvenance));
 
         EnsureSameDatasetAndGrid(sourceRevision.Envelope, resultEnvelope);
+        var coverage = resultCoverage ?? sourceRevision.Coverage;
+        coverage?.EnsureContainsAllOccupied(resultEnvelope.Snapshot);
         return new GeologicalVoxelVolumeCandidate3d(
-            sourceRevision, resultEnvelope, resultProvenance, geologicalEvent);
+            sourceRevision, resultEnvelope, resultProvenance, geologicalEvent, coverage);
     }
 
     private static void EnsureSameDatasetAndGrid(
@@ -258,7 +279,8 @@ public sealed class GeologicalVoxelVolumeRevisionStore3d
                 _current.RevisionId,
                 candidate.Envelope,
                 candidate.Provenance,
-                candidate.GeologicalEvent);
+                candidate.GeologicalEvent,
+                candidate.Coverage);
             _usedRevisionIds.Add(committedRevision.RevisionId);
             _current = committedRevision;
             return true;
