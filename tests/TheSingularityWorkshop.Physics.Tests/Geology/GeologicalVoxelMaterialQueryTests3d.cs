@@ -7,7 +7,7 @@ namespace TheSingularityWorkshop.Physics.Tests.Geology;
 [TestFixture]
 public sealed class GeologicalVoxelMaterialQueryTests3d
 {
-    private static GeologicalVoxelVolumeRevision3d CreateRevision()
+    private static GeologicalVoxelVolumeRevision3d CreateRevision(GeologicalVoxelCoverage3d? coverage = null)
     {
         var volume = new SparseMaterialVoxelVolume3d(new Vector3d(-10d, 20d, -5d), 0.5d, 8);
         var voxel = new GridCoordinate3i(0, 0, 0);
@@ -21,7 +21,7 @@ public sealed class GeologicalVoxelMaterialQueryTests3d
         {
             new GeologicalVoxelProvenanceSample3d(voxel, "layer-2", 17, "formation-3")
         });
-        return new GeologicalVoxelVolumeRevision3d(envelope, provenance);
+        return new GeologicalVoxelVolumeRevision3d(envelope, provenance, coverage);
     }
 
     [Test]
@@ -47,7 +47,7 @@ public sealed class GeologicalVoxelMaterialQueryTests3d
     }
 
     [Test]
-    public void QueryMaterialAt_AbsentVoxelIsUnsupportedRatherThanAssumedEmpty()
+    public void QueryMaterialAt_AbsentVoxelWithoutCoverageIsUnknownRatherThanAssumedEmpty()
     {
         var revision = CreateRevision();
 
@@ -55,11 +55,53 @@ public sealed class GeologicalVoxelMaterialQueryTests3d
 
         Assert.Multiple(() =>
         {
-            Assert.That(result.Status, Is.EqualTo(GeologicalVoxelMaterialQueryStatus3d.Unsupported));
+            Assert.That(result.Status, Is.EqualTo(GeologicalVoxelMaterialQueryStatus3d.Unknown));
             Assert.That(result.Voxel, Is.EqualTo(new GridCoordinate3i(1, 0, 0)));
             Assert.That(result.MaterialId, Is.Null);
             Assert.That(result.Provenance, Is.Null);
         });
+    }
+
+    [Test]
+    public void QueryMaterialAt_AbsentVoxelInsideDeclaredCoverageIsKnownEmpty()
+    {
+        var coverage = new GeologicalVoxelCoverage3d(
+            new GridCoordinate3i(0, 0, 0),
+            new GridCoordinate3i(2, 2, 2));
+        var revision = CreateRevision(coverage);
+
+        var result = revision.QueryMaterialAt(new Vector3d(-9.25d, 20.25d, -4.75d));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Status, Is.EqualTo(GeologicalVoxelMaterialQueryStatus3d.KnownEmpty));
+            Assert.That(result.Voxel, Is.EqualTo(new GridCoordinate3i(1, 0, 0)));
+            Assert.That(result.MaterialId, Is.Null);
+            Assert.That(result.Provenance, Is.Null);
+        });
+    }
+
+    [Test]
+    public void QueryMaterialAt_AbsentVoxelOutsideDeclaredCoverageIsOutsideCoverage()
+    {
+        var coverage = new GeologicalVoxelCoverage3d(
+            new GridCoordinate3i(0, 0, 0),
+            new GridCoordinate3i(0, 0, 0));
+        var revision = CreateRevision(coverage);
+
+        var result = revision.QueryMaterialAt(new Vector3d(-9.25d, 20.25d, -4.75d));
+
+        Assert.That(result.Status, Is.EqualTo(GeologicalVoxelMaterialQueryStatus3d.OutsideCoverage));
+    }
+
+    [Test]
+    public void GeologicalVoxelCoverage_RejectsBoundsThatExcludeOccupiedSamples()
+    {
+        var coverage = new GeologicalVoxelCoverage3d(
+            new GridCoordinate3i(1, 0, 0),
+            new GridCoordinate3i(2, 2, 2));
+
+        Assert.Throws<ArgumentException>(() => CreateRevision(coverage));
     }
 
     [Test]
