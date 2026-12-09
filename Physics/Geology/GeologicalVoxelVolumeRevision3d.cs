@@ -68,14 +68,6 @@ public sealed class GeologicalVoxelVolumeRevision3d
     /// </remarks>
     public GeologicalVoxelMaterialQueryResult3d QueryMaterialAt(Vector3d worldPosition)
     {
-        if (!double.IsFinite(worldPosition.X) ||
-            !double.IsFinite(worldPosition.Y) ||
-            !double.IsFinite(worldPosition.Z))
-        {
-            return GeologicalVoxelMaterialQueryResult3d.Create(
-                this, worldPosition, null, GeologicalVoxelMaterialQueryStatus3d.InvalidInput, null, null);
-        }
-
         var snapshot = Envelope.Snapshot;
         var voxelX = (worldPosition.X - snapshot.Origin.X) / snapshot.VoxelSize;
         var voxelY = (worldPosition.Y - snapshot.Origin.Y) / snapshot.VoxelSize;
