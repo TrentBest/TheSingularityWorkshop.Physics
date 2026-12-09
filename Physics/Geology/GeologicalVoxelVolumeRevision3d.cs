@@ -16,6 +16,7 @@ public sealed class GeologicalVoxelVolumeRevision3d
     /// <summary>Creates an initial immutable geological voxel-volume revision.</summary>
     /// <param name="envelope">Spatially explicit immutable material-volume snapshot.</param>
     /// <param name="provenance">Complete voxel provenance bound to the exact envelope.</param>
+    /// <param name="coverage">Optional complete classification region; absent voxels outside it remain unknown.</param>
     public GeologicalVoxelVolumeRevision3d(
         SparseMaterialVoxelVolumeEnvelope3d envelope,
         GeologicalVoxelProvenance3d provenance,
@@ -162,6 +163,7 @@ public sealed class GeologicalVoxelVolumeCandidate3d
     /// <param name="resultEnvelope">New immutable material-volume envelope.</param>
     /// <param name="resultProvenance">Complete provenance mapping for that exact envelope.</param>
     /// <param name="geologicalEvent">Event whose source and result identities must match this transition.</param>
+    /// <param name="resultCoverage">Optional complete classification coverage for the result; defaults to the source revision's coverage.</param>
     /// <returns>A validated candidate that may be offered to a revision store.</returns>
     /// <remarks>
     /// This first transaction boundary preserves dataset and spatial-grid identity. Occupancy and
