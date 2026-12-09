@@ -7,8 +7,12 @@ public enum GeologicalVoxelMaterialQueryStatus3d
 {
     /// <summary>The point maps to an occupied voxel with known material and geological provenance.</summary>
     Supported,
-    /// <summary>No occupied sample exists; spatial coverage is not declared, so emptiness is unknown.</summary>
-    Unsupported,
+    /// <summary>No occupied sample exists and this revision declares no complete classification coverage.</summary>
+    Unknown,
+    /// <summary>No occupied sample exists inside the declared complete classification coverage.</summary>
+    KnownEmpty,
+    /// <summary>The mapped voxel lies outside the declared complete classification coverage.</summary>
+    OutsideCoverage,
     /// <summary>World-to-voxel mapping exceeds the supported integer grid or finite numeric range.</summary>
     NumericalFailure
 }
