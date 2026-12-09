@@ -63,19 +63,23 @@ public sealed class GeologicalVoxelMaterialQueryTests3d
     }
 
     [Test]
-    public void QueryMaterialAt_RejectsNonFiniteAndUnrepresentableCoordinatesExplicitly()
+    public void QueryMaterialAt_ReportsUnrepresentableFiniteCoordinatesAsNumericalFailure()
     {
         var revision = CreateRevision();
 
-        var invalid = revision.QueryMaterialAt(new Vector3d(double.NaN, 20d, -5d));
         var overflow = revision.QueryMaterialAt(new Vector3d(double.MaxValue, 20d, -5d));
 
         Assert.Multiple(() =>
         {
-            Assert.That(invalid.Status, Is.EqualTo(GeologicalVoxelMaterialQueryStatus3d.InvalidInput));
-            Assert.That(invalid.MaterialId, Is.Null);
             Assert.That(overflow.Status, Is.EqualTo(GeologicalVoxelMaterialQueryStatus3d.NumericalFailure));
             Assert.That(overflow.MaterialId, Is.Null);
         });
+    }
+
+    [Test]
+    public void Vector3d_RejectsNonFiniteWorldCoordinatesBeforeQuery()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Vector3d(double.NaN, 20d, -5d));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Vector3d(0d, double.PositiveInfinity, 0d));
     }
 }
