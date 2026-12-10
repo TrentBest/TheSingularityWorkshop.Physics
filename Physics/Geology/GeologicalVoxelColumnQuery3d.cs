@@ -164,7 +164,7 @@ public sealed partial class GeologicalVoxelVolumeRevision3d
                 (long)current.MaximumVoxelZInclusive + 1L == z &&
                 current.Status == status &&
                 current.MaterialId == materialIdOrNull(status, materialId) &&
-                current.Provenance == provenance;
+                SameProvenance(current.Provenance, provenance);
 
             if (canMerge)
             {
@@ -188,6 +188,15 @@ public sealed partial class GeologicalVoxelVolumeRevision3d
             this, new GridCoordinate3i(columnX, columnY, minimumVoxelZInclusive),
             minimumVoxelZInclusive, maximumVoxelZInclusive, false, intervals);
     }
+
+    private static bool SameProvenance(
+        GeologicalVoxelProvenanceSample3d? left,
+        GeologicalVoxelProvenanceSample3d? right) =>
+        left.HasValue == right.HasValue &&
+        (!left.HasValue ||
+         (string.Equals(left.Value.LayerId, right!.Value.LayerId, StringComparison.Ordinal) &&
+          left.Value.MaterialId == right.Value.MaterialId &&
+          string.Equals(left.Value.FormationEventId, right.Value.FormationEventId, StringComparison.Ordinal)));
 
     private static int? materialIdOrNull(GeologicalVoxelColumnIntervalStatus3d status, int materialId) =>
         status == GeologicalVoxelColumnIntervalStatus3d.Supported ? materialId : null;
