@@ -79,6 +79,8 @@ jobs:
           node --check site/material-conditions.js
           node --check site/cinematic-sequence.js
           node --check site/cinematic.js
+          node --check site/observatory.js
+          node --check site/observatory-world.js
           node --check site/cannon.js
           node --check site/power.js
           node --check site/power-records.js
@@ -204,6 +206,12 @@ jobs:
       - name: Verify static site entry points and data
         run: |
           test -s site/index.html
+          test -s site/observatory.html
+          test -s site/observatory.css
+          test -s site/observatory.js
+          test -s site/observatory-world.js
+          test -s site/assets/physics-observatory-cinematic.svg
+          python3 -c 'import xml.etree.ElementTree as ET; ET.parse("site/assets/physics-observatory-cinematic.svg")'
           test -s site/styles.css
           test -s site/app.js
           test -s site/materials-experience.js
@@ -224,6 +232,9 @@ jobs:
           test -s tools/ElectricalGridRunRecordGenerator/ElectricalGridRunRecordGenerator.csproj
           test -s tools/ElectricalGridRunRecordGenerator/Program.cs
           grep -q 'type="module" src="./app.js"' site/index.html
+          grep -q 'href="./observatory.css"' site/observatory.html
+          grep -q 'type="module" src="./observatory.js"' site/observatory.html
+          grep -q 'href="./observatory.html"' site/index.html
           grep -q 'type="module" src="./materials-experience.js"' site/index.html
           grep -q 'href="./materials.css"' site/index.html
           echo "PASS: Physics Pages static entry points are present."
