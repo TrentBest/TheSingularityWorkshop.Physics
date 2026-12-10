@@ -1,30 +1,30 @@
-export const arrivalBeatDurationMs = 5_000;
+export const arrivalBeatDurationMs = 6_000;
 
 export const arrivalBeats = Object.freeze([
   Object.freeze({
-    title: "Welcome to the Physics Observatory",
-    caption: "Enter a laboratory devoted to the causes behind motion, energy, matter, and change.",
-    label: "01 / ARRIVAL · PHYSICS OBSERVATORY"
+    title: "Enter a world governed by causes.",
+    caption: "The Physics Observatory opens above a cutaway world: orbital paths overhead, waves at the horizon, and matter, heat, and terrain beneath your feet. This is conceptual artwork—the real instruments are waiting inside.",
+    label: "01 / ARRIVAL · THE OBSERVATORY"
   }),
   Object.freeze({
-    title: "Make physical causes inspectable",
-    caption: "Physics owns the models, assumptions, units, deterministic state changes, and numerical evidence—not just the image of an outcome.",
-    label: "02 / PURPOSE · DOMAIN AUTHORITY"
+    title: "Everything changes for a reason.",
+    caption: "Motion, force, energy, fields, fluids, materials, and geological change are not disconnected effects. Physics makes their assumptions, governing models, units, and state changes explicit.",
+    label: "02 / PURPOSE · PHYSICAL CAUSES"
   }),
   Object.freeze({
-    title: "One Workshop. Distinct authorities.",
-    caption: "FSM_API coordinates stateful work. Physics computes physical outcomes. Visualize and Renderer present observations. Experiences gives people a place to explore.",
-    label: "03 / COMPOSITION · WORKSHOP ARCHITECTURE"
+    title: "A universe of domains. One Workshop.",
+    caption: "Mechanics, geology, hydrodynamics, acoustics, thermodynamics, and electrical systems retain their own physical authority. FSM_API coordinates state; Physics computes; Renderer and Visualize present; StoryBuilder connects the journey.",
+    label: "03 / COMPOSITION · DISTINCT AUTHORITIES"
   }),
   Object.freeze({
-    title: "Proof is a recorded state—not a painted effect.",
-    caption: "The vertical-cannon experience is generated from the Physics projectile experiment: 17 recorded samples, a measured apex, and a return to launch height.",
-    label: "04 / PROOF · SOURCE-GENERATED EXPERIMENT"
+    title: "The spectacle must survive inspection.",
+    caption: "Follow a deterministic experiment from its declared inputs to recorded observations, or inspect a geological revision down to material identity and formation provenance. Unknown is not empty. A picture is not proof.",
+    label: "04 / PROOF · INSPECTABLE EVIDENCE"
   }),
   Object.freeze({
-    title: "The instruments are yours.",
-    caption: "Explore the atlas, inspect recorded states, compare evidence, and follow each result back to its model and tests.",
-    label: "05 / HANDOFF · EXPLORE"
+    title: "Step inside. Choose what to investigate.",
+    caption: "Enter the atlas, descend into an experiment, move through the evidence, and trace every conclusion to its model, source, and tests. The observatory is yours to explore.",
+    label: "05 / HANDOFF · THE RABBIT HOLE"
   })
 ]);
 
