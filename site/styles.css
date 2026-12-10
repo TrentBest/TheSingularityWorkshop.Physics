@@ -66,4 +66,4 @@ main{width:min(1180px,90vw);margin:0 auto}.hero{padding:clamp(58px,9vw,112px) 0 
 @keyframes observatory-drift{0%{transform:scale(1.04) translate3d(1%,1%,0)}35%{transform:scale(1.11) translate3d(-.5%,0,0)}70%{transform:scale(1.17) translate3d(-1%,-.5%,0)}100%{transform:scale(1.22) translate3d(-1.5%,-1%,0)}}
 @keyframes arrival-copy-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:700px){.arrival-copy{margin:0;padding:28px 22px 42px;width:100%}.arrival-visual{background-position:62% center}.arrival-caption{min-height:6em}.arrival-actions{align-items:flex-start}.footer-actions{gap:8px}}
-@media(prefers-reduced-motion:reduce){.arrival-visual,.arrival-copy{animation:none}.arrival-progress span{transition:none}}
+@media(prefers-reduced-motion:reduce){.arrival-visual,.arrival-copy{animation:none;transition:none}.arrival-progress span{transition:none}}
