@@ -1,6 +1,7 @@
 # Physics Pages Experience
 
 **Status:** an earlier static Physics Observatory baseline is deployed through the pinned CiAi Pages workflow. The current `development` candidate (not deployed) expands it with a five-beat, 30-second silent cinematic cutaway and an optional CSS-3D Fieldwalk with five evidence-linked stations. Physics Pages artifact build [#48471319309](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/48471319309) passed on code candidate `2931d0518aa43a662bb67d79df0a120758f6bc38`; deployment was skipped by the explicit authorization gate. Browser/device visual acceptance remains open. The existing public route therefore remains on the earlier deployed baseline until a separately authorized deployment.
+
 ## The visitor experience
 
 The Physics Pages site should feel like entering a small, living physics website—not opening a repository manual. A visitor arrives at a home/atlas, chooses a physical domain, enters an experiment, changes permitted inputs, advances or runs the model, and inspects the resulting observations and evidence.
