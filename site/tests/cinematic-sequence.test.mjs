@@ -14,10 +14,10 @@ test("arrival sequence contains the five shared narrative beats", () => {
   assert.match(arrivalBeats[2].label, /COMPOSITION/);
   assert.match(arrivalBeats[3].label, /PROOF/);
   assert.match(arrivalBeats[4].label, /HANDOFF/);
-  assert.equal(arrivalDurationMs, 25_000);
+  assert.equal(arrivalDurationMs, 30_000);
 });
 
-test("arrival beat selection changes only at declared five-second boundaries", () => {
+test("arrival beat selection changes only at declared six-second boundaries", () => {
   assert.equal(arrivalBeatIndexAt(0), 0);
   assert.equal(arrivalBeatIndexAt(arrivalBeatDurationMs - 1), 0);
   assert.equal(arrivalBeatIndexAt(arrivalBeatDurationMs), 1);
