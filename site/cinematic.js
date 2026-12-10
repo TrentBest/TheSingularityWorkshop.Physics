@@ -59,9 +59,17 @@ if (arrival && replay && skip && title && caption && label && counter && progres
   function play() {
     if (timer !== null) window.clearInterval(timer);
     arrival.hidden = false;
-    const startedAt = window.performance.now();
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    skip.textContent = reducedMotion ? "Enter Observatory →" : "Skip / Explore now →";
     showBeat(0, 0);
     skip.focus({ preventScroll: true });
+
+    if (reducedMotion) {
+      // Keep the opening available as a still, user-dismissed title card.
+      return;
+    }
+
+    const startedAt = window.performance.now();
     timer = window.setInterval(() => {
       const elapsed = window.performance.now() - startedAt;
       if (elapsed >= arrivalDurationMs) {
