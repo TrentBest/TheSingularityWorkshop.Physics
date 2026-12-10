@@ -11,7 +11,7 @@ namespace TheSingularityWorkshop.Physics.Geology;
 /// with a newer voxel snapshot. The revision is an in-memory domain object; persistence is handled
 /// by a separate storage boundary.
 /// </remarks>
-public sealed class GeologicalVoxelVolumeRevision3d
+public sealed partial class GeologicalVoxelVolumeRevision3d
 {
     /// <summary>Creates an initial immutable geological voxel-volume revision.</summary>
     /// <param name="envelope">Spatially explicit immutable material-volume snapshot.</param>
