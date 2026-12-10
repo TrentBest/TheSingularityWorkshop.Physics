@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1100" role="img" aria-labelledby="title desc">
+<title id="title">The Physics Observatory, a cinematic cutaway</title>
+<desc id="desc">A vast conceptual observatory suspended above a cutaway planetary landscape. Orbital mechanics, projectile motion, layered geology, fluid waves, thermal flow, and electrical energy are shown as distinct illustrative domains. The scene is an artistic overview, not a computed simulation.</desc>
+<defs>
+ <linearGradient id="void" x2="0" y2="1"><stop stop-color="#06101e"/><stop offset=".62" stop-color="#102b3d"/><stop offset="1" stop-color="#172d3b"/></linearGradient>
+ <radialGradient id="planet"><stop stop-color="#7897a0"/><stop offset=".55" stop-color="#31566a"/><stop offset="1" stop-color="#142638"/></radialGradient>
+ <linearGradient id="gold" x2="1"><stop stop-color="#f2bd69" stop-opacity=".1"/><stop offset=".5" stop-color="#ffe2a1"/><stop offset="1" stop-color="#f2bd69" stop-opacity=".08"/></linearGradient>
+ <linearGradient id="magma" x2="0" y2="1"><stop stop-color="#f7a55d"/><stop offset=".45" stop-color="#b94e37"/><stop offset="1" stop-color="#432b35"/></linearGradient>
+ <linearGradient id="ocean" x2="0" y2="1"><stop stop-color="#70d9d1" stop-opacity=".75"/><stop offset="1" stop-color="#1b5970" stop-opacity=".8"/></linearGradient>
+ <pattern id="stars" width="173" height="139" patternUnits="userSpaceOnUse"><circle cx="12" cy="23" r="1.3" fill="#e7f4f8" opacity=".7"/><circle cx="88" cy="73" r=".9" fill="#f2c77b" opacity=".8"/><circle cx="149" cy="119" r="1.1" fill="#9ddfe0" opacity=".65"/></pattern>
+ <pattern id="strata" width="90" height="28" patternUnits="userSpaceOnUse"><path d="M0 5Q22 0 45 7T90 5M0 19Q22 13 45 21T90 19" fill="none" stroke="#f0c77a" stroke-opacity=".24" stroke-width="2"/></pattern>
+ <filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="35"/></filter>
+</defs>
+<rect width="1800" height="1100" fill="url(#void)"/>
+<rect width="1800" height="800" fill="url(#stars)"/>
+<circle cx="1400" cy="210" r="270" fill="#6bc7d0" opacity=".1" filter="url(#soft)"/>
+<g fill="none" stroke="#70d9d1" opacity=".22"><ellipse cx="1000" cy="365" rx="640" ry="245" transform="rotate(-13 1000 365)" stroke-width="2"/><ellipse cx="1000" cy="365" rx="510" ry="190" transform="rotate(-13 1000 365)"/><ellipse cx="1000" cy="365" rx="390" ry="138" transform="rotate(-13 1000 365)"/></g>
+<circle cx="1040" cy="340" r="180" fill="url(#planet)" stroke="#9bd9dc" stroke-opacity=".5" stroke-width="3"/>
+<path d="M890 280Q1000 220 1165 285M875 380Q1015 440 1190 365M930 475Q1050 510 1150 450" fill="none" stroke="#b5d9d6" stroke-opacity=".2" stroke-width="16"/>
+<path d="M825 430Q1040 120 1370 240" fill="none" stroke="url(#gold)" stroke-width="6" filter="url(#glow)"/>
+<g fill="#ffe2a1"><circle cx="825" cy="430" r="8"/><circle cx="1370" cy="240" r="8"/></g>
+<g transform="translate(320 235)" fill="none" stroke="#d5e8ed" stroke-opacity=".45"><path d="M0 120Q200 -80 390 70T720 45" stroke-width="4"/><path d="M0 120Q200 10 390 70T720 45" stroke="#f1c77b" stroke-width="2" stroke-dasharray="7 12"/></g>
+<g transform="translate(280 210)"><circle r="17" fill="#f1c77b" filter="url(#glow)"/><path d="M-38 0H38M0-38V38" stroke="#f1c77b" opacity=".7"/></g>
+<g transform="translate(1500 390)" fill="none" stroke="#78ded3"><path d="M0 0Q60 -45 120 0T240 0T360 0" stroke-width="4"/><path d="M0 28Q60 -17 120 28T240 28T360 28" stroke-width="3" opacity=".6"/><path d="M0 56Q60 11 120 56T240 56T360 56" stroke-width="2" opacity=".35"/></g>
+<!-- Observatory ring -->
+<path d="M130 650Q300 500 570 540L1260 540Q1510 535 1690 700L1600 790Q1450 650 1240 660L570 660Q350 645 210 770Z" fill="#1b3446" stroke="#8bb7c3" stroke-opacity=".7" stroke-width="4"/>
+<path d="M180 676Q380 565 580 590L1245 590Q1450 580 1640 720" fill="none" stroke="#f1c77b" stroke-opacity=".8" stroke-width="4" filter="url(#glow)"/>
+<g fill="#203e52" stroke="#75d9d0" stroke-opacity=".65" stroke-width="3">
+ <path d="M250 600L300 470L430 470L490 590Z"/><path d="M1330 580L1400 430L1535 465L1600 650Z"/>
+ <path d="M700 570L760 440L940 440L1000 570Z"/>
+</g>
+<g fill="none" stroke="#a4dce0" stroke-opacity=".55" stroke-width="3"><path d="M300 470L360 420L430 470M760 440L850 365L940 440M1400 430L1460 370L1535 465"/></g>
+<!-- Planet cutaway -->
+<path d="M0 755Q200 695 390 750T760 730T1120 750T1470 715T1800 745V1100H0Z" fill="#273a48"/>
+<path d="M0 755Q200 695 390 750T760 730T1120 750T1470 715T1800 745V830Q1450 800 1120 850T760 825T390 850T0 830Z" fill="#55706f"/>
+<path d="M0 830Q200 850 390 850T760 825T1120 850T1470 815T1800 830V910Q1450 885 1120 930T760 905T390 930T0 910Z" fill="#7b6554"/>
+<path d="M0 910Q200 930 390 930T760 905T1120 930T1470 895T1800 910V985Q1450 960 1120 1000T760 975T390 1000T0 985Z" fill="#514a50"/>
+<path d="M0 985Q200 1005 390 1000T760 975T1120 1000T1470 965T1800 985V1100H0Z" fill="url(#magma)"/>
+<path d="M0 755Q200 695 390 750T760 730T1120 750T1470 715T1800 745V1100H0Z" fill="url(#strata)" opacity=".55"/>
+<path d="M0 755Q200 695 390 750T760 730T1120 750T1470 715T1800 745" fill="none" stroke="#c9e1d7" stroke-width="5"/>
+<path d="M1170 750Q1240 805 1300 840T1420 905" fill="none" stroke="url(#ocean)" stroke-width="70" opacity=".9"/>
+<path d="M1120 745Q1190 780 1250 805T1370 860" fill="none" stroke="#9be9e0" stroke-width="4" filter="url(#glow)"/>
+<path d="M510 750Q560 825 600 870T680 960" fill="none" stroke="#f0a36a" stroke-width="26" opacity=".85" filter="url(#glow)"/>
+<!-- measurement lines -->
+<g stroke="#e8d29e" stroke-width="2" stroke-dasharray="6 9" opacity=".8"><path d="M380 750V1020"/><path d="M780 730V1020"/><path d="M1460 715V1020"/></g>
+<g fill="#e7f2f3" font-family="Arial,sans-serif" letter-spacing="4"><text x="105" y="1050" font-size="17">MATERIAL · STRATA · ENERGY</text><text x="1250" y="1050" font-size="17">OBSERVE THE CAUSES</text></g>
+<g fill="#f1c77b" font-family="Arial,sans-serif" font-size="13" letter-spacing="3"><text x="140" y="160">ORBITAL MECHANICS</text><text x="1440" y="330">WAVE FIELDS</text><text x="710" y="1015">THERMAL DEPTH</text></g>
+<path d="M0 0H1800V1100H0Z" fill="none" stroke="#8fc4ce" stroke-opacity=".25" stroke-width="4"/>
+</svg>
