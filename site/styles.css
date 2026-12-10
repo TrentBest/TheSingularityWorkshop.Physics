@@ -50,7 +50,7 @@ main{width:min(1180px,90vw);margin:0 auto}.hero{padding:clamp(58px,9vw,112px) 0 
 /* StoryBuilder-aligned five-beat Physics Observatory arrival. */
 .arrival[hidden]{display:none}
 .arrival{position:fixed;inset:0;z-index:20;display:grid;align-items:end;overflow:hidden;background:#07111d}
-.arrival-visual{position:absolute;inset:-5%;background:linear-gradient(90deg,#07111df2 0%,#07111dc9 48%,#07111d45 100%),url("./assets/physics-observatory.svg") center/cover no-repeat;animation:observatory-drift 25s ease-in-out both;transform-origin:60% 45%}
+.arrival-visual{position:absolute;inset:-7%;background:linear-gradient(90deg,#07111df2 0%,#07111dc9 43%,#07111d45 100%),url("./assets/physics-observatory-cinematic.svg") center/cover no-repeat;animation:observatory-drift 30s ease-in-out both;transform-origin:58% 48%;transition:filter 1.5s ease,background-position 1.5s ease;filter:saturate(.92) contrast(1.04)}\n.arrival[data-beat="1"] .arrival-visual{background-position:50% 48%}\n.arrival[data-beat="2"] .arrival-visual{background-position:34% 40%;filter:saturate(1.08) contrast(1.08)}\n.arrival[data-beat="3"] .arrival-visual{background-position:68% 46%;filter:saturate(1.12) contrast(1.08)}\n.arrival[data-beat="4"] .arrival-visual{background-position:52% 78%;filter:saturate(1.18) contrast(1.1)}\n.arrival[data-beat="5"] .arrival-visual{background-position:50% 50%;filter:saturate(1.04) contrast(1.05)}\n.arrival-visual::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 68% 42%,transparent 8%,#07111d16 42%,#07111d70 100%),linear-gradient(0deg,#07111d45,transparent 45%);pointer-events:none}
 .arrival::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 70% 42%,transparent 0%,#07111d22 42%,#07111dd9 100%)}
 .arrival-copy{position:relative;z-index:1;width:min(760px,90vw);padding:clamp(28px,7vw,88px);margin:0 0 clamp(20px,6vh,72px) clamp(12px,5vw,72px);animation:arrival-copy-in .8s ease-out both}
 .arrival-label,.arrival-counter{font:11px 'DM Mono',monospace;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
@@ -63,7 +63,7 @@ main{width:min(1180px,90vw);margin:0 auto}.hero{padding:clamp(58px,9vw,112px) 0 
 .arrival-actions{display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin-top:26px}
 .arrival-actions span{font:10px 'DM Mono',monospace;color:var(--muted);letter-spacing:.06em}
 .footer-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-@keyframes observatory-drift{from{transform:scale(1.08) translate3d(1%,1%,0)}to{transform:scale(1.2) translate3d(-1%,-1%,0)}}
+@keyframes observatory-drift{0%{transform:scale(1.04) translate3d(1%,1%,0)}35%{transform:scale(1.11) translate3d(-.5%,0,0)}70%{transform:scale(1.17) translate3d(-1%,-.5%,0)}100%{transform:scale(1.22) translate3d(-1.5%,-1%,0)}}
 @keyframes arrival-copy-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:700px){.arrival-copy{margin:0;padding:28px 22px 42px;width:100%}.arrival-visual{background-position:62% center}.arrival-caption{min-height:6em}.arrival-actions{align-items:flex-start}.footer-actions{gap:8px}}
 @media(prefers-reduced-motion:reduce){.arrival-visual,.arrival-copy{animation:none}.arrival-progress span{transition:none}}
