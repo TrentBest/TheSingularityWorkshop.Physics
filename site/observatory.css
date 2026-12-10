@@ -1,0 +1,44 @@
+.fieldwalk-page{background:radial-gradient(ellipse at 50% 0%,#24475a 0,transparent 45%),#081421}
+.fieldwalk-main{width:min(1420px,94vw);margin:0 auto}
+.fieldwalk-heading{padding:46px 0 24px;max-width:850px}
+.fieldwalk-heading h1{font-size:clamp(42px,6vw,72px)}
+.walk-stage{height:min(74vh,760px);min-height:560px;position:relative;overflow:hidden;border:1px solid #45657a;border-radius:18px;background:linear-gradient(#0b1929 0%,#18364a 52%,#0b1825 100%);perspective:1050px;isolation:isolate;box-shadow:0 30px 90px #0008}
+.walk-sky{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 34%,#70c8d333,transparent 36%),url("./assets/physics-observatory-cinematic.svg") center 27%/cover no-repeat;opacity:.48}
+.walk-world{position:absolute;inset:0;transform-style:preserve-3d;--camera-x:0px;--camera-z:0px;--camera-yaw:0deg;transform:translate3d(var(--camera-x),0,var(--camera-z)) rotateY(var(--camera-yaw))}
+.walk-floor{position:absolute;left:50%;top:57%;width:1900px;height:4200px;transform:translate(-50%,-50%) rotateX(90deg) translateZ(-205px);transform-origin:center;background:linear-gradient(90deg,transparent 49.8%,#f1c77b55 50%,transparent 50.2%),repeating-linear-gradient(0deg,#19384a 0 46px,#31586a 47px,#183548 49px);border:1px solid #6da4b4;box-shadow:inset 0 0 90px #06101d}
+.walk-floor span{position:absolute;top:25px;left:50%;transform:translateX(-50%) rotateX(-90deg);font:12px 'DM Mono',monospace;letter-spacing:.35em;color:#a8cbd1}
+.walk-wall{position:absolute;top:50%;width:3400px;height:620px;transform-style:preserve-3d;background:repeating-linear-gradient(0deg,#132a3b 0 80px,#26475b 81px,#142d40 84px);border:1px solid #6b9aab;box-shadow:inset 0 0 90px #050d17}
+.walk-wall-left{left:calc(50% - 600px);transform:translate(-50%,-50%) rotateY(90deg) translateZ(-1500px)}
+.walk-wall-right{left:calc(50% + 600px);transform:translate(-50%,-50%) rotateY(-90deg) translateZ(-1500px)}
+.walk-ceiling{position:absolute;left:50%;top:0;width:1200px;height:3600px;transform:translate(-50%,-50%) rotateX(-90deg) translateZ(-190px);background:repeating-linear-gradient(90deg,#12283a 0 100px,#31586a 101px,#12283a 104px);opacity:.24}
+.walk-horizon{position:absolute;left:50%;top:48%;width:220px;height:220px;transform:translate(-50%,-50%) translateZ(-3100px);border:2px solid #f1c77b66;border-radius:50%;box-shadow:0 0 50px #73d9d355,inset 0 0 40px #73d9d333}
+.walk-horizon::before,.walk-horizon::after{content:"";position:absolute;inset:20px;border:1px solid #75e0d066;border-radius:50%;transform:scaleX(1.8)}
+.walk-horizon::after{inset:48px;transform:scaleX(.7)}
+.walk-station{position:absolute;left:50%;top:47%;width:310px;min-height:190px;padding:22px 24px;text-align:left;color:#edf4f7;background:linear-gradient(145deg,#18374cf2,#0d1c2cf2);border:1px solid #79c9c9;border-radius:12px;box-shadow:0 0 42px #68c8d333,inset 0 0 25px #8bd6d511;transform:translate3d(var(--station-x),-50%,var(--station-z)) translateX(-50%);transform-style:preserve-3d;cursor:pointer;backface-visibility:hidden}
+.walk-station::before{content:"";position:absolute;inset:9px;border:1px solid #a9d9dc44;border-radius:7px;pointer-events:none}
+.walk-station strong{display:block;font-size:25px;letter-spacing:-.04em;margin:14px 0 8px}
+.walk-station small,.station-index{font:10px 'DM Mono',monospace;letter-spacing:.15em;color:#8fe0d5}
+.walk-station small{display:block;color:#9bb0bf}
+.station-mark{position:absolute;right:24px;top:22px;color:#f1c77b;font-size:24px}
+.station-motion{border-color:#f1c77b}.station-geology{border-color:#c98c68}.station-waves{border-color:#70d9d1}.station-energy{border-color:#f0c77a}.station-materials{border-color:#9bb8ee}
+.walk-station:hover,.walk-station:focus-visible{outline:2px solid #f1c77b;outline-offset:5px;box-shadow:0 0 60px #f1c77b55,inset 0 0 25px #8bd6d522}
+.walk-hud{position:absolute;left:18px;right:18px;bottom:18px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 17px;border:1px solid #6d9aab88;border-radius:10px;background:#081421e8;backdrop-filter:blur(12px)}
+.hud-label{display:block;font:9px 'DM Mono',monospace;letter-spacing:.2em;color:#8fe0d5;margin-bottom:5px}
+.walk-hud strong{font:12px 'DM Mono',monospace;color:#f1c77b}
+.hud-controls{display:flex;gap:16px;flex-wrap:wrap;font:9px 'DM Mono',monospace;color:#9bb0bf}
+.walk-paused{position:absolute;inset:0;z-index:7;display:grid;place-items:center;background:#06101dcc;backdrop-filter:blur(10px)}
+.walk-paused[hidden]{display:none}
+.walk-paused>div{padding:36px;border:1px solid #6d9aab;border-radius:16px;background:#122638;text-align:center}
+.walk-touch{position:absolute;left:20px;top:20px;z-index:6;display:none;gap:8px;flex-direction:column;align-items:center}
+.walk-touch>div{display:flex;gap:8px}
+.walk-touch button{width:48px;height:44px;border:1px solid #78cfc8;border-radius:8px;background:#0b1b2ddd;color:#dff8f3;font-size:20px;touch-action:none}
+.walk-accessible{margin:26px 0}
+.walk-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.walk-links a{padding:13px 15px;border:1px solid var(--line);border-radius:8px;background:#0d1b29}
+.station-dialog{width:min(620px,90vw);padding:26px;border:1px solid #78cfc8;border-radius:16px;background:#102236;color:#edf4f7;box-shadow:0 25px 90px #000b}
+.station-dialog::backdrop{background:#030912cc;backdrop-filter:blur(6px)}
+.station-dialog h2{font-size:34px;margin:14px 0}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dialog-head .kicker{margin:0}
+@media(max-width:760px){.walk-stage{height:68vh;min-height:520px}.walk-station{width:245px;min-height:164px;padding:18px}.walk-station strong{font-size:20px}.walk-hud{left:8px;right:8px;bottom:8px;align-items:flex-start;flex-direction:column;gap:8px}.hud-controls{gap:8px}.walk-touch{display:flex}.walk-links{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.walk-station{transition:none}}
