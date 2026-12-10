@@ -1,7 +1,6 @@
 import { advanceObserver, observerZoneIndex } from "./observatory-world.js";
 
 const world = document.querySelector("#walk-world");
-const stage = document.querySelector(".walk-stage");
 const locationLabel = document.querySelector("#walk-location");
 const pauseButton = document.querySelector("#walk-pause");
 const pauseOverlay = document.querySelector("#walk-paused");
