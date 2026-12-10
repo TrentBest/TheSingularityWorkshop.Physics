@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111d">
+  <meta name="description" content="Walk the Physics Observatory and inspect source-backed exhibits in mechanics, geology, waves, energy, and materials.">
+  <title>Observatory Fieldwalk · Physics · The Singularity Workshop</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./observatory.css">
+</head>
+<body class="fieldwalk-page">
+  <header class="topbar">
+    <a class="brand" href="./index.html#/home"><span class="brand-mark">✳</span><span>THE SINGULARITY WORKSHOP <small>PHYSICS</small></span></a>
+    <nav aria-label="Primary navigation"><a href="./index.html#/home">Atlas</a><a href="./cannon.html">Motion</a><a href="./power.html">Energy</a><a href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/tree/development/docs">Theory ↗</a></nav>
+  </header>
+  <main class="fieldwalk-main">
+    <section class="fieldwalk-heading">
+      <p class="eyebrow">PHYSICS OBSERVATORY · FIELDWALK 01</p>
+      <h1>Walk the world.<br><em>Interrogate the evidence.</em></h1>
+      <p class="hero-copy">Move through a conceptual 3D observatory. Each station opens a real Physics experiment, domain contract, or evidence instrument. The architecture is an interactive presentation—not a physical simulation.</p>
+    </section>
+
+    <section class="walk-stage" aria-label="Interactive Physics Observatory corridor">
+      <div class="walk-sky" aria-hidden="true"></div>
+      <div id="walk-world" class="walk-world">
+        <div class="walk-ceiling" aria-hidden="true"></div>
+        <div class="walk-floor" aria-hidden="true"><span>PHYSICS · OBSERVATION DECK</span></div>
+        <div class="walk-wall walk-wall-left" aria-hidden="true"></div>
+        <div class="walk-wall walk-wall-right" aria-hidden="true"></div>
+        <div class="walk-horizon" aria-hidden="true"></div>
+        <button class="walk-station station-motion" data-station="motion" style="--station-x:-245px;--station-z:-440px" type="button">
+          <span class="station-index">01 · MECHANICS</span><strong>Motion chamber</strong><span class="station-mark">↗</span><small>TRAJECTORY · TIME · STATE</small>
+        </button>
+        <button class="walk-station station-geology" data-station="geology" style="--station-x:245px;--station-z:-930px" type="button">
+          <span class="station-index">02 · GEOLOGY</span><strong>Deep-time core</strong><span class="station-mark">↗</span><small>VOXELS · STRATA · PROVENANCE</small>
+        </button>
+        <button class="walk-station station-waves" data-station="waves" style="--station-x:-245px;--station-z:-1420px" type="button">
+          <span class="station-index">03 · ACOUSTICS</span><strong>Wave gallery</strong><span class="station-mark">↗</span><small>PROPAGATION · REFLECTION</small>
+        </button>
+        <button class="walk-station station-energy" data-station="energy" style="--station-x:245px;--station-z:-1910px" type="button">
+          <span class="station-index">04 · ELECTRICITY</span><strong>Power station</strong><span class="station-mark">↗</span><small>LOAD · CURRENT · ENERGY</small>
+        </button>
+        <button class="walk-station station-materials" data-station="materials" style="--station-x:-245px;--station-z:-2400px" type="button">
+          <span class="station-index">05 · MATERIALS</span><strong>Specimen vault</strong><span class="station-mark">↗</span><small>IDENTITY · CONDITIONS · EVIDENCE</small>
+        </button>
+      </div>
+      <div class="walk-hud">
+        <div><span class="hud-label">OBSERVER POSITION</span><strong id="walk-location">ENTRY · OBSERVATION DECK</strong></div>
+        <div class="hud-controls"><span>W A S D / ARROWS · MOVE</span><span>CLICK A STATION · INSPECT</span><span>ESC · PAUSE</span></div>
+        <button id="walk-pause" class="button" type="button">Pause walk</button>
+      </div>
+      <div id="walk-paused" class="walk-paused" hidden><div><p class="kicker">FIELDWALK PAUSED</p><h2>Take in the observatory.</h2><button id="walk-resume" class="button primary" type="button">Resume exploration</button></div></div>
+      <div class="walk-touch" aria-label="Touch movement controls">
+        <button type="button" data-move="forward" aria-label="Move forward">↑</button>
+        <div><button type="button" data-move="left" aria-label="Move left">←</button><button type="button" data-move="back" aria-label="Move backward">↓</button><button type="button" data-move="right" aria-label="Move right">→</button></div>
+      </div>
+    </section>
+
+    <section class="walk-accessible panel">
+      <div class="kicker">Direct access</div>
+      <h2>Choose an instrument without walking</h2>
+      <p class="muted">The fieldwalk is optional. Every destination is also available as a conventional link and works without keyboard movement.</p>
+      <div class="walk-links">
+        <a href="./cannon.html">Motion chamber · source-generated vertical cannon ↗</a>
+        <a href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/docs/GEOLOGICAL_VOXEL_QUERY_EVIDENCE_3D.md">Deep-time core · voxel query evidence ↗</a>
+        <a href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/docs/ACOUSTIC_WORLD_MODEL.md">Wave gallery · acoustic model ↗</a>
+        <a href="./power.html">Power station · electrical grid experiment ↗</a>
+        <a href="./index.html#/experience/materials">Specimen vault · material evidence instrument ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="station-dialog" class="station-dialog" aria-labelledby="station-title">
+    <div class="dialog-head"><p id="station-kicker" class="kicker">PHYSICS OBSERVATORY</p><button id="station-close" class="button" type="button" aria-label="Close exhibit">Close ×</button></div>
+    <h2 id="station-title">Exhibit</h2>
+    <p id="station-description" class="muted"></p>
+    <p id="station-evidence" class="notice"></p>
+    <div class="toolbar"><a id="station-link" class="button primary" href="./index.html#/home">Enter instrument ↗</a></div>
+  </dialog>
+  <footer><span>THE SINGULARITY WORKSHOP · PHYSICS</span><a href="./index.html#/home">Return to atlas ↗</a></footer>
+  <script type="module" src="./observatory.js"></script>
+</body>
+</html>
