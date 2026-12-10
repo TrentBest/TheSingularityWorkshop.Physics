@@ -8,6 +8,8 @@ Serve this directory over HTTP (for example, `python3 -m http.server 8000 --dire
 
 ## Experiences
 
+- **Observatory Fieldwalk:** optional CSS-3D corridor with WASD/arrow and touch movement, pause/resume, click-to-inspect exhibits, and conventional direct links. Five stations lead to Physics-owned mechanics, geology, acoustics, electricity, and materials evidence. The scene is presentation/navigation only; it is not a Physics solver or a claim of WebGL/WebGPU rendering.
+
 - **Cinematic arrival:** a five-beat, 30-second Physics Observatory introduction with a cinematic planetary cutaway, beat-specific camera framing, skip/replay controls, reduced-motion support, and no autoplay audio. The artwork is conceptual; the experiments and evidence inside remain source-backed. Presentation only; it does not simulate Physics.
 - **Atlas and evidence gallery:** domain entry points with explicit implementation status and source-backed previews.
 - **Projectile and vertical cannon:** source-generated trajectory records with synchronized plots, event markers, scrubbing, and state inspection; the browser does not integrate the equations.
