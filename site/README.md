@@ -8,7 +8,7 @@ Serve this directory over HTTP (for example, `python3 -m http.server 8000 --dire
 
 ## Experiences
 
-- **Cinematic arrival:** a five-beat Physics Observatory introduction with skip/replay controls, reduced-motion support, and no autoplay audio. Presentation only; it does not simulate Physics.
+- **Cinematic arrival:** a five-beat, 30-second Physics Observatory introduction with a cinematic planetary cutaway, beat-specific camera framing, skip/replay controls, reduced-motion support, and no autoplay audio. The artwork is conceptual; the experiments and evidence inside remain source-backed. Presentation only; it does not simulate Physics.
 - **Atlas and evidence gallery:** domain entry points with explicit implementation status and source-backed previews.
 - **Projectile and vertical cannon:** source-generated trajectory records with synchronized plots, event markers, scrubbing, and state inspection; the browser does not integrate the equations.
 - **Terrain:** a Physics-generated 17 × 17 height field with base/edited comparisons and per-cell inspection.
