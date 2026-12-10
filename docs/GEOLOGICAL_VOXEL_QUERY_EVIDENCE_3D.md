@@ -1,4 +1,4 @@
-**Status:** coverage-aware implementation and focused tests are committed on `development`; exact-head CI validation is pending.
+**Status:** implementation and focused tests are committed on `development`. Exact-source validation passed for the code checkpoint `22705feedc79ac08313c1765e51ea153b495d520`: Build and Tests #2146, Physics Benchmarks #176, Physics→Gestures Contract Tests #706, Volcanic Terrain Export #591, and Inclined Plane Vector Contract #451. The branch subsequently advanced to `ca6ae02fede49e2483617220dcb3cea2a25229ef` through an automated Sith evidence refresh only.
 
 # Versioned terrain and voxel query evidence
 
