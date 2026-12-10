@@ -62,6 +62,7 @@ const camera = { x: 0, distance: 0 };
 let paused = false;
 let previousFrame = 0;
 let lastZone = "";
+let lastStationButton = null;
 
 const keyDirections = new Map([
   ["KeyW", "forward"], ["ArrowUp", "forward"],
@@ -81,6 +82,7 @@ function setPaused(value) {
 function openExhibit(id) {
   const exhibit = exhibits[id];
   if (!exhibit) return;
+  lastStationButton = Array.from(document.querySelectorAll("[data-station]")).find(button => button.dataset.station === id) ?? null;
   dialogKicker.textContent = exhibit.kicker;
   dialogTitle.textContent = exhibit.title;
   dialogDescription.textContent = exhibit.description;
@@ -98,7 +100,7 @@ function updateWorld() {
 
 function updateLocation() {
   const labels = [
-    "ENTRY · OBSERVATION DECK",
+    "ZONE 00 · MOTION CHAMBER",
     "ZONE 01 · DEEP-TIME APPROACH",
     "ZONE 02 · WAVE GALLERY",
     "ZONE 03 · POWER SYSTEMS",
@@ -170,9 +172,8 @@ document.querySelectorAll("[data-move]").forEach(button => {
 });
 
 dialog.addEventListener("close", () => {
-  document.querySelector('[data-station="motion"]')?.focus({ preventScroll: true });
+  lastStationButton?.focus({ preventScroll: true });
 });
-stage?.addEventListener("pointerleave", () => pressed.clear());
 
 updateWorld();
 requestAnimationFrame(frame);
