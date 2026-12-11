@@ -26,6 +26,8 @@ Visual documentation is part of the capability contract: see the [Living Image S
 
 **Physics-driven experiences:** [Marble Run and Domino Studio](MARBLE_RUN_AND_DOMINO_STUDIO.md) defines the experience/Physics ownership boundary, target geometry and image-to-layout contracts, benchmark gates, and a staged implementation plan. It is an experience design contract, not evidence that high-count rolling dynamics or a complete domino chain-reaction solver exists.
 
+**Geological revision/history interchange:** [`GeologicalVoxelVolumeRevisionEnvelope3d`](../Physics/Geology/GeologicalVoxelVolumeRevisionEnvelope3d.cs) preserves geology-owned voxel provenance, optional coverage, and one revision's event lineage over the unchanged generic sparse-volume envelope. [`GeologicalVoxelVolumeHistoryEnvelope3d`](../Physics/Geology/GeologicalVoxelVolumeHistoryEnvelope3d.cs) packages a complete linear root-to-head chain and validates unique identities, dataset continuity, and adjacent parent/event links. These are versioned interchange contracts, not durable storage, branching history, or event replay.
+
 ## Reading capability status
 
 - **Implemented primitive** — a concrete model or data contract exists in source and has a focused test suite.
