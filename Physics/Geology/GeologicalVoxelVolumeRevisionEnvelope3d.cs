@@ -233,9 +233,9 @@ public static class GeologicalVoxelVolumeRevisionEnvelope3d
 
     private sealed class SerializedCoordinate
     {
-        public int X { get; init; }
-        public int Y { get; init; }
-        public int Z { get; init; }
+        public required int X { get; init; }
+        public required int Y { get; init; }
+        public required int Z { get; init; }
     }
 
     private sealed class SerializedTime
