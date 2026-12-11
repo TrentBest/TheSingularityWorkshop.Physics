@@ -1,6 +1,6 @@
 # Physics Gap Register — What Exists, What Connects, What Comes Next
 
-**Status:** evidence-based planning document; reviewed against the `development` tree on 2026-12-08. The table distinguishes newly implemented bounded primitives from the larger coupled capabilities that remain open. Roadmap items below remain unimplemented unless the source, focused tests, and evidence pipeline support the stated scope.
+**Status:** evidence-based planning document; reviewed against the `development` tree on 2026-12-11. The table distinguishes newly implemented bounded primitives from the larger coupled capabilities that remain open. Roadmap items below remain unimplemented unless the source, focused tests, and evidence pipeline support the stated scope.
 
 The goal is to prevent the repository from becoming a collection of individually polished primitives that never combine into useful worlds. A domain is counted as *implemented* only at the scope supported by source, focused tests, and documented limits.
 
@@ -8,7 +8,7 @@ The goal is to prevent the repository from becoming a collection of individually
 
 ## The diagnosis
 
-Physics is no longer an empty skeleton. It already contains tested slices in spatial math, kinematics, collision/contact, axial mechanics, thermal accounting, shallow-water models, terrain, electrical load accounting, acoustics, deterministic cell addressing, and timeline/history contracts. The problem is that these capabilities are mostly **islands**: they do not yet form a validated, causal, multi-domain world.
+Physics is no longer an empty skeleton. It already contains tested slices in spatial math, kinematics, collision/contact, axial mechanics, thermal accounting, shallow-water models, terrain and revision-bound geological voxel observations (including coverage-aware point/column queries and geology-specific one-revision interchange), electrical load accounting, acoustics, deterministic cell addressing, and timeline/history contracts. The problem is that these capabilities are mostly **islands**: they do not yet form a validated, causal, multi-domain world.
 
 The highest-value work is not another isolated showcase or another round of polishing the same model. It is to establish reusable contracts and make adjacent models exchange quantities correctly. **A first electrical-to-thermal coupling experiment now exists in source with focused tests, a C# run-record generator, a committed JSON fixture, and an SVG rendered from that record. The first test attempt exposed incorrect test assumptions; those were corrected, and the corrected build-and-test run passed. The new run-record/SVG consistency checks passed in CI, alongside the full test suite and package-build step.**
 
