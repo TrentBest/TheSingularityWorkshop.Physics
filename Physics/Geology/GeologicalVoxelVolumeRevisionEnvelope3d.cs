@@ -32,10 +32,11 @@ public static class GeologicalVoxelVolumeRevisionEnvelope3d
     {
         ArgumentNullException.ThrowIfNull(revision);
 
+        using var envelopeDocument = JsonDocument.Parse(revision.Envelope.Serialize());
         var record = new SerializedRevision
         {
             Schema = SchemaId,
-            Envelope = JsonDocument.Parse(revision.Envelope.Serialize()).RootElement.Clone(),
+            Envelope = envelopeDocument.RootElement.Clone(),
             Provenance = revision.Provenance.Samples.Select(sample => new SerializedProvenance
             {
                 X = sample.Voxel.X,
@@ -140,6 +141,12 @@ public static class GeologicalVoxelVolumeRevisionEnvelope3d
             coverage);
     }
 
+    private static JsonElement ParseJsonObject(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        return document.RootElement.Clone();
+    }
+
     private static SerializedCoordinate ToCoordinate(GridCoordinate3i value) => new()
     {
         X = value.X,
@@ -168,7 +175,7 @@ public static class GeologicalVoxelVolumeRevisionEnvelope3d
         ModelVersion = value.ModelVersion,
         AlgorithmId = value.AlgorithmId,
         AlgorithmVersion = value.AlgorithmVersion,
-        ParametersJson = JsonDocument.Parse(value.ParametersJson).RootElement.Clone(),
+        ParametersJson = ParseJsonObject(value.ParametersJson),
         Summary = value.Summary
     };
 
