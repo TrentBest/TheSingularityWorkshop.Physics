@@ -13,6 +13,7 @@ namespace TheSingularityWorkshop.Physics.Geology;
 /// </remarks>
 public static class GeologicalVoxelVolumeHistoryEnvelope3d
 {
+    /// <summary>Stable schema identity for geological voxel-volume history interchange.</summary>
     public const string SchemaId = "singularity-physics.geological-voxel-volume-history.v1";
 
     private static readonly JsonSerializerOptions JsonOptions = new()
