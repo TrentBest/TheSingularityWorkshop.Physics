@@ -39,4 +39,20 @@ Occupied intervals retain caller-defined material identity and the layer/formati
 
 The scan is bounded by an explicit maximum voxel count (default 100,000). Reversed bounds and oversized requests are rejected. If a requested world-Z cell boundary cannot be represented as a finite double, the query reports `NumericalFailure` and returns no partial intervals. Numeric Z boundaries are not relabelled as elevation, top, or bottom; their physical direction remains the declared axis metadata.
 
-This is a voxel-column projection, not a continuous `StratigraphicColumn3d` reconstruction. It does not infer layer continuity, material properties, geological age ordering, or physical behavior. The generic sparse-volume JSON envelope still does not persist geological coverage or provenance; this query operates on the in-memory revision object that owns those annotations.
+This is a voxel-column projection, not a continuous `StratigraphicColumn3d` reconstruction. It does not infer layer continuity, material properties, geological age ordering, or physical behavior. The generic sparse-volume JSON envelope still does not persist geological coverage or provenance. The geology-specific companion revision format below now preserves those annotations without changing the generic format.
+
+
+## Versioned geological revision interchange
+
+`GeologicalVoxelVolumeRevisionEnvelope3d.Serialize/Deserialize` provides the separate schema `singularity-physics.geological-voxel-volume-revision.v1`. It composes the existing generic sparse-volume v1 envelope with:
+
+- One provenance sample for every occupied voxel, preserving voxel address, layer ID, material ID, and formation-event ID.
+- Optional complete-coverage bounds as inclusive integer voxel coordinates. Absence of coverage remains distinct from a declared empty region.
+- Optional parent revision identity and the event record that produced a child revision, including separate geological-age and simulation-time intervals, model/algorithm versions, JSON-object parameters, and summary.
+- The exact generic envelope remains nested and is parsed by its existing strict v1 reader; the generic schema is not extended with geology-only fields.
+
+The reader validates the generic envelope first, then reconstructs provenance through the existing complete-coverage/material-match constructor. It rejects incomplete or duplicate provenance through that constructor, coverage that excludes occupied voxels, unknown properties, sample-limit violations, half-present lineage, and event source/result identities that disagree with the parent and embedded revision. A loaded child revision records its parent/event relationship but does not prove that the parent payload is available or that a whole history can be replayed.
+
+The companion JSON Schema is `docs/schemas/geological-voxel-volume-revision.v1.schema.json`. Executable round-trip and rejection tests live in `tests/TheSingularityWorkshop.Physics.Tests/Geology/GeologicalVoxelVolumeRevisionEnvelope3dTests.cs`.
+
+This is a versioned interchange payload, not durable storage, a transaction log, a revision-store implementation, a history resolver, or an event replay engine. The in-memory revision store remains process-local. The initial schema deliberately serializes one revision at a time; a multi-revision package, atomic persistence, content addressing, and parent-chain validation remain future work.
