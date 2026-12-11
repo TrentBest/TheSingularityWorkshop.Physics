@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/TrentBest/TheSingularityWorkshop.Physics/development/docs/schemas/geological-voxel-volume-history.v1.schema.json",
+  "title": "Singularity Physics Geological Voxel Volume History v1",
+  "description": "A self-contained ordered root-to-head chain of geological voxel-volume revisions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "revisions"],
+  "properties": {
+    "schema": { "const": "singularity-physics.geological-voxel-volume-history.v1" },
+    "revisions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "geological-voxel-volume-revision.v1.schema.json" }
+    }
+  }
+}
