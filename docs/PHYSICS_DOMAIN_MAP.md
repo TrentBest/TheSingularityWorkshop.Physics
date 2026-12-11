@@ -119,7 +119,7 @@ These are the cross-cutting foundations to establish once, then reuse:
 - **Key exchanges:** mass/volume transfer, heat, stress/strain, fluid forces, material properties, and time scale.
 - **First usable slice:** a volume-accounted terrain height field changed by a prescribed volcanic deposition event; then explicit bed-elevation coupling to water and erosion/sediment accounting.
 - **Guardrail:** generated elevation is physical state; labels such as “cliff,” “ridge,” or “volcanic cone” are expert-domain interpretations of measured geometry and material evidence. Do not confuse a procedural shape kernel with a full tectonic or eruption model.
-- **Current status:** `VolcanicTerrain2D` is implemented on `development` as a prescribed-volume, deterministic deposition model. Tectonic motion, magma dynamics, cooling, and erosion remain future work.
+- **Current status:** `VolcanicTerrain2D` is implemented on `development` as a prescribed-volume, deterministic deposition model. Revision-bound 3D sparse geological material queries now distinguish occupied/provenanced, known-empty, unknown, and outside-coverage addresses; bounded voxel-column projection and geology-specific one-revision interchange preserve provenance, coverage, and event lineage. These are data/query contracts, not a general 3D geology process solver. Tectonic motion, magma dynamics, cooling, and erosion remain future work.
 
 ### K. Stellar physics and planetary energy
 - **Covers:** stellar energy generation and structure at declared levels of fidelity; luminosity and spectral output; radiation through space; planetary absorption, reflection, thermal storage, and later atmosphere/ocean coupling.
