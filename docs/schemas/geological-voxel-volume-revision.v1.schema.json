@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/TrentBest/TheSingularityWorkshop.Physics/development/docs/schemas/geological-voxel-volume-revision.v1.schema.json",
+  "title": "Singularity Physics Geological Voxel Volume Revision v1",
+  "description": "Geology-specific immutable revision interchange layered over the generic sparse material voxel volume format.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "envelope", "provenance"],
+  "properties": {
+    "schema": { "const": "singularity-physics.geological-voxel-volume-revision.v1" },
+    "envelope": { "$ref": "sparse-material-voxel-volume.v1.schema.json" },
+    "provenance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["x", "y", "z", "layerId", "materialId", "formationEventId"],
+        "properties": {
+          "x": { "type": "integer" },
+          "y": { "type": "integer" },
+          "z": { "type": "integer" },
+          "layerId": { "type": "string", "minLength": 1 },
+          "materialId": { "type": "integer", "minimum": 1 },
+          "formationEventId": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "coverage": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["minimum", "maximum"],
+      "properties": {
+        "minimum": { "$ref": "#/$defs/coordinate" },
+        "maximum": { "$ref": "#/$defs/coordinate" }
+      }
+    },
+    "parentRevisionId": { "type": ["string", "null"], "minLength": 1 },
+    "appliedEvent": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/event" }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": { "required": ["parentRevisionId"], "properties": { "parentRevisionId": { "type": "string" } } },
+      "then": { "required": ["appliedEvent"], "properties": { "appliedEvent": { "$ref": "#/$defs/event" } } }
+    },
+    {
+      "if": { "required": ["appliedEvent"], "properties": { "appliedEvent": { "type": "object" } } },
+      "then": { "required": ["parentRevisionId"], "properties": { "parentRevisionId": { "type": "string", "minLength": 1 } } }
+    }
+  ],
+  "$defs": {
+    "coordinate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "z"],
+      "properties": {
+        "x": { "type": "integer" },
+        "y": { "type": "integer" },
+        "z": { "type": "integer" }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["eventId", "eventTypeId", "time", "sourceRevisionId", "resultRevisionId", "modelId", "modelVersion", "algorithmId", "algorithmVersion", "parametersJson", "summary"],
+      "properties": {
+        "eventId": { "type": "string", "minLength": 1 },
+        "eventTypeId": { "type": "string", "minLength": 1 },
+        "time": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["startAgeYearsBeforePresent", "endAgeYearsBeforePresent", "simulationStartSeconds", "simulationEndSeconds", "stepIndex"],
+          "properties": {
+            "startAgeYearsBeforePresent": { "type": "number", "minimum": 0 },
+            "endAgeYearsBeforePresent": { "type": "number", "minimum": 0 },
+            "simulationStartSeconds": { "type": "number", "minimum": 0 },
+            "simulationEndSeconds": { "type": "number", "minimum": 0 },
+            "stepIndex": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "sourceRevisionId": { "type": "string", "minLength": 1 },
+        "resultRevisionId": { "type": "string", "minLength": 1 },
+        "modelId": { "type": "string", "minLength": 1 },
+        "modelVersion": { "type": "string", "minLength": 1 },
+        "algorithmId": { "type": "string", "minLength": 1 },
+        "algorithmVersion": { "type": "string", "minLength": 1 },
+        "parametersJson": { "type": "object" },
+        "summary": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
