@@ -4,7 +4,7 @@
 
 **Implemented:** immutable, deterministic read snapshots of sparse material voxel storage; a provenance-bearing spatial envelope with strict versioned JSON interchange; and a bounded analytical ellipsoid generator that produces a deterministic voxel-center approximation of a known continuous solid.
 
-**Not yet implemented by this contract:** coordinate transforms, georeferencing, material definitions/properties, durable storage, edit journals, density/fractional occupancy, sparse streaming, and a City-side volumetric importer.
+**Not yet implemented by this generic contract:** coordinate transforms, georeferencing, material definitions/properties, durable storage, edit journals, density/fractional occupancy, sparse streaming, and a City-side volumetric importer. A separate geology-owned revision envelope now preserves geological coverage, voxel provenance, and parent/event lineage; it does not alter this generic schema.
 
 ## Source
 
