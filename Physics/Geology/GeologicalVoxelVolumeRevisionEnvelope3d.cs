@@ -217,11 +217,11 @@ public static class GeologicalVoxelVolumeRevisionEnvelope3d
 
     private sealed class SerializedProvenance
     {
-        public int X { get; init; }
-        public int Y { get; init; }
-        public int Z { get; init; }
+        public required int X { get; init; }
+        public required int Y { get; init; }
+        public required int Z { get; init; }
         public required string LayerId { get; init; }
-        public int MaterialId { get; init; }
+        public required int MaterialId { get; init; }
         public required string FormationEventId { get; init; }
     }
 
@@ -240,11 +240,11 @@ public static class GeologicalVoxelVolumeRevisionEnvelope3d
 
     private sealed class SerializedTime
     {
-        public double StartAgeYearsBeforePresent { get; init; }
-        public double EndAgeYearsBeforePresent { get; init; }
-        public double SimulationStartSeconds { get; init; }
-        public double SimulationEndSeconds { get; init; }
-        public long StepIndex { get; init; }
+        public required double StartAgeYearsBeforePresent { get; init; }
+        public required double EndAgeYearsBeforePresent { get; init; }
+        public required double SimulationStartSeconds { get; init; }
+        public required double SimulationEndSeconds { get; init; }
+        public required long StepIndex { get; init; }
     }
 
     private sealed class SerializedEvent
