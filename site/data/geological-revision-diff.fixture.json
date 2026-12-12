@@ -1,0 +1,15 @@
+{
+  "fixtureKind": "mirrored-nunit-contract-fixture",
+  "datasetId": "dataset.test",
+  "sourceRevisionId": "revision.source",
+  "resultRevisionId": "revision.result",
+  "coordinate": { "y": 0, "z": 0 },
+  "sourceCoverage": { "minimumInclusive": [-1, -1, -1], "maximumInclusive": [1, 1, 1] },
+  "resultCoverage": { "minimumInclusive": [-2, -2, -2], "maximumInclusive": [2, 2, 2] },
+  "changes": [
+    { "voxel": [0, 0, 0], "kind": "ProvenanceChanged", "source": { "materialId": 1, "layerId": "layer.a", "formationEventId": "formation.a" }, "result": { "materialId": 1, "layerId": "layer.changed", "formationEventId": "formation.a" } },
+    { "voxel": [1, 0, 0], "kind": "MaterialChanged", "source": { "materialId": 2, "layerId": "layer.b", "formationEventId": "formation.b" }, "result": { "materialId": 4, "layerId": "layer.b", "formationEventId": "formation.b" } },
+    { "voxel": [2, 0, 0], "kind": "Removed", "source": { "materialId": 3, "layerId": "layer.c", "formationEventId": "formation.c" }, "result": null },
+    { "voxel": [3, 0, 0], "kind": "Added", "source": null, "result": { "materialId": 5, "layerId": "layer.d", "formationEventId": "formation.d" } }
+  ]
+}
