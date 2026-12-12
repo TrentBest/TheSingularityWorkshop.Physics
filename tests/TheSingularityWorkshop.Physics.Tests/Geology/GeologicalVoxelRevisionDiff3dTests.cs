@@ -83,6 +83,78 @@ public sealed class GeologicalVoxelRevisionDiff3dTests
         Assert.Throws<ArgumentException>(() => GeologicalVoxelRevisionDiff3d.Compare(source, other));
     }
 
+
+    [Test]
+    public void Compare_MatchesThePublishedPagesFixture()
+    {
+        var source = CreateRevision("revision.source",
+        [
+            new MaterialVoxelSample3d(new GridCoordinate3i(0, 0, 0), 1),
+            new MaterialVoxelSample3d(new GridCoordinate3i(1, 0, 0), 2),
+            new MaterialVoxelSample3d(new GridCoordinate3i(2, 0, 0), 3)
+        ],
+        [
+            new GeologicalVoxelProvenanceSample3d(new GridCoordinate3i(0, 0, 0), "layer.a", 1, "formation.a"),
+            new GeologicalVoxelProvenanceSample3d(new GridCoordinate3i(1, 0, 0), "layer.b", 2, "formation.b"),
+            new GeologicalVoxelProvenanceSample3d(new GridCoordinate3i(2, 0, 0), "layer.c", 3, "formation.c")
+        ],
+        new GeologicalVoxelCoverage3d(new GridCoordinate3i(-1, -1, -1), new GridCoordinate3i(1, 1, 1)));
+        var result = CreateRevision("revision.result",
+        [
+            new MaterialVoxelSample3d(new GridCoordinate3i(0, 0, 0), 1),
+            new MaterialVoxelSample3d(new GridCoordinate3i(1, 0, 0), 4),
+            new MaterialVoxelSample3d(new GridCoordinate3i(3, 0, 0), 5)
+        ],
+        [
+            new GeologicalVoxelProvenanceSample3d(new GridCoordinate3i(0, 0, 0), "layer.changed", 1, "formation.a"),
+            new GeologicalVoxelProvenanceSample3d(new GridCoordinate3i(1, 0, 0), "layer.b", 4, "formation.b"),
+            new GeologicalVoxelProvenanceSample3d(new GridCoordinate3i(3, 0, 0), "layer.d", 5, "formation.d")
+        ],
+        new GeologicalVoxelCoverage3d(new GridCoordinate3i(-2, -2, -2), new GridCoordinate3i(2, 2, 2)));
+
+        var diff = GeologicalVoxelRevisionDiff3d.Compare(source, result);
+        var fixturePath = Path.GetFullPath(Path.Combine(
+            TestContext.CurrentContext.TestDirectory, "..", "..", "..", "..", "..",
+            "site", "data", "geological-revision-diff.fixture.json"));
+        using var fixture = System.Text.Json.JsonDocument.Parse(File.ReadAllText(fixturePath));
+        var root = fixture.RootElement;
+
+        Assert.That(root.GetProperty("fixtureKind").GetString(), Is.EqualTo("mirrored-nunit-contract-fixture"));
+        Assert.That(root.GetProperty("datasetId").GetString(), Is.EqualTo(diff.DatasetId));
+        Assert.That(root.GetProperty("sourceRevisionId").GetString(), Is.EqualTo(diff.SourceRevisionId));
+        Assert.That(root.GetProperty("resultRevisionId").GetString(), Is.EqualTo(diff.ResultRevisionId));
+        Assert.That(diff.CoverageChanged, Is.True);
+
+        var publishedChanges = root.GetProperty("changes").EnumerateArray().ToArray();
+        Assert.That(publishedChanges.Length, Is.EqualTo(diff.Changes.Count));
+        for (var index = 0; index < publishedChanges.Length; index++)
+        {
+            var published = publishedChanges[index];
+            var actual = diff.Changes[index];
+            Assert.That(published.GetProperty("voxel").EnumerateArray().Select(value => value.GetInt32()),
+                Is.EqualTo(new[] { actual.Voxel.X, actual.Voxel.Y, actual.Voxel.Z }));
+            Assert.That(published.GetProperty("kind").GetString(), Is.EqualTo(actual.Kind.ToString()));
+            AssertSample(published.GetProperty("source"), actual.PreviousMaterialId, actual.PreviousProvenance);
+            AssertSample(published.GetProperty("result"), actual.ResultMaterialId, actual.ResultProvenance);
+        }
+
+        static void AssertSample(
+            System.Text.Json.JsonElement published,
+            int? materialId,
+            GeologicalVoxelProvenanceSample3d? provenance)
+        {
+            if (materialId is null)
+            {
+                Assert.That(published.ValueKind, Is.EqualTo(System.Text.Json.JsonValueKind.Null));
+                return;
+            }
+
+            Assert.That(published.GetProperty("materialId").GetInt32(), Is.EqualTo(materialId.Value));
+            Assert.That(published.GetProperty("layerId").GetString(), Is.EqualTo(provenance!.LayerId));
+            Assert.That(published.GetProperty("formationEventId").GetString(), Is.EqualTo(provenance.FormationEventId));
+        }
+    }
+
     private static GeologicalVoxelVolumeRevision3d CreateRevision(
         string revisionId,
         IReadOnlyList<MaterialVoxelSample3d> samples,
