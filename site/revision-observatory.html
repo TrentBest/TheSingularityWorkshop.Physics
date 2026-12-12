@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#091521">
+  <meta name="description" content="Inspect a deterministic geological voxel revision comparison fixture and its coverage evidence.">
+  <title>Revision Observatory · Physics</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./revision-observatory.css">
+</head>
+<body class="revision-page">
+  <header class="topbar">
+    <a class="brand" href="./index.html#/home"><span class="brand-mark">✳</span><span>THE SINGULARITY WORKSHOP <small>PHYSICS</small></span></a>
+    <nav aria-label="Primary navigation"><a href="./index.html#/home">Atlas</a><a href="./observatory.html">Fieldwalk</a><a href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/docs/GEOLOGICAL_VOXEL_QUERY_EVIDENCE_3D.md">Geology contract ↗</a></nav>
+  </header>
+  <main class="revision-main">
+    <section class="revision-hero">
+      <p class="eyebrow">PHYSICS OBSERVATORY · GEOLOGY / INSTRUMENT 02</p>
+      <h1>Read the change.<br><em>Keep uncertainty visible.</em></h1>
+      <p class="hero-copy">Compare two immutable sparse geological revisions. Inspect exactly which occupied voxel addresses changed, how material and stratigraphic provenance differ, and why coverage is a separate declaration—not another kind of voxel edit.</p>
+      <div class="revision-meta"><span>DETERMINISTIC FIXTURE</span><span>SPARSE STATE DIFF</span><span>NO PROCESS INFERENCE</span></div>
+    </section>
+
+    <section class="revision-console panel" aria-labelledby="console-title">
+      <div class="console-head">
+        <div><p class="kicker">REVISION COMPARISON · DATASET.TEST</p><h2 id="console-title">Source → Result</h2><p class="muted">One horizontal voxel-index transect: y = 0, z = 0. Addresses and identifiers mirror the Physics NUnit contract fixture.</p></div>
+        <span class="tag">FIXTURE · NOT A LIVE GEOLOGICAL SURVEY</span>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Choose revision projection">
+        <button class="button" type="button" data-mode="source" aria-pressed="false">Source</button>
+        <button class="button" type="button" data-mode="result" aria-pressed="false">Result</button>
+        <button class="button primary" type="button" data-mode="delta" aria-pressed="true">Change map</button>
+      </div>
+      <div class="voxel-rail" id="voxel-rail" aria-label="Voxel change map"></div>
+      <div class="legend" aria-label="Change categories">
+        <span><i class="swatch added"></i>Added</span><span><i class="swatch removed"></i>Removed</span><span><i class="swatch material"></i>Material changed</span><span><i class="swatch provenance"></i>Provenance changed</span>
+      </div>
+      <div class="inspection" aria-live="polite">
+        <div class="inspection-top"><div><p class="kicker" id="selection-kind">PROVENANCE CHANGED</p><h3 id="selection-title">Voxel (0, 0, 0)</h3></div><span class="tag" id="selection-address">X 0 · Y 0 · Z 0</span></div>
+        <div class="before-after">
+          <article><p class="kicker">SOURCE · revision.source</p><div id="source-detail"></div></article>
+          <article><p class="kicker">RESULT · revision.result</p><div id="result-detail"></div></article>
+        </div>
+        <p class="inspection-note" id="inspection-note"></p>
+      </div>
+    </section>
+
+    <section class="coverage-panel panel">
+      <div><p class="kicker">CLASSIFICATION COVERAGE · SEPARATE CHANNEL</p><h2>What can we say is empty?</h2><p class="muted">The declared complete-classification bounds expand independently of the occupied-voxel diff. An absent sparse sample outside coverage remains unknown; it is not silently promoted to empty space.</p></div>
+      <div class="coverage-comparison" id="coverage-comparison"></div>
+      <p class="coverage-footnote">Inclusive voxel-index bounds · source coverage: [-1, 1]³ · result coverage: [-2, 2]³. The fixture tests coverage change independently from voxel edits.</p>
+    </section>
+
+    <section class="proof-panel panel">
+      <p class="kicker">PROOF / IMPLEMENTATION CONTRACT</p>
+      <h2>State comparison, not geological storytelling</h2>
+      <div class="proof-grid">
+        <div><strong>Four change kinds</strong><p class="muted">Added, removed, material identity changed, and provenance changed.</p></div>
+        <div><strong>Before and after retained</strong><p class="muted">Each changed address carries nullable material IDs and provenance on both sides.</p></div>
+        <div><strong>Compatible grids only</strong><p class="muted">Dataset, region, spatial reference, material catalogue, and voxel-grid geometry must match.</p></div>
+        <div><strong>No invented physics</strong><p class="muted">No mass/volume estimate, geological process inference, causal explanation, or event replay.</p></div>
+      </div>
+      <div class="toolbar">
+        <a class="button primary" href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/Physics/Geology/GeologicalVoxelRevisionDiff3d.cs">Inspect comparison implementation ↗</a>
+        <a class="button" href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/tests/TheSingularityWorkshop.Physics.Tests/Geology/GeologicalVoxelRevisionDiff3dTests.cs">Inspect deterministic tests ↗</a>
+        <a class="button" href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/docs/GEOLOGICAL_VOXEL_QUERY_EVIDENCE_3D.md">Read geology evidence ↗</a>
+      </div>
+    </section>
+  </main>
+  <footer><span>THE SINGULARITY WORKSHOP · PHYSICS</span><a href="./observatory.html">Return to Fieldwalk ↗</a></footer>
+  <script type="module" src="./revision-observatory.js"></script>
+</body>
+</html>
