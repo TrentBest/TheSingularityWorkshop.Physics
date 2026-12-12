@@ -57,3 +57,17 @@ The companion JSON Schema is `docs/schemas/geological-voxel-volume-revision.v1.s
 This is a versioned interchange payload, not durable storage, a transaction log, a revision-store implementation, a history resolver, or an event replay engine. The in-memory revision store remains process-local. The companion history format `GeologicalVoxelVolumeHistoryEnvelope3d.Serialize/Deserialize` uses schema `singularity-physics.geological-voxel-volume-history.v1` to package an ordered, self-contained root-to-head chain. It rejects empty histories, duplicate revision IDs, mixed dataset identities, a non-root first entry, broken parent links, and child events that do not link each adjacent source/result pair. Deserialization applies per-revision sample limits and an overall revision-count limit. The JSON Schema is `docs/schemas/geological-voxel-volume-history.v1.schema.json`; executable chain and rejection tests are in `tests/TheSingularityWorkshop.Physics.Tests/Geology/GeologicalVoxelVolumeHistoryEnvelope3dTests.cs`.
 
 This is still an interchange package, not durable storage, a transaction log, a branching DAG, an event replay engine, atomic persistence, or cryptographic content addressing. Every package contains one linear chain; it does not resolve parents outside the package.
+
+
+## Adjacent revision comparison
+
+`GeologicalVoxelRevisionDiff3d.Compare(source, result)` compares the sparse occupied-address sets of two immutable revisions. The revisions must share dataset and region identity, coordinate frame, linear unit, axis convention, vertical datum/direction, material-catalogue identity, and exact voxel-grid origin/size/chunk geometry. The result contains source/result revision IDs and deterministic lexicographical voxel changes:
+
+- `Added`: empty/absent in the source and occupied in the result.
+- `Removed`: occupied in the source and empty/absent in the result.
+- `MaterialChanged`: occupied in both, with different caller-defined material IDs.
+- `ProvenanceChanged`: same material identity, but layer or formation-event identity differs.
+
+Each change retains nullable before/after material IDs and nullable before/after provenance. Coverage declarations are compared separately through `CoverageChanged`, `SourceCoverage`, and `ResultCoverage`; a coverage expansion or contraction is not misreported as a material edit. Identical occupied samples produce no change entry.
+
+This is a sparse state comparison, not a volumetric quantity, mass/volume estimate, physical process inference, event replay, or causal explanation. The comparison may be used on any compatible pair of revisions; it does not require parent-child lineage. Focused tests cover all four change kinds, deterministic ordering, independent coverage changes, and rejection of incompatible grid geometry. Exact-head CI for this addition is pending; see the current Build and Tests workflow linked in the repository Actions view.
