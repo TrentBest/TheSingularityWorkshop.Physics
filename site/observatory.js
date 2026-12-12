@@ -25,10 +25,10 @@ const exhibits = Object.freeze({
   geology: {
     kicker: "02 / GEOLOGY · REVISION-BOUND OBSERVATION",
     title: "Deep-time core",
-    description: "Inspect the difference between occupied material, classified empty space, unknown space, and a point outside declared coverage. A voxel column is a discrete address projection, not a continuous stratigraphic reconstruction.",
-    evidence: "The column-query implementation preserves exact revision identity, material IDs, and layer/formation-event provenance. Coverage and provenance remain in-memory revision annotations; the generic sparse-volume JSON envelope does not persist them.",
-    href: "https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/docs/GEOLOGICAL_VOXEL_QUERY_EVIDENCE_3D.md",
-    link: "Read the 3D voxel evidence contract ↗"
+    description: "Trace a geological voxel from point observation through bounded column inspection, versioned revision/history interchange, and deterministic before/after comparison. The Revision Observatory opens a test-backed change map with coverage uncertainty kept separate.",
+    evidence: "Physics now preserves geological provenance and optional complete-coverage metadata in geology-specific revision and root-to-head history interchange formats. Adjacent compatible snapshots can be compared deterministically; sparse state differences do not infer geological causes or material properties.",
+    href: "./revision-observatory.html",
+    link: "Enter the Revision Observatory ↗"
   },
   waves: {
     kicker: "03 / ACOUSTICS · ANALYTICAL OBSERVATION",
