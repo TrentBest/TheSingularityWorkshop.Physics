@@ -149,9 +149,12 @@ public sealed class GeologicalVoxelRevisionDiff3dTests
                 return;
             }
 
+            if (provenance is not GeologicalVoxelProvenanceSample3d expectedProvenance)
+                throw new AssertionException("An occupied revision-diff sample must retain provenance.");
+
             Assert.That(published.GetProperty("materialId").GetInt32(), Is.EqualTo(materialId.Value));
-            Assert.That(published.GetProperty("layerId").GetString(), Is.EqualTo(provenance!.Value.LayerId));
-            Assert.That(published.GetProperty("formationEventId").GetString(), Is.EqualTo(provenance.Value.FormationEventId));
+            Assert.That(published.GetProperty("layerId").GetString(), Is.EqualTo(expectedProvenance.LayerId));
+            Assert.That(published.GetProperty("formationEventId").GetString(), Is.EqualTo(expectedProvenance.FormationEventId));
         }
     }
 
