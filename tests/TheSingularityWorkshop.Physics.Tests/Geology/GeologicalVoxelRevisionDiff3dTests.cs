@@ -98,17 +98,17 @@ public sealed class GeologicalVoxelRevisionDiff3dTests
             new GeologicalVoxelProvenanceSample3d(new GridCoordinate3i(1, 0, 0), "layer.b", 2, "formation.b"),
             new GeologicalVoxelProvenanceSample3d(new GridCoordinate3i(2, 0, 0), "layer.c", 3, "formation.c")
         ],
-        new GeologicalVoxelCoverage3d(new GridCoordinate3i(-1, -1, -1), new GridCoordinate3i(1, 1, 1)));
+        new GeologicalVoxelCoverage3d(new GridCoordinate3i(-1, -1, -1), new GridCoordinate3i(2, 1, 1)));
         var result = CreateRevision("revision.result",
         [
             new MaterialVoxelSample3d(new GridCoordinate3i(0, 0, 0), 1),
             new MaterialVoxelSample3d(new GridCoordinate3i(1, 0, 0), 4),
-            new MaterialVoxelSample3d(new GridCoordinate3i(3, 0, 0), 5)
+            new MaterialVoxelSample3d(new GridCoordinate3i(-1, 0, 0), 5)
         ],
         [
             new GeologicalVoxelProvenanceSample3d(new GridCoordinate3i(0, 0, 0), "layer.changed", 1, "formation.a"),
             new GeologicalVoxelProvenanceSample3d(new GridCoordinate3i(1, 0, 0), "layer.b", 4, "formation.b"),
-            new GeologicalVoxelProvenanceSample3d(new GridCoordinate3i(3, 0, 0), "layer.d", 5, "formation.d")
+            new GeologicalVoxelProvenanceSample3d(new GridCoordinate3i(-1, 0, 0), "layer.d", 5, "formation.d")
         ],
         new GeologicalVoxelCoverage3d(new GridCoordinate3i(-2, -2, -2), new GridCoordinate3i(2, 2, 2)));
 
