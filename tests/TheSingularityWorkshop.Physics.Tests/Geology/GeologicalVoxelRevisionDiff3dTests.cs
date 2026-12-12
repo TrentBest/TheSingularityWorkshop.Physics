@@ -150,8 +150,8 @@ public sealed class GeologicalVoxelRevisionDiff3dTests
             }
 
             Assert.That(published.GetProperty("materialId").GetInt32(), Is.EqualTo(materialId.Value));
-            Assert.That(published.GetProperty("layerId").GetString(), Is.EqualTo(provenance!.LayerId));
-            Assert.That(published.GetProperty("formationEventId").GetString(), Is.EqualTo(provenance.FormationEventId));
+            Assert.That(published.GetProperty("layerId").GetString(), Is.EqualTo(provenance!.Value.LayerId));
+            Assert.That(published.GetProperty("formationEventId").GetString(), Is.EqualTo(provenance.Value.FormationEventId));
         }
     }
 
