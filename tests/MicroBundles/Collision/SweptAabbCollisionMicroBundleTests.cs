@@ -26,7 +26,7 @@ public sealed class SweptAabbCollisionMicroBundleTests
         var result = bundle.Query(visitor, new Vector3d(10, 0, 0), [obstacle]);
 
         Assert.Equal(SweptAabbQueryStatus.Impact, result.Status);
-        Assert.Equal(0.4d, result.EarliestTimeOfImpactFraction, 10);
+        Assert.Equal(0.4d, result.EarliestTimeOfImpactFraction!.Value, 10);
         Assert.Equal("wall", Assert.Single(result.Impacts).ObstacleId);
     }
 }
