@@ -63,6 +63,30 @@ public sealed class SweptAabbCollisionQueryTests
     }
 
     [Test]
+    public void Query_TouchingFaceMovingIntoWallIsAnImpactAtZero()
+    {
+        var visitor = new AxisAlignedBounds(0, 0, 0, 1, 1, 1);
+        var wall = new StaticAabbObstacle("wall", new AxisAlignedBounds(1, -2, -2, 2, 3, 3));
+
+        var result = SweptAabbCollisionQuery.Query(visitor, new Vector3d(1, 0, 0), [wall]);
+
+        Assert.That(result.Status, Is.EqualTo(SweptAabbQueryStatus.Impact));
+        Assert.That(result.EarliestTimeOfImpactFraction, Is.EqualTo(0d));
+        Assert.That(result.Impacts[0].Normal, Is.EqualTo(new Vector3d(-1, 0, 0)));
+    }
+
+    [Test]
+    public void Query_TouchingFaceMovingAwayIsClear()
+    {
+        var visitor = new AxisAlignedBounds(0, 0, 0, 1, 1, 1);
+        var wall = new StaticAabbObstacle("wall", new AxisAlignedBounds(1, -2, -2, 2, 3, 3));
+
+        var result = SweptAabbCollisionQuery.Query(visitor, new Vector3d(-1, 0, 0), [wall]);
+
+        Assert.That(result.Status, Is.EqualTo(SweptAabbQueryStatus.Clear));
+    }
+
+    [Test]
     public void Query_RejectsDuplicateObstacleIdentitiesAndNonFiniteMotion()
     {
         var visitor = new AxisAlignedBounds(0, 0, 0, 1, 1, 1);
