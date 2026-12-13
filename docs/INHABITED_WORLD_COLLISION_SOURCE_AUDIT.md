@@ -92,3 +92,8 @@ A reproducible fixture should include visitor bounds, requested displacement, ob
 The City handoff revision `79591d3d6feb3365fc25e46da1c33acf91cb6930` separates authoritative world time, cinematic presentation time, and render/input time, and assigns achieved state/contact observations to Physics.
 
 No Renderer, Visualize, City, StoryBuilder, GUI, host, or game-specific dependency belongs in Physics core.
+
+
+## 7. Pages evidence exhibit
+
+The [Collision Laboratory](../site/collision-lab.html) replays six checked-in reference cases corresponding to the focused core tests: clear transit, continuous wall impact, initial overlap, ambiguous corner entry, touching while separating, and touching while moving inward. The browser draws the fixture and exposes the returned classification/TOI/normal. It does **not** execute the .NET provider, calculate new collisions, mutate world state, or provide a character controller. Treat it as an evidence exhibit until a supported host bridge exists.
