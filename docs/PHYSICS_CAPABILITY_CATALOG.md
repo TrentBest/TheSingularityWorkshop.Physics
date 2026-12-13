@@ -199,3 +199,6 @@ A useful test suite should answer more than “did it run?” It should help est
 The separate [Physics MicroBundles adapter](../Physics/MicroBundles/Collision/SweptAabbCollisionMicroBundle.cs) exposes bundle ID 5204 and provider ID `physics.collision.swept-aabb.v1`; its [manifest](../microbundles/SweptAabbCollision/microbundle.json) declares the model boundary and exclusions.
 
 **Limits:** this is collision evidence, not achieved movement. It does not mutate a visitor, slide along walls, depenetrate, resolve ambiguous corners, classify support, or handle capsules, rotated boxes, meshes, slopes, stairs, or dynamic obstacles. The host owns movement policy and world revision scheduling. See the [inhabited-world collision audit](INHABITED_WORLD_COLLISION_SOURCE_AUDIT.md).
+
+
+The [Collision Laboratory Pages exhibit](../site/collision-lab.html) visualizes six deterministic reference cases and links directly to the core query, focused tests, and bundle manifest. It is a fixture viewer, not a browser-side solver or a live .NET bridge.
