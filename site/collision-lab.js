@@ -7,7 +7,6 @@ const sy=y=>320-y*35;
 let fixture,current;
 function rect(bounds,klass,id){const [x0,y0]=bounds.min,[x1,y1]=bounds.max;return `<rect class="${klass}" data-id="${id}" x="${sx(x0)}" y="${sy(y1)}" width="${(x1-x0)*35}" height="${(y1-y0)*35}" rx="3"><title>${id}</title></rect>`;}
 function renderScene(item,replay=false){
- const visitor=fixture.visitorBounds;
  const [x,y]=item.scene.visitorStart;
  const [ex,ey]=item.scene.visitorEnd;
  const impact=item.impacts[0];
