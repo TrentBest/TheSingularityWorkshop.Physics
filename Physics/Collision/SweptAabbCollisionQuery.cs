@@ -210,7 +210,7 @@ public static class SweptAabbCollisionQuery
         var second = (max - origin) / delta;
         var axisEntry = Math.Min(first, second);
         var axisExit = Math.Max(first, second);
-        var sign = delta > 0d ? -1d : 1d;
+        var sign = delta > 0d ? 1d : -1d;
 
         if (axisEntry > entry + TieTolerance)
         {
