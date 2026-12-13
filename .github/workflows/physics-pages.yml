@@ -201,6 +201,9 @@ jobs:
           cmp docs/experiments/acoustic-observation.svg site/data/acoustic-observation.svg
           echo "PASS: canonical and Pages acoustic SVGs match freshly rendered model output."
 
+      - name: Reproduce geological revision diff fixture from Physics
+        run: dotnet run --project tools/GeologicalRevisionDiffFixtureGenerator/GeologicalRevisionDiffFixtureGenerator.csproj --configuration Release -- site/data/geological-revision-diff.fixture.json --check
+
       - name: Validate terrain record against TerrainHeightField2D generator
         run: |
           dotnet run --project tools/TerrainHeightFieldRunRecordGenerator/TerrainHeightFieldRunRecordGenerator.csproj --configuration Release -- docs/experiments/terrain-height-field.run.json --check
