@@ -23,7 +23,7 @@ These adapters do not implement a general simulation loop, gravity integration, 
 
 The swept-AABB provider is a stateless continuous collision query, not a character controller. It supports one translating axis-aligned box proxy against immutable static axis-aligned box obstacles. It reports clear, impact, or initial-overlap status and earliest impact evidence. It does not move the visitor, slide along walls, depenetrate, resolve ambiguous corners, classify support, or handle capsules, meshes, slopes, stairs, or dynamic obstacles.
 
-The experience projects and the host must not treat these adapters as proof that a domino chain, marble run, or inhabited character controller is fully simulated. See the [capability catalog](docs/PHYSICS_CAPABILITY_CATALOG.md), the [inhabited-world collision audit](docs/INHABITED_WORLD_COLLISION_SOURCE_AUDIT.md), and the [Experiences ownership contract](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/blob/development/docs/MARBLE_RUN_AND_DOMINO_MICROBUNDLE_BOUNDARY.md).
+The experience projects and the host must not treat these adapters as proof that a domino chain, marble run, or inhabited character controller is fully simulated. See the [capability catalog](docs/PHYSICS_CAPABILITY_CATALOG.md), the [inhabited-world collision audit](docs/INHABITED_WORLD_COLLISION_SOURCE_AUDIT.md), the [Collision Laboratory fixture exhibit](site/collision-lab.html), and the [Experiences ownership contract](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/blob/development/docs/MARBLE_RUN_AND_DOMINO_MICROBUNDLE_BOUNDARY.md).
 
 No NuGet publication or release is authorized by this package's existence.
 
