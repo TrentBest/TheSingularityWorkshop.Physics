@@ -63,6 +63,19 @@ public sealed class SweptAabbCollisionQueryTests
     }
 
     [Test]
+    public void Query_SimultaneousCornerEntryMarksNormalAmbiguous()
+    {
+        var visitor = new AxisAlignedBounds(0, 0, 0, 1, 1, 1);
+        var corner = new StaticAabbObstacle("corner", new AxisAlignedBounds(5, 5, -2, 6, 6, 3));
+
+        var result = SweptAabbCollisionQuery.Query(visitor, new Vector3d(10, 10, 0), [corner]);
+
+        var impact = Assert.That(result.Impacts, Has.Count.EqualTo(1));
+        Assert.That(result.Impacts[0].IsAmbiguousNormal, Is.True);
+        Assert.That(result.Impacts[0].Normal, Is.EqualTo(Vector3d.Zero));
+    }
+
+    [Test]
     public void Query_TouchingFaceMovingIntoWallIsAnImpactAtZero()
     {
         var visitor = new AxisAlignedBounds(0, 0, 0, 1, 1, 1);
