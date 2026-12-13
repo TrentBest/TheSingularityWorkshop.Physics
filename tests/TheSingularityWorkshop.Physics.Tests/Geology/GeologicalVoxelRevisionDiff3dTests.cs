@@ -119,7 +119,7 @@ public sealed class GeologicalVoxelRevisionDiff3dTests
         using var fixture = System.Text.Json.JsonDocument.Parse(File.ReadAllText(fixturePath));
         var root = fixture.RootElement;
 
-        Assert.That(root.GetProperty("fixtureKind").GetString(), Is.EqualTo("mirrored-nunit-contract-fixture"));
+        Assert.That(root.GetProperty("fixtureKind").GetString(), Is.EqualTo("source-generated-physics-revision-diff"));
         Assert.That(root.GetProperty("datasetId").GetString(), Is.EqualTo(diff.DatasetId));
         Assert.That(root.GetProperty("sourceRevisionId").GetString(), Is.EqualTo(diff.SourceRevisionId));
         Assert.That(root.GetProperty("resultRevisionId").GetString(), Is.EqualTo(diff.ResultRevisionId));
