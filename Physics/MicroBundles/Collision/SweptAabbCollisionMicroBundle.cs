@@ -25,9 +25,14 @@ public sealed class SweptAabbCollisionMicroBundle : IMicroBundle, ISweptAabbColl
     /// <summary>Stable typed provider declaration.</summary>
     public const string ProviderId = "physics.collision.swept-aabb.v1";
 
+    /// <summary>Gets the bundle identity, version, and declared provider.</summary>
     public MicroBundleDescriptor Descriptor { get; } =
         new(BundleId, "0.1.0-alpha.1", providers: [new MicroBundleProvider(ProviderId)]);
+
+    /// <summary>Gets the stable bundle identity.</summary>
     public ulong Id => Descriptor.Id;
+
+    /// <summary>Gets required bundle dependencies; this capability is standalone.</summary>
     public IReadOnlyList<MicroBundleDependencyRequest> Dependencies { get; } = [];
 
     /// <summary>This stateless provider requires no load-time resources.</summary>
