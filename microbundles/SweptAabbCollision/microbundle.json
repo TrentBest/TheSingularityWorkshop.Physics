@@ -1,0 +1,118 @@
+{
+  "schemaVersion": "1.0",
+  "bundle": {
+    "id": 5204,
+    "version": "0.1.0-alpha.1",
+    "name": "Swept AABB Collision Query",
+    "providerIds": ["physics.collision.swept-aabb.v1"]
+  },
+  "ontology": {
+    "domain": "physics",
+    "branch": "mechanics",
+    "subdomain": "collision-detection",
+    "concepts": [
+      "axis-aligned visitor proxy",
+      "static axis-aligned obstacle",
+      "continuous translational collision query",
+      "Minkowski expansion",
+      "slab interval intersection",
+      "time of impact",
+      "deterministic contact candidate ordering"
+    ]
+  },
+  "capability": {
+    "id": "physics.collision.swept-aabb.v1",
+    "summary": "Finds earliest continuous translational impacts between one axis-aligned visitor proxy and identified static axis-aligned obstacles, returning stable obstacle identities, normalized time of impact, and approach-plane normals.",
+    "kind": "model",
+    "inputs": [
+      "visitor bounds in world metres",
+      "requested linear displacement in metres",
+      "immutable static obstacle identities and bounds"
+    ],
+    "outputs": [
+      "clear, impact, or initial-overlap status",
+      "earliest normalized time of impact",
+      "stable ordered impact candidates",
+      "approach-plane normal and ambiguity flag"
+    ]
+  },
+  "model": {
+    "name": "Continuous swept axis-aligned bounding-box query",
+    "formulation": "Expand each static obstacle by the visitor proxy half extents (Minkowski sum), then intersect the visitor centre's linear segment with the expanded obstacle using three slab intervals. Return all obstacle candidates tied at the earliest time.",
+    "assumptions": [
+      "The visitor proxy and obstacles are axis-aligned boxes.",
+      "Obstacles remain static for the duration of the query.",
+      "Visitor motion is linear translation over the query interval.",
+      "All bounds and displacements use world-frame metres.",
+      "Obstacle identities are stable and unique within one query."
+    ],
+    "exclusions": [
+      "Visitor movement or achieved-state mutation",
+      "Wall sliding or character-controller policy",
+      "Initial-overlap depenetration",
+      "Simultaneous multi-plane corner resolution",
+      "Rotated boxes, meshes, capsules, slopes, or curved motion",
+      "Dynamic or deforming obstacles",
+      "Grounding and support classification",
+      "Friction, forces, impulses, and rigid-body response"
+    ],
+    "units": [
+      "position and bounds: metre (m)",
+      "requested displacement: metre (m)",
+      "time of impact: normalized fraction of the requested translation"
+    ],
+    "timeModel": "Pure query over one caller-supplied translation interval; the provider owns no clock or scheduler.",
+    "validity": [
+      "Non-finite displacement and duplicate obstacle identities are rejected.",
+      "Initial overlap is reported separately because this model does not depenetrate.",
+      "Tied obstacle impacts are returned in ordinal obstacle-ID order.",
+      "A tied slab entry marks the normal ambiguous rather than inventing a unique corner normal."
+    ]
+  },
+  "execution": {
+    "mode": "stateless-query",
+    "deterministic": true,
+    "ownsSimulationLoop": false,
+    "hostResponsibilities": [
+      "Supply an immutable visitor proxy and obstacle snapshot.",
+      "Choose the requested translation and logical interval.",
+      "Resolve impact, sliding, corner, and depenetration policy.",
+      "Apply any achieved movement to host state.",
+      "Resolve the typed provider interface from the loaded bundle instance."
+    ]
+  },
+  "evidence": {
+    "status": "implemented",
+    "sourceFiles": [
+      "Physics/Collision/SweptAabbCollisionQuery.cs",
+      "Physics/MicroBundles/Collision/SweptAabbCollisionMicroBundle.cs"
+    ],
+    "testFiles": [
+      "tests/TheSingularityWorkshop.Physics.Tests/Collision/SweptAabbCollisionQueryTests.cs",
+      "tests/MicroBundles/Collision/SweptAabbCollisionMicroBundleTests.cs"
+    ],
+    "validation": [
+      "Continuous wall impact is detected even when the requested endpoint lies beyond the wall.",
+      "Clear translations return no impact.",
+      "Initial overlap is distinct from swept impact.",
+      "Equal-time obstacle candidates are returned in stable identity order.",
+      "The adapter delegates to the tested core query."
+    ],
+    "knownGaps": [
+      "The provider reports collision evidence but does not calculate an achieved movement result.",
+      "The first visitor proxy is an axis-aligned box, not a capsule or articulated body.",
+      "No grounding, wall slide, stair, slope, friction, or multi-contact movement model is included."
+    ]
+  },
+  "education": {
+    "theoryFiles": [
+      "docs/INHABITED_WORLD_COLLISION_SOURCE_AUDIT.md"
+    ],
+    "experimentFiles": [],
+    "learningObjectives": [
+      "Explain Minkowski expansion for a translating box against a static box.",
+      "Distinguish broadphase candidate overlap from continuous narrowphase impact.",
+      "Interpret time of impact and the ambiguity of simultaneous corner constraints."
+    ]
+  }
+}
