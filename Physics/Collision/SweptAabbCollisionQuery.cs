@@ -6,9 +6,13 @@ namespace TheSingularityWorkshop.Physics.Collision;
 /// <summary>One immutable, identified static axis-aligned obstacle.</summary>
 public sealed record StaticAabbObstacle
 {
+    /// <summary>Gets the stable identity of this obstacle within the supplied snapshot.</summary>
     public string ObstacleId { get; }
+
+    /// <summary>Gets the immutable obstacle bounds in world metres.</summary>
     public AxisAlignedBounds Bounds { get; }
 
+    /// <summary>Creates an identified static obstacle with validated finite bounds.</summary>
     public StaticAabbObstacle(string obstacleId, AxisAlignedBounds bounds)
     {
         if (string.IsNullOrWhiteSpace(obstacleId))
@@ -32,6 +36,7 @@ public enum SweptAabbQueryStatus
 /// <summary>One earliest-time obstacle impact and its entry-plane normal.</summary>
 public sealed record SweptAabbImpact
 {
+    /// <summary>Gets the stable identity of the impacted obstacle.</summary>
     public string ObstacleId { get; }
     /// <summary>Normalized time of first impact in [0,1].</summary>
     public double TimeOfImpactFraction { get; }
@@ -52,9 +57,16 @@ public sealed record SweptAabbImpact
 /// <summary>Immutable result of a continuous translational AABB collision query.</summary>
 public sealed class SweptAabbQueryResult
 {
+    /// <summary>Gets the query classification.</summary>
     public SweptAabbQueryStatus Status { get; }
+
+    /// <summary>Gets stable obstacle IDs that positively overlap the visitor at query start.</summary>
     public IReadOnlyList<string> InitialOverlapObstacleIds { get; }
+
+    /// <summary>Gets all impacts tied at the earliest time of impact, ordered by obstacle ID.</summary>
     public IReadOnlyList<SweptAabbImpact> Impacts { get; }
+
+    /// <summary>Gets the earliest normalized impact time, or null when no impact occurs.</summary>
     public double? EarliestTimeOfImpactFraction { get; }
 
     internal SweptAabbQueryResult(
