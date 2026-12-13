@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2a">
+  <meta name="description" content="A source-backed laboratory for continuous swept AABB collision evidence.">
+  <title>Collision Laboratory · Physics Observatory</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./collision-lab.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html"><span class="brand-mark">✳</span><span>THE SINGULARITY WORKSHOP <small>PHYSICS</small></span></a>
+    <nav aria-label="Primary navigation"><a href="./index.html">Atlas</a><a href="./observatory.html">Fieldwalk</a><a href="./collision-lab.html" aria-current="page">Collision Lab</a><a href="./index.html#/experience/projectile">Experiments</a><a href="https://github.com/TrentBest/TheSingularityWorkshop.Physics" target="_blank" rel="noreferrer">Source ↗</a></nav>
+  </header>
+  <main class="collision-main">
+    <div class="crumb"><a href="./index.html">ATLAS</a> / MECHANICS / COLLISION LAB</div>
+    <section class="collision-hero">
+      <div>
+        <p class="eyebrow">PHYSICS MICROBundle 5204 · DETERMINISTIC QUERY FIXTURES</p>
+        <h1>Impact is not a guess.<br><em>It is evidence.</em></h1>
+        <p class="collision-lede">Watch a translating box meet an immutable world. The instrument exposes the swept volume, first time of impact, obstacle identity, and the cases where the geometry does not provide a unique answer.</p>
+        <div class="hero-meta"><span>CONTINUOUS SLAB QUERY</span><span>WORLD METRES</span><span>NO HIDDEN RESPONSE</span></div>
+      </div>
+      <aside class="instrument-stamp"><span class="stamp-orbit">✳</span><strong>5204</strong><small>physics.collision.swept-aabb.v1</small><span class="stamp-rule"></span><small>QUERY ONLY · NO WORLD MUTATION</small></aside>
+    </section>
+    <section class="collision-workbench panel">
+      <div class="section-head"><div><div class="kicker">Select a physical case</div><h2>Six controlled encounters</h2></div><p>Each case corresponds to a deterministic Physics test fixture. Select one to inspect its requested translation and returned evidence.</p></div>
+      <div id="case-controls" class="case-controls" aria-label="Collision test cases"></div>
+      <div class="lab-grid">
+        <div class="scene-frame">
+          <div class="scene-topline"><span>ORTHOGRAPHIC X / Y PROJECTION</span><span id="scene-status">LOADING FIXTURE</span></div>
+          <svg id="collision-scene" viewBox="0 0 900 420" role="img" aria-label="Orthographic view of the visitor box, requested sweep path, and static obstacle">
+            <defs><pattern id="grid" width="35" height="35" patternUnits="userSpaceOnUse"><path d="M 35 0 L 0 0 0 35" fill="none" stroke="#294055" stroke-width="1"/></pattern></defs>
+            <rect width="900" height="420" fill="#0b1724"/><rect width="900" height="420" fill="url(#grid)"/>
+            <g id="scene-drawing"></g>
+          </svg>
+          <div class="scene-legend"><span><i class="legend-visitor"></i>Visitor proxy</span><span><i class="legend-obstacle"></i>Static obstacle</span><span><i class="legend-sweep"></i>Requested path</span><span><i class="legend-hit"></i>Impact evidence</span></div>
+          <div class="scene-actions"><button id="replay-sweep" class="button primary" type="button">Replay sweep ↻</button><span id="scene-caption">Fixture visualization; no browser-side physics solver.</span></div>
+        </div>
+        <aside class="evidence-panel">
+          <div class="kicker">Returned classification</div><div id="result-status" class="result-status">—</div>
+          <p id="case-subtitle" class="muted"></p>
+          <div class="evidence-metrics">
+            <div><span>TIME OF IMPACT</span><strong id="metric-toi">—</strong></div>
+            <div><span>REQUESTED Δ</span><strong id="metric-delta">—</strong></div>
+            <div><span>OBSTACLE ID</span><strong id="metric-obstacle">—</strong></div>
+            <div><span>APPROACH NORMAL</span><strong id="metric-normal">—</strong></div>
+          </div>
+          <div id="evidence-note" class="evidence-note"></div>
+          <div class="fixture-actions"><a href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/Physics/Collision/SweptAabbCollisionQuery.cs">Inspect core source ↗</a><a href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/tests/TheSingularityWorkshop.Physics.Tests/Collision/SweptAabbCollisionQueryTests.cs">Inspect focused tests ↗</a><a href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/microbundles/SweptAabbCollision/microbundle.json">Read bundle manifest ↗</a></div>
+        </aside>
+      </div>
+    </section>
+    <section class="boundary-grid">
+      <article class="boundary-card"><span class="kicker">THE MODEL</span><h2>Minkowski expansion</h2><p>Expand each static obstacle by the visitor half-extents. Then sweep the visitor centre through the expanded box using three slab intervals. The earliest valid interval entry is the time of impact.</p><div class="equation">Obstacle′ = Obstacle ⊕ (−Visitor)</div></article>
+      <article class="boundary-card"><span class="kicker">THE CONTRACT</span><h2>Small capability. Clear boundary.</h2><p>This microbundle answers one question: where does a linearly translating axis-aligned box first meet a static axis-aligned obstacle? It does not move the visitor or decide what a game should do next.</p><div class="equation">Geometry → evidence → host policy</div></article>
+      <article class="boundary-card"><span class="kicker">WHAT IS NOT CLAIMED</span><h2>No invented physics</h2><p>No capsule controller, sliding, depenetration, grounding, stair stepping, rotated meshes, moving obstacles, friction, or multi-contact response. A corner tie is reported as ambiguous.</p><div class="equation">Unsupported means unsupported.</div></article>
+    </section>
+    <section class="provenance-strip"><div><span class="kicker">SOURCE PROVENANCE</span><strong id="fixture-provenance">Physics fixture</strong><small>Bundle 5204 · physics.collision.swept-aabb.v1</small></div><a href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/docs/INHABITED_WORLD_COLLISION_SOURCE_AUDIT.md">Read the implementation audit ↗</a></section>
+  </main>
+  <footer><span>THE SINGULARITY WORKSHOP · PHYSICS</span><span>BUILD UNDERSTANDING. MAKE REALITY INSPECTABLE.</span></footer>
+  <script type="module" src="./collision-lab.js"></script>
+</body>
+</html>
