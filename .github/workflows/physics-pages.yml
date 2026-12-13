@@ -20,6 +20,7 @@ on:
       - "tools/render_acoustic_observation.py"
       - "tools/ProjectileRunRecordGenerator/**"
       - "tools/TerrainHeightFieldRunRecordGenerator/**"
+      - "tools/GeologicalRevisionDiffFixtureGenerator/**"
       - "Physics/Experiments/ProjectileTrajectoryExperiment.cs"
       - ".github/workflows/physics-pages.yml"
   pull_request:
@@ -241,6 +242,8 @@ jobs:
           test -s site/data/electrical-grid-heater-isolated.run.json
           test -s tools/ElectricalGridRunRecordGenerator/ElectricalGridRunRecordGenerator.csproj
           test -s tools/ElectricalGridRunRecordGenerator/Program.cs
+          test -s tools/GeologicalRevisionDiffFixtureGenerator/GeologicalRevisionDiffFixtureGenerator.csproj
+          test -s tools/GeologicalRevisionDiffFixtureGenerator/Program.cs
           grep -q 'type="module" src="./app.js"' site/index.html
           grep -q 'href="./collision-lab.html"' site/index.html
           grep -q 'type="module" src="./collision-lab.js"' site/collision-lab.html
