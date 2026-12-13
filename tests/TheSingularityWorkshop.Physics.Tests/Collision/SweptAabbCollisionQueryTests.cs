@@ -70,7 +70,7 @@ public sealed class SweptAabbCollisionQueryTests
 
         var result = SweptAabbCollisionQuery.Query(visitor, new Vector3d(10, 10, 0), [corner]);
 
-        var impact = Assert.That(result.Impacts, Has.Count.EqualTo(1));
+        Assert.That(result.Impacts, Has.Count.EqualTo(1));
         Assert.That(result.Impacts[0].IsAmbiguousNormal, Is.True);
         Assert.That(result.Impacts[0].Normal, Is.EqualTo(Vector3d.Zero));
     }
