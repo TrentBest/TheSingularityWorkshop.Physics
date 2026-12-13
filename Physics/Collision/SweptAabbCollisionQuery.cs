@@ -191,8 +191,8 @@ public static class SweptAabbCollisionQuery
         }
 
         fraction = Math.Max(0d, entry);
-        normal = new Vector3d(normalX, normalY, normalZ);
         ambiguous = tiedAxes > 1;
+        normal = ambiguous ? Vector3d.Zero : new Vector3d(normalX, normalY, normalZ);
         return true;
     }
 
