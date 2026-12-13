@@ -1,80 +1,94 @@
-# Inhabited-world collision: source audit and first vertical slice
+# Inhabited-world collision: source audit and implementation boundary
 
-**Status:** implementation inventory and model-selection decision for development at SHA 700fd95a94e05425563b10cdfc8dd8f9baeb1f76 (2026-12-12). This document does not claim that a character controller or static-world collision solver is implemented.
+**Status:** the first narrowphase query is implemented on `development`; this is not a character controller or a complete static-world movement solver.
 
-**Consumer driver:** Physics issue [#73](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/73), coordinated with the SingularityCity consumer handoff at revision 79591d3d6feb3365fc25e46da1c33acf91cb6930.
+**Consumer driver:** Physics issue [#73](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/73), coordinated with the SingularityCity consumer handoff at revision `79591d3d6feb3365fc25e46da1c33acf91cb6930`.
 
 ## 1. Confirmed implementation inventory
 
 | Existing source | Verified responsibility | Not established by this source |
 |---|---|---|
-| Physics/Collision/AxisAlignedBounds.cs | Finite, ordered, closed 3D AABBs; intersection, union, expansion, and conservative bounds enclosing linear start/end translation | Narrowphase contact, exact swept collision, rotation, or response |
-| Physics/Collision/SweepAndPruneBroadphase.cs | Deterministic candidate pairs from intersecting conservative AABBs, ordered by stable numeric IDs | Confirmed contact, support, or collision resolution |
-| Physics/Collision/SphereSphereContactDetector.cs | Sphere/sphere endpoint narrowphase; signed separation, contact point, normal, relative velocity, tolerance | Sphere/box, capsule/world, mesh/world, or character/static-world contact |
-| Physics/Collision/ContactObservation.cs | Validated immutable contact evidence with stable body IDs and logical step/time | Detection, support classification, or state mutation |
-| Physics/Collision/ContactImpulseResolver.cs and related resolvers | Bounded single-contact rigid-body response variants, including friction and coupled single-contact mechanics | General character movement, contact manifolds, or a complete multi-contact world solver |
-| Physics/Dynamics/RigidBodyState.cs | Immutable achieved pose, linear/angular velocity, and logical time | Collision-aware movement or constraint enforcement |
-| Physics/Dynamics/RigidBodyIntegrator.cs | Free semi-implicit Euler rigid-body integration | Collision detection, contact response, or obstacle avoidance |
-| Physics/World/DeterministicCpuWorldStepper.cs | Deterministic CPU reference stepper for spherical dynamic bodies; explicitly documents endpoint narrowphase and rejects unsupported multi-contact cases | Static box world, capsule controller, general mesh collision, or character support |
+| `Physics/Collision/AxisAlignedBounds.cs` | Finite, ordered, closed 3D AABBs; intersection, union, expansion, and conservative bounds enclosing linear start/end translation | Narrowphase contact, exact swept collision, rotation, or response |
+| `Physics/Collision/SweepAndPruneBroadphase.cs` | Deterministic candidate pairs from intersecting conservative AABBs, ordered by stable numeric IDs | Confirmed contact, support, or collision resolution |
+| `Physics/Collision/SweptAabbCollisionQuery.cs` | Continuous translational query for one AABB visitor proxy against identified static AABB obstacles; Minkowski expansion, three-axis slab intervals, earliest TOI and stable impact ordering | Movement mutation, sliding, depenetration, corner resolution, support, moving obstacles, or other shapes |
+| `Physics/Collision/SphereSphereContactDetector.cs` | Sphere/sphere endpoint narrowphase; signed separation, contact point, normal, relative velocity, tolerance | Sphere/box, capsule/world, mesh/world, or character/static-world contact |
+| `Physics/Collision/ContactObservation.cs` | Validated immutable contact evidence with stable body IDs and logical step/time | Detection, support classification, or state mutation |
+| `Physics/Collision/ContactImpulseResolver.cs` and related resolvers | Bounded single-contact rigid-body response variants, including friction and coupled single-contact mechanics | General character movement, contact manifolds, or a complete multi-contact world solver |
+| `Physics/Dynamics/RigidBodyState.cs` | Immutable achieved pose, linear/angular velocity, and logical time | Collision-aware movement or constraint enforcement |
+| `Physics/Dynamics/RigidBodyIntegrator.cs` | Free semi-implicit Euler rigid-body integration | Collision detection, contact response, or obstacle avoidance |
+| `Physics/World/DeterministicCpuWorldStepper.cs` | Deterministic CPU reference stepper for spherical dynamic bodies; explicitly documents endpoint narrowphase and rejects unsupported multi-contact cases | Static box world, capsule controller, general mesh collision, or character support |
 
-Relevant focused tests exist for AABB/broadphase, sphere/sphere detection, contact observations and response, and the deterministic CPU world stepper. Their existence does not extend the tested shape vocabulary.
+Focused tests for the new query live at `tests/TheSingularityWorkshop.Physics.Tests/Collision/SweptAabbCollisionQueryTests.cs`. The MicroBundle adapter has independent contract tests at `tests/MicroBundles/Collision/SweptAabbCollisionMicroBundleTests.cs`.
 
-## 2. Decision: smallest defensible static-world slice
+## 2. Implemented first increment: a narrow collision microbundle
 
-Start with **axis-aligned box visitor proxy against immutable axis-aligned static box obstacles**. This is deliberately less ambitious than a capsule controller, but it uses a shape the existing AABB contract can represent without pretending a sphere or broadphase candidate is a capsule/box contact.
+The core query is deliberately independent of MicroBundleDomain and any host. The separate adapter assembly exposes it through:
 
-The first model should be a deterministic *kinematic query/stepper*, not an extension of the dynamic rigid-body solver:
+- Bundle ID `5204`.
+- Provider ID `physics.collision.swept-aabb.v1`.
+- Typed contract `ISweptAabbCollisionProvider`.
+- Manifest `microbundles/SweptAabbCollision/microbundle.json`.
 
-- Inputs: stable visitor ID, current achieved box pose/bounds, requested displacement in world-frame metres, static obstacle identities/bounds, logical step and elapsed time, and a versioned model/configuration identity.
-- Output: achieved pose/displacement, stable contact observations with obstacle IDs and normals, requested-versus-achieved displacement, and an explicit outcome (Completed, Blocked, Unsupported, or InvalidInput).
-- Shape and frame: axis-aligned boxes only; world-frame metres; no rotation of collision proxies in this slice.
-- Time: caller-supplied logical step/time; no render-frame clock or implicit wall-clock progression.
-- Collision: use a continuous swept-AABB/slab query against static AABBs; broadphase may screen candidates but never promotes a candidate to a contact. Deterministic tie-breaking must use stable obstacle IDs.
-- Response: permit a bounded single-plane slide by removing the inward component of remaining displacement. If simultaneous/ambiguous corner contacts cannot be resolved under the declared model, return an explicit blocked/unsupported result rather than inventing a successful path.
-- Static-world revisions: obstacle snapshots are immutable for one query/step and carry a stable world revision. A host applies world edits at a logical-step boundary and supplies the new revision on the next call.
+The provider accepts one immutable visitor AABB, a requested linear displacement in world metres, and a set of uniquely identified static AABB obstacles. It returns one of three outcomes:
 
-This first slice can support flat floors and orthogonal walls as boxes. It does **not** support capsule geometry, arbitrary meshes, rotated obstacles, slopes, ramps, stair stepping, dynamic obstacles, frictional locomotion, balance, gait, or a general multi-contact solver. Grounding/support classification should be a separately named, tested capability rather than inferred from any overlap.
+- **Clear:** no obstacle is reached over the requested translation.
+- **Impact:** one or more obstacles are reached at the earliest normalized time of impact, with stable obstacle IDs and approach-plane normals.
+- **InitialOverlap:** the visitor begins with positive-volume overlap against one or more obstacles; this query does not attempt depenetration.
 
-## 3. Validation sequence
+The implementation expands each obstacle by the visitor half-extents (Minkowski expansion), then sweeps the visitor centre through the expanded bounds using three slab intervals. Equal-time obstacle hits are ordered by ordinal stable ID. A tied entry across axes marks the normal ambiguous; the provider does not invent a unique corner response.
 
-1. Exact face touch and separation; zero and axis-aligned displacements.
-2. Swept wall impact without tunnelling for the declared linear box motion.
-3. Tangential wall sliding with achieved displacement and contact normal checked.
-4. Orthogonal corner and simultaneous-contact cases; deterministic explicit rejection where unsupported.
-5. Narrow gaps: exact fit, insufficient clearance, and stable boundary behavior.
-6. Ground/floor contact distinct from side-wall contact; no step/ramp claims in this slice.
-7. Invalid/non-finite inputs, duplicate IDs, stale/mismatched world revision, and atomic failure.
-8. Repeat the same query sequence and compare achieved states, contact identities, and diagnostics byte-for-byte or within the explicitly declared numeric contract.
+This is a *query microbundle*, not a movement microbundle. It does not mutate the visitor, produce achieved displacement, slide along walls, or decide how a host should respond to simultaneous constraints. The provider ID is descriptive metadata; the composition host must resolve the loaded bundle instance to the typed interface.
 
-A reproducible fixture must include the static obstacle snapshot, visitor definition, requested displacement, logical step/time, model revision, achieved result, contacts, and validation expectations.
+## 3. Next implementation gate: compose movement separately
 
-## 4. Consumer and repository boundaries
+A subsequent movement capability may compose this query with a caller-owned achieved visitor state. It must not be smuggled into this narrow detector. The next movement model should declare its own inputs, outputs, world-revision identity, time semantics, and unsupported outcomes.
 
-- **SingularityCity** supplies stable district/parcel/street/building/terrain references, authored transforms, and immutable world revisions. It does not implement collision physics.
-- **Physics** interprets supported collision shapes and returns achieved movement/contact evidence.
-- **Host / adapter** samples input, maps intent to requested displacement, owns scheduling and applies world revisions at logical-step boundaries. The browser Pages prototype cannot directly invoke this .NET assembly; no live runtime claim is made until a supported adapter exists.
+The earlier candidate design remains a useful target for that separate capability:
+
+- stable visitor identity and immutable obstacle snapshot/world revision;
+- requested displacement in world-frame metres and caller-supplied logical step/time;
+- achieved pose/displacement and contact evidence;
+- bounded single-plane slide only after it is independently tested;
+- explicit blocked/unsupported result for ambiguous corner or multi-plane constraints.
+
+The current query can support flat floors and orthogonal walls as collision *geometry*, but it does not yet provide usable visitor locomotion.
+
+## 4. Explicit limits
+
+Not implemented by this microbundle:
+
+- capsule or articulated visitor geometry;
+- rotated boxes, arbitrary meshes, slopes, ramps, or stair stepping;
+- dynamic or deforming obstacles;
+- initial-overlap depenetration;
+- wall-slide or general movement response;
+- grounding/support classification;
+- friction, forces, impulses, or rigid-body response;
+- world-revision storage, scheduling, or host orchestration.
+
+A host supplies one immutable obstacle snapshot per call and owns when world edits become visible. This provider has no clock, scheduler, or mutable state.
+
+## 5. Validation sequence
+
+1. Face touch and separation, including motion into versus away from a touching wall.
+2. Fast swept wall impact without endpoint overlap (no tunnelling for the declared linear box path).
+3. Clear translation and zero displacement.
+4. Initial positive-volume overlap reported separately from a swept impact.
+5. Equal-time obstacle candidates returned in stable identity order.
+6. Simultaneous slab entry explicitly marked as an ambiguous normal.
+7. Invalid/non-finite motion and duplicate obstacle identities rejected before query work.
+8. Repeat the same immutable input and compare status, TOI, obstacle identities, and normals.
+
+A reproducible fixture should include visitor bounds, requested displacement, obstacle snapshot, model revision, status, impact fraction, and expected obstacle IDs/normals.
+
+## 6. Consumer and repository boundaries
+
+- **SingularityCity** supplies stable spatial identities, authored transforms, and immutable world revisions. It does not implement collision physics.
+- **Physics** interprets supported collision shapes and returns collision evidence.
+- **Host / adapter** samples input, maps intent to requested displacement, owns scheduling, chooses movement response, and applies achieved state. The browser Pages prototype cannot directly invoke this .NET assembly; no live runtime claim is made until a supported adapter exists.
 - **Renderer** owns observer-relative frame and representation policy. **Visualize** owns proof/presentation execution. Neither decides physical contact.
 - **StoryBuilder** owns narrative premise, scene order, beats, and visitor framing; it must cite source-backed Physics evidence rather than invent solver capability.
 
-The superseding City handoff revision is 79591d3d6feb3365fc25e46da1c33acf91cb6930. It explicitly separates authoritative world time, cinematic presentation time, and render/input time, and assigns achieved state/contact observations to Physics.
-
-## 5. Capability status
-
-| Capability | Status after this audit |
-|---|---|
-| AABB bounds and conservative linear swept bounds | Implemented and tested |
-| Sweep-and-prune candidate generation | Implemented and tested |
-| Sphere/sphere endpoint narrowphase | Implemented and tested |
-| Static AABB obstacle narrowphase | Not implemented |
-| Swept kinematic box-vs-static-box query | Not implemented |
-| Wall-slide response | Not implemented |
-| Ground/support classification | Not implemented |
-| Capsule, mesh, ramp, stair, dynamic-world character controller | Not implemented |
-
-Do not mark these future capabilities implemented in the capability catalog or roadmap until source, focused tests, and a reproducible run record establish them.
-
-## 6. Next implementation gate
-
-Implement the static AABB visitor proxy and continuous swept AABB query as a small independent Physics collision capability, with deterministic contact evidence and a conservative explicit unsupported path. Only after its focused tests pass should it be composed into a movement stepper and documented as a usable flat-floor/orthogonal-wall visitor movement slice. Do not expand the shape vocabulary until the corresponding narrowphase and validation exist.
+The City handoff revision `79591d3d6feb3365fc25e46da1c33acf91cb6930` separates authoritative world time, cinematic presentation time, and render/input time, and assigns achieved state/contact observations to Physics.
 
 No Renderer, Visualize, City, StoryBuilder, GUI, host, or game-specific dependency belongs in Physics core.
