@@ -70,7 +70,7 @@
     ]
   },
   "execution": {
-    "mode": "stateless-query",
+    "mode": "stateless-call",
     "deterministic": true,
     "ownsSimulationLoop": false,
     "hostResponsibilities": [
