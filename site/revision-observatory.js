@@ -93,7 +93,7 @@ async function start() {
     const response = await fetch("./data/geological-revision-diff.fixture.json");
     if (!response.ok) throw new Error("Fixture request failed: " + response.status);
     fixture = await response.json();
-    if (fixture.fixtureKind !== "mirrored-nunit-contract-fixture" || fixture.changes.length !== 4) throw new Error("Revision fixture does not match the expected evidence contract.");
+    if (fixture.fixtureKind !== "source-generated-physics-revision-diff" || fixture.changes.length !== 4) throw new Error("Revision fixture does not match the expected evidence contract.");
     renderCoverage();
     setMode("delta");
   } catch (error) {
