@@ -1,5 +1,5 @@
 {
-  "fixtureKind": "mirrored-nunit-contract-fixture",
+  "fixtureKind": "source-generated-physics-revision-diff",
   "datasetId": "dataset.test",
   "sourceRevisionId": "revision.source",
   "resultRevisionId": "revision.result",
