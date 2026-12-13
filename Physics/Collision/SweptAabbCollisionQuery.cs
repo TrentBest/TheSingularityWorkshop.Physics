@@ -104,7 +104,7 @@ public static class SweptAabbCollisionQuery
                 throw new ArgumentException($"Duplicate obstacle identity: {obstacle.ObstacleId}.", nameof(obstacles));
         }
 
-        var overlaps = ordered.Where(item => visitorBounds.Intersects(item.Bounds))
+        var overlaps = ordered.Where(item => StrictlyOverlaps(visitorBounds, item.Bounds))
             .Select(item => item.ObstacleId).ToArray();
         if (overlaps.Length > 0)
             return new SweptAabbQueryResult(SweptAabbQueryStatus.InitialOverlap, overlaps, [], null);
@@ -228,6 +228,11 @@ public static class SweptAabbCollisionQuery
         exit = Math.Min(exit, axisExit);
         return entry <= exit;
     }
+
+    private static bool StrictlyOverlaps(AxisAlignedBounds left, AxisAlignedBounds right) =>
+        left.Min.X < right.Max.X && left.Max.X > right.Min.X &&
+        left.Min.Y < right.Max.Y && left.Max.Y > right.Min.Y &&
+        left.Min.Z < right.Max.Z && left.Max.Z > right.Min.Z;
 
     private static bool IsFinite(Vector3d value) =>
         double.IsFinite(value.X) && double.IsFinite(value.Y) && double.IsFinite(value.Z);
