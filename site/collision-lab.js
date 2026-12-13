@@ -44,7 +44,7 @@ function select(id){
  const normal=current.impacts[0]?.normal;
  document.querySelector("#metric-normal").textContent=normal?(current.impacts[0].ambiguous?"AMBIGUOUS":`(${normal.join(", ")})`):"—";
  document.querySelector("#evidence-note").textContent=current.status==="Clear"?"No obstacle is reached over the requested linear translation.":current.status==="InitialOverlap"?"Positive-volume overlap exists at query start. The query reports the obstacle identity and deliberately does not invent a depenetration vector.":current.impacts[0].ambiguous?"The X and Y slab entry times tie. No unique corner normal is returned; movement policy is outside this microbundle.":`First impact at normalized time ${fmt(current.toi)} against ${current.impacts[0].obstacleId}. Normal ${normal.join(", ")} points outward from the obstacle.`;
- document.querySelector("#scene-caption").textContent=current.status==="Impact"?"Visitor proxy shown at first impact; dotted path is the unmodified request.":"Visitor proxy shown at the requested endpoint or initial state.";
+ document.querySelector("#scene-caption").textContent=current.status==="Impact"?"Visitor proxy starts at the origin; Replay animates it to first impact while the dotted line shows the full request.":"Visitor proxy starts at the origin; Replay animates the requested translation.";
  renderScene(current);
 }
 function replay(){
