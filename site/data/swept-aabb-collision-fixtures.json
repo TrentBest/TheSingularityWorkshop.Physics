@@ -1,0 +1,305 @@
+{
+  "modelId": "physics.collision.swept-aabb.v1",
+  "fixtureVersion": "1.0.0",
+  "provenance": {
+    "source": "Physics/Collision/SweptAabbCollisionQuery.cs",
+    "tests": "tests/TheSingularityWorkshop.Physics.Tests/Collision/SweptAabbCollisionQueryTests.cs",
+    "adapter": "Physics/MicroBundles/Collision/SweptAabbCollisionMicroBundle.cs",
+    "bundleId": 5204,
+    "providerId": "physics.collision.swept-aabb.v1",
+    "execution": "Checked-in deterministic reference fixtures; the browser exhibit does not execute the .NET provider."
+  },
+  "coordinateFrame": "World-frame metres; SVG is an orthographic X/Y projection of the AABB fixture.",
+  "visitorBounds": {
+    "min": [
+      0,
+      0,
+      0
+    ],
+    "max": [
+      1,
+      1,
+      1
+    ]
+  },
+  "cases": [
+    {
+      "id": "clear",
+      "title": "Clear transit",
+      "subtitle": "The requested path never reaches the obstacle.",
+      "displacement": [
+        10,
+        0,
+        0
+      ],
+      "obstacles": [
+        {
+          "id": "upper-platform",
+          "min": [
+            5,
+            5,
+            5
+          ],
+          "max": [
+            6,
+            6,
+            6
+          ]
+        }
+      ],
+      "status": "Clear",
+      "toi": null,
+      "impacts": [],
+      "overlaps": [],
+      "scene": {
+        "visitorStart": [
+          0,
+          0,
+          0
+        ],
+        "visitorEnd": [
+          10,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "impact",
+      "title": "Continuous wall impact",
+      "subtitle": "The visitor crosses the wall during the requested step; endpoint-only testing would miss it.",
+      "displacement": [
+        10,
+        0,
+        0
+      ],
+      "obstacles": [
+        {
+          "id": "west-bulkhead",
+          "min": [
+            5,
+            -2,
+            -2
+          ],
+          "max": [
+            6,
+            3,
+            3
+          ]
+        }
+      ],
+      "status": "Impact",
+      "toi": 0.4,
+      "impacts": [
+        {
+          "obstacleId": "west-bulkhead",
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "ambiguous": false
+        }
+      ],
+      "overlaps": [],
+      "scene": {
+        "visitorStart": [
+          0,
+          0,
+          0
+        ],
+        "visitorEnd": [
+          4,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "overlap",
+      "title": "Initial overlap",
+      "subtitle": "The visitor starts inside an obstacle; this query reports it but does not depenetrate.",
+      "displacement": [
+        0,
+        0,
+        0
+      ],
+      "obstacles": [
+        {
+          "id": "overlap-volume",
+          "min": [
+            0.5,
+            0,
+            0
+          ],
+          "max": [
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "status": "InitialOverlap",
+      "toi": null,
+      "impacts": [],
+      "overlaps": [
+        "overlap-volume"
+      ],
+      "scene": {
+        "visitorStart": [
+          0,
+          0,
+          0
+        ],
+        "visitorEnd": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "corner",
+      "title": "Ambiguous corner entry",
+      "subtitle": "Two slab entry times tie. The model refuses to invent a unique normal.",
+      "displacement": [
+        10,
+        10,
+        0
+      ],
+      "obstacles": [
+        {
+          "id": "orthogonal-corner",
+          "min": [
+            5,
+            5,
+            -2
+          ],
+          "max": [
+            6,
+            6,
+            3
+          ]
+        }
+      ],
+      "status": "Impact",
+      "toi": 0.4,
+      "impacts": [
+        {
+          "obstacleId": "orthogonal-corner",
+          "normal": [
+            0,
+            0,
+            0
+          ],
+          "ambiguous": true
+        }
+      ],
+      "overlaps": [],
+      "scene": {
+        "visitorStart": [
+          0,
+          0,
+          0
+        ],
+        "visitorEnd": [
+          4,
+          4,
+          0
+        ]
+      }
+    },
+    {
+      "id": "touch-away",
+      "title": "Touching, moving away",
+      "subtitle": "A closed face touch is not a penetration; separating motion is clear.",
+      "displacement": [
+        -1,
+        0,
+        0
+      ],
+      "obstacles": [
+        {
+          "id": "touching-wall",
+          "min": [
+            1,
+            -2,
+            -2
+          ],
+          "max": [
+            2,
+            3,
+            3
+          ]
+        }
+      ],
+      "status": "Clear",
+      "toi": null,
+      "impacts": [],
+      "overlaps": [],
+      "scene": {
+        "visitorStart": [
+          0,
+          0,
+          0
+        ],
+        "visitorEnd": [
+          -1,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "touch-into",
+      "title": "Touching, moving inward",
+      "subtitle": "The same face touch becomes an impact at the start of the query.",
+      "displacement": [
+        1,
+        0,
+        0
+      ],
+      "obstacles": [
+        {
+          "id": "touching-wall",
+          "min": [
+            1,
+            -2,
+            -2
+          ],
+          "max": [
+            2,
+            3,
+            3
+          ]
+        }
+      ],
+      "status": "Impact",
+      "toi": 0,
+      "impacts": [
+        {
+          "obstacleId": "touching-wall",
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "ambiguous": false
+        }
+      ],
+      "overlaps": [],
+      "scene": {
+        "visitorStart": [
+          0,
+          0,
+          0
+        ],
+        "visitorEnd": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}
