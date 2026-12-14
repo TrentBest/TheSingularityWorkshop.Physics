@@ -138,7 +138,16 @@ public static class StaticAabbSupportStabilityQuery
             return Empty(StaticAabbSupportStabilityStatus.UnsupportedNoSupport, [], footprintArea);
 
         var byId = snapshot.ToDictionary(item => item.ObstacleId, StringComparer.Ordinal);
-        var rectangles = support.SupportingObstacleIds.Select(id =>
+        // 5207 intentionally groups near-equal support heights within its 1 nm
+        // tie tolerance. Static equilibrium cannot inherit that proximity rule:
+        // every patch used by 5208 must actually touch the visitor (zero gap).
+        var actualContactIds = support.SupportingObstacleIds
+            .Where(id => byId[id].Bounds.Max.Y == visitorBounds.Min.Y)
+            .ToArray();
+        if (actualContactIds.Length == 0)
+            return Empty(StaticAabbSupportStabilityStatus.UnsupportedNoSupport, [], footprintArea);
+
+        var rectangles = actualContactIds.Select(id =>
         {
             var bounds = byId[id].Bounds;
             return new Rectangle(
@@ -166,7 +175,7 @@ public static class StaticAabbSupportStabilityQuery
             stable
                 ? StaticAabbSupportStabilityStatus.StableUnderVerticalGravity
                 : StaticAabbSupportStabilityStatus.UnstableCentreOfMassOutsideSupportPolygon,
-            support.SupportingObstacleIds,
+            actualContactIds,
             [],
             polygon,
             supportArea,
