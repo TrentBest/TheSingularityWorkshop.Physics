@@ -41,7 +41,7 @@ The exact enum names are provisional. The semantic distinctions are normative.
 | \`UnsupportedNoExactContact\` | No exact zero-gap support face exists beneath the visitor. A 5207 proximity candidate is not sufficient. |
 | \`UnsupportedInitialOverlap\` | The visitor begins in positive-volume overlap with an obstacle. |
 | \`UnsupportedWorldRevisionMismatch\` | Expected and observed world revision tokens differ. |
-| \`UnsupportedGravityDirection\` | Gravity is zero, non-finite, or outside the supported world −Y alignment tolerance. |
+| \`UnsupportedGravityDirection\` | Gravity is zero or outside the supported world −Y alignment tolerance; non-finite components are invalid query input. |
 
 A result is a single observation at one logical tick. Repeated observations may differ; this contract does not define contact persistence or continuity.
 
@@ -62,7 +62,7 @@ A result is a single observation at one logical tick. Repeated observations may 
 
 - Obstacle identities remain unique and ordinally ordered, using the established static AABB query rules.
 - Identical query inputs, revision tokens, and obstacle snapshot must produce identical classifications and ordered support IDs.
-- Reject blank identities/revision tokens, negative logical ticks, invalid bounds, non-finite velocity/gravity/tolerances, negative tolerances, and duplicate obstacle IDs.
+- Reject blank identities/revision tokens, negative logical ticks, invalid bounds, non-finite velocity/gravity/tolerances, negative tolerances, and duplicate obstacle IDs. Zero or non-vertically-aligned finite gravity is a classified unsupported condition, not a malformed numeric input.
 - Revision mismatch is a classified observation outcome, not a geometry query against a silently substituted revision.
 - The gravity-alignment tolerance must be fixed and documented by the reviewed implementation; it must not silently widen the supported vertical-gravity model.
 
