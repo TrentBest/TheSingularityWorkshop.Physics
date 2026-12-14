@@ -1,4 +1,5 @@
 using TheSingularityWorkshop.Physics.Electricity;
+using TheSingularityWorkshop.Physics.Energy;
 using TheSingularityWorkshop.Physics.Thermodynamics;
 
 namespace TheSingularityWorkshop.Physics.Experiments;
@@ -57,6 +58,28 @@ public static class ElectricalThermalCouplingExperiment
             electricalEnergy - transferredEnergy,
             initialThermalState,
             finalThermalState);
+    }
+
+    /// <summary>
+    /// Audits the thermal body's interval energy change against the declared energy transferred
+    /// into it. The interval ledger uses zero as its initial stored-energy baseline so that the
+    /// signed sensible-energy change can be represented by the non-negative energy magnitudes
+    /// required by <see cref="EnergyBalance"/>.
+    /// </summary>
+    /// <param name="result">A completed electrical-to-thermal coupling result.</param>
+    /// <returns>The thermal-body energy balance, with any numerical residual left explicit.</returns>
+    public static EnergyBalanceObservation ObserveThermalBodyEnergyBalance(ElectricalThermalCouplingResult result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+
+        var storedEnergyChange = result.FinalThermalState.SensibleEnergyRelativeToReferenceJoules -
+                                 result.InitialThermalState.SensibleEnergyRelativeToReferenceJoules;
+
+        return EnergyBalance.Observe(
+            suppliedEnergyJoules: result.ThermalEnergyTransferJoules,
+            exportedEnergyJoules: 0d,
+            initialStoredEnergyJoules: 0d,
+            finalStoredEnergyJoules: storedEnergyChange);
     }
 }
 
