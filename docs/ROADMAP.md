@@ -64,10 +64,10 @@ See [Prescribed Kinematic Motion](PRESCRIBED_KINEMATIC_MOTION.md) and [Consumer-
 - [x] Preserve requested-versus-achieved displacement and underlying collision evidence.
 - [x] Return explicit unsupported outcomes for initial overlap, ambiguous corner normals, and simultaneous obstacle constraints rather than inventing depenetration or slide policy.
 - [x] Expose the bounded response through typed MicroBundle 5205 and a deterministic Pages reference-fixture exhibit.
-- [ ] Add independently tested tangential sliding, multi-contact/corner policy, support/grounding, narrow-gap, and step/ramp semantics.
+- [x] Add a bounded one-plane tangential slide: preserve the first-contact segment, project the remaining displacement onto that plane, and accept the tangent leg only after a second swept query proves it clear of other obstacles (MicroBundle 5206).
 - [ ] Connect the response to a production host with caller-owned world-revision and logical-time commit semantics.
 
-See [Swept-AABB Stop-at-Impact Movement Response](SWEPT_AABB_STOP_AT_IMPACT_RESPONSE.md). This is a bounded movement response, not a general character controller and not a collision-aware prescribed-trajectory host integration.
+See [Swept-AABB Stop-at-Impact Movement Response](SWEPT_AABB_STOP_AT_IMPACT_RESPONSE.md) and [Swept-AABB Single-Plane Tangential Slide Response](SWEPT_AABB_SINGLE_PLANE_SLIDE_RESPONSE.md). This remains a bounded movement response, not a general character controller and not a collision-aware prescribed-trajectory host integration. Multi-plane/corner resolution, support/grounding, narrow gaps, step/ramp semantics, and production host commits remain open.
 
 ## Stage 1.75 — Articulated mechanics integration
 
