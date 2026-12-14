@@ -4,20 +4,20 @@ const fixture = await fetch("./data/swept-aabb-movement-response-fixtures.json")
 });
 const controls = document.querySelector("#motion-cases");
 const drawing = document.querySelector("#motion-drawing");
-const sx = x => 170 + x * 36;
-const sy = y => 275 - y * 36;
+const sx = x => 250 + x * 24;
+const sy = y => 280 - y * 24;
 const fmt = value => Number(value).toFixed(2).replace(/\.00$/, "");
 function draw(item) {
   const [x,y] = fixture.visitorOrigin;
   let svg = "";
   for (const obstacle of item.obstacles) {
-    svg += `<rect x="${sx(obstacle.min[0])}" y="${sy(obstacle.max[1])}" width="${(obstacle.max[0]-obstacle.min[0])*36}" height="${(obstacle.max[1]-obstacle.min[1])*36}" rx="4" fill="#e7796e" fill-opacity=".18" stroke="#e7796e" stroke-width="2"><title>${obstacle.id}</title></rect>`;
+    svg += `<rect x="${sx(obstacle.min[0])}" y="${sy(obstacle.max[1])}" width="${(obstacle.max[0]-obstacle.min[0])*24}" height="${(obstacle.max[1]-obstacle.min[1])*24}" rx="4" fill="#e7796e" fill-opacity=".18" stroke="#e7796e" stroke-width="2"><title>${obstacle.id}</title></rect>`;
   }
   const requestedEnd=[x+item.requestedDisplacement[0],y+item.requestedDisplacement[1]];
   const achievedEnd=[x+item.achievedDisplacement[0],y+item.achievedDisplacement[1]];
   svg += `<path d="M ${sx(x+.5)} ${sy(y+.5)} L ${sx(requestedEnd[0]+.5)} ${sy(requestedEnd[1]+.5)}" stroke="#f0c77a" stroke-width="3" stroke-dasharray="8 7" fill="none"/>`;
   svg += `<path d="M ${sx(x+.5)} ${sy(y+.5)} L ${sx(achievedEnd[0]+.5)} ${sy(achievedEnd[1]+.5)}" stroke="#7fe0d0" stroke-width="5" stroke-linecap="round" fill="none"/>`;
-  svg += `<rect x="${sx(x)}" y="${sy(y+1)}" width="36" height="36" rx="3" fill="#7fe0d0" fill-opacity=".2" stroke="#7fe0d0" stroke-width="2"/><circle cx="${sx(achievedEnd[0]+.5)}" cy="${sy(achievedEnd[1]+.5)}" r="6" fill="#7fe0d0"/>`;
+  svg += `<rect x="${sx(x)}" y="${sy(y+1)}" width="24" height="24" rx="3" fill="#7fe0d0" fill-opacity=".2" stroke="#7fe0d0" stroke-width="2"/><circle cx="${sx(achievedEnd[0]+.5)}" cy="${sy(achievedEnd[1]+.5)}" r="6" fill="#7fe0d0"/>`;
   drawing.innerHTML=svg;
   document.querySelector("#motion-scene-status").textContent=item.status.toUpperCase();
 }
