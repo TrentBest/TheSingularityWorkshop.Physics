@@ -36,4 +36,10 @@ If final stored energy were 300 J instead, the residual would be +10 J. The API 
 
 The API uses double-precision joules and rejects non-finite or negative energy magnitudes. Absolute tolerance is in joules; relative tolerance is dimensionless. Effective tolerance is max(absoluteTolerance, relativeTolerance × energyScale), where energyScale is the largest of the four declared energy magnitudes. Arithmetic overflow is rejected rather than converted into a misleading finite result.
 
-This is a first reusable conservation diagnostic. It does not complete the broader shared observation/provenance contract tracked in the Physics Gap Register and Roadmap.
+## Current experiment integration
+
+`ElectricalThermalCouplingExperiment.ObserveThermalBodyEnergyBalance` applies the diagnostic at the thermal-body boundary of the bounded electrical-to-thermal experiment. It compares the declared energy transfer into the body with the change in `LumpedThermalState.SensibleEnergyRelativeToReferenceJoules`. The interval ledger uses a zero initial baseline and the observed sensible-energy change as its final stored-energy amount, preserving the non-negative magnitude contract while reporting the change as a signed result.
+
+This is an interval audit of the modeled body's reference-relative sensible energy—not absolute internal energy. The electrical experiment separately reports energy not transferred into the body and deliberately does not assign that amount to a physical loss pathway. See [the coupled experiment](experiments/electrical-thermal-coupling.md) and its [focused tests](../tests/TheSingularityWorkshop.Physics.Tests/ElectricalThermalCouplingExperimentTests.cs).
+
+This is a first reusable conservation diagnostic with one bounded experiment integration. It does not complete the broader shared observation/provenance contract tracked in the Physics Gap Register and Roadmap.
