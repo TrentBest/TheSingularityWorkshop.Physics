@@ -221,7 +221,7 @@ SweptAabbTangentialSlideResponse composes the swept query with one bounded respo
 
 ## Static AABB top-face support observation
 
-`SweptAabbSupportQuery.Observe` (MicroBundle 5207 / `physics.support.swept-aabb-top-face.v1`) observes the nearest static AABB top faces beneath a visitor proxy. It requires positive-area X/Z footprint overlap and a nonnegative vertical gap within the caller-supplied maximum separation. Adjacent coplanar nearest surfaces are returned in stable ID order; positive-volume initial overlap is explicitly unsupported. The [Support Observation Lab](../site/support-observation-lab.html) replays six committed reference fixtures.
+`SweptAabbSupportQuery.Observe` (MicroBundle 5207 / `physics.support.swept-aabb-top-face.v1`) observes the nearest static AABB top faces beneath a visitor proxy. It requires positive-area X/Z footprint overlap and a nonnegative vertical gap within the caller-supplied maximum separation. Nearest-height candidates within the fixed 1e-9 m tie tolerance are returned in stable ID order; this is a geometric grouping tolerance, not proof of contact. Positive-volume initial overlap is explicitly unsupported. The [Support Observation Lab](../site/support-observation-lab.html) replays six committed reference fixtures.
 
 **Limits:** this is geometric support evidence, not a dynamic grounded-state solver. It does not evaluate centre-of-mass stability, friction, vertical velocity, gravity, jump eligibility, persistent contacts, moving platforms, or actor-state mutation. See [Swept-AABB Support Observation](SWEPT_AABB_SUPPORT_OBSERVATION.md).
 
