@@ -9,7 +9,11 @@ function draw(item){
   const maxX=Math.min(fixture.visitor.max[0],obstacle.max[0]),maxZ=Math.min(fixture.visitor.max[2],obstacle.max[2]);
   const width=(maxX-Math.max(fixture.visitor.min[0],obstacle.min[0]))*210;
   const height=(maxZ-Math.max(fixture.visitor.min[2],obstacle.min[2]))*150;
-  svg+=`<rect x="${x}" y="${z}" width="${width}" height="${height}" rx="3" fill="#f0c77a" fill-opacity=".28" stroke="#f0c77a" stroke-width="2"><title>${obstacle.id}</title></rect>`;
+  const supports=item.supportingObstacleIds.includes(obstacle.id);
+  const fill=supports?"#f0c77a":"#ef8c82";
+  const dash=supports?"":" stroke-dasharray=\"5 4\"";
+  const role=supports?"support patch":"near-contact patch excluded from support";
+  svg+=`<rect x="${x}" y="${z}" width="${width}" height="${height}" rx="3" fill="${fill}" fill-opacity=".28" stroke="${fill}" stroke-width="2"${dash}><title>${obstacle.id}: ${role}</title></rect>`;
  }
  const points=item.polygon.map(p=>`${sx(p[0])},${sz(p[1])}`).join(" ");
  svg+=`<polygon points="${points}" fill="#7fe0d0" fill-opacity=".1" stroke="#7fe0d0" stroke-width="3" stroke-dasharray="8 5"/>`;
