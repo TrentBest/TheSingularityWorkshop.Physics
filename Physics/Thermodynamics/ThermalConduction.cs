@@ -84,6 +84,51 @@ public static class ThermalConduction
             nextFirst,
             nextSecond);
     }
+    /// <summary>
+    /// Audits the closed two-body sensible-energy ledger after one conduction transfer.
+    /// The residual is the sum of both bodies' signed stored-energy changes; internal transfer
+    /// must cancel because no external supply or export is part of this experiment boundary.
+    /// </summary>
+    /// <param name="result">Completed conduction result.</param>
+    /// <param name="absoluteToleranceJoules">Non-negative finite tolerance for the combined residual.</param>
+    public static ThermalConductionEnergyBalanceObservation ObserveEnergyBalance(
+        ThermalConductionResult result,
+        double absoluteToleranceJoules = 1e-9)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        if (!double.IsFinite(absoluteToleranceJoules) || absoluteToleranceJoules < 0d)
+            throw new ArgumentOutOfRangeException(nameof(absoluteToleranceJoules), "Tolerance must be finite and non-negative.");
+
+        if (!result.InitialFirst.IsValid || !result.InitialSecond.IsValid
+            || !result.FinalFirst.IsValid || !result.FinalSecond.IsValid)
+            throw new ArgumentException("All initial and final thermal states must be valid.", nameof(result));
+
+        var initialTotal = result.InitialFirst.SensibleEnergyRelativeToReferenceJoules
+            + result.InitialSecond.SensibleEnergyRelativeToReferenceJoules;
+        var finalTotal = result.FinalFirst.SensibleEnergyRelativeToReferenceJoules
+            + result.FinalSecond.SensibleEnergyRelativeToReferenceJoules;
+        var firstChange = result.FinalFirst.SensibleEnergyRelativeToReferenceJoules
+            - result.InitialFirst.SensibleEnergyRelativeToReferenceJoules;
+        var secondChange = result.FinalSecond.SensibleEnergyRelativeToReferenceJoules
+            - result.InitialSecond.SensibleEnergyRelativeToReferenceJoules;
+        var residual = firstChange + secondChange;
+
+        if (!double.IsFinite(initialTotal) || !double.IsFinite(finalTotal)
+            || !double.IsFinite(firstChange) || !double.IsFinite(secondChange)
+            || !double.IsFinite(residual))
+            throw new OverflowException("The conduction energy audit is outside finite double range.");
+
+        return new ThermalConductionEnergyBalanceObservation(
+            result.EnergyTransferredFromFirstToSecondJoules,
+            initialTotal,
+            finalTotal,
+            firstChange,
+            secondChange,
+            residual,
+            absoluteToleranceJoules,
+            Math.Abs(residual) <= absoluteToleranceJoules);
+    }
+
 }
 
 /// <summary>Immutable result of one lumped-body conduction transfer.</summary>
@@ -102,3 +147,23 @@ public sealed record ThermalConductionResult(
     LumpedThermalState InitialSecond,
     LumpedThermalState FinalFirst,
     LumpedThermalState FinalSecond);
+
+
+/// <summary>Signed two-body sensible-energy evidence for one closed conduction interval.</summary>
+/// <param name="EnergyTransferredFromFirstToSecondJoules">Signed internal transfer; positive means first to second.</param>
+/// <param name="InitialTotalSensibleEnergyJoules">Sum of both bodies' reference-relative initial sensible energies.</param>
+/// <param name="FinalTotalSensibleEnergyJoules">Sum of both bodies' reference-relative final sensible energies.</param>
+/// <param name="FirstBodyStoredEnergyChangeJoules">Signed first-body sensible-energy change.</param>
+/// <param name="SecondBodyStoredEnergyChangeJoules">Signed second-body sensible-energy change.</param>
+/// <param name="ResidualJoules">Sum of both signed body changes; should be zero for the closed pair.</param>
+/// <param name="ToleranceJoules">Caller-declared absolute residual tolerance.</param>
+/// <param name="IsBalanced">Whether the absolute residual is within tolerance.</param>
+public sealed record ThermalConductionEnergyBalanceObservation(
+    double EnergyTransferredFromFirstToSecondJoules,
+    double InitialTotalSensibleEnergyJoules,
+    double FinalTotalSensibleEnergyJoules,
+    double FirstBodyStoredEnergyChangeJoules,
+    double SecondBodyStoredEnergyChangeJoules,
+    double ResidualJoules,
+    double ToleranceJoules,
+    bool IsBalanced);
