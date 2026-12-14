@@ -26,7 +26,7 @@ test("support stability page makes static-only and source-provenance limits expl
  const js=readFileSync(new URL("../support-stability-lab.js",import.meta.url),"utf8");
  assert.match(html,/purely vertical static load/);
  assert.match(html,/does not run the \.NET solver/);
- assert.match(html,/not a dynamic solver/);
+ assert.match(html,/not a dynamic solver/i);
  assert.match(html,/Seven equilibrium cases/);
  assert.match(html,/Near-contact excluded/);
  assert.match(js,/static-aabb-support-stability-fixtures\.json/);
