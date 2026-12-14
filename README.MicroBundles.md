@@ -40,3 +40,8 @@ No NuGet publication or release is authorized by this package's existence.
 </p>
 
 The separate 5205 movement-response provider achieves clear translations in full and truncates a single unambiguous impact at its time of impact. It explicitly rejects initial overlap, ambiguous corner entry, and simultaneous obstacle constraints with zero achieved displacement. It is not a sliding character controller; see docs/SWEPT_AABB_STOP_AT_IMPACT_RESPONSE.md.
+
+
+## Swept-AABB single-plane tangential slide
+
+Bundle 5206 (physics.kinematics.swept-aabb-slide.v1) exposes one bounded static-world movement response: a unique first impact may be followed by one separately queried, collision-free tangential continuation. It preserves both query observations and requested-versus-achieved displacement. A secondary impact is explicitly unsupported and reports only the safe first-contact segment. It does not resolve corners, multi-contact, grounding, depenetration, or general character movement. See docs/SWEPT_AABB_SINGLE_PLANE_SLIDE_RESPONSE.md.
