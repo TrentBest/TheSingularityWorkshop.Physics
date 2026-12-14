@@ -102,3 +102,8 @@ The [Collision Laboratory](../site/collision-lab.html) replays six checked-in re
 ## 8. Implemented second increment: bounded stop-at-impact movement response
 
 Physics/Collision/SweptAabbMovementResponse.cs composes the 5204 query with one narrow policy. Clear motion achieves the requested displacement; a single unambiguous earliest impact truncates displacement at the contact fraction. Initial overlap, an ambiguous corner normal, or multiple tied obstacle impacts returns an explicit unsupported status and zero achieved displacement. The separate adapter is bundle 5205 / physics.kinematics.swept-aabb-stop.v1, with core and adapter tests. This is not wall sliding or a general character controller. It owns no world revision, logical time, actor state, or scheduler. See SWEPT_AABB_STOP_AT_IMPACT_RESPONSE.md.
+
+
+## Follow-on response evidence — one-plane tangential continuation
+
+A further bounded capability now exists in the development source: SweptAabbTangentialSlideResponse, exposed as MicroBundle 5206 / physics.kinematics.swept-aabb-slide.v1. It accepts only one unique unambiguous first impact plane, preserves the first-contact segment, projects the remaining displacement onto that plane, and runs a second swept query against the other static obstacles. A clear tangent leg may complete; a secondary impact is explicitly unsupported and returns only the safe first-contact segment. Initial overlap and ambiguous first impact remain unsupported. This is not iterative corner/multi-contact resolution, grounding, step/ramp handling, or a production character controller. See SWEPT_AABB_SINGLE_PLANE_SLIDE_RESPONSE.md. The Pages exhibit includes checked-in reference cases for clear slide and secondary impact, not a live .NET bridge.
