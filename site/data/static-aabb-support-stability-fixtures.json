@@ -423,7 +423,7 @@
           2
         ]
       ],
-      "explanation": "The right-hand patch is only 0.5 nanometres below the visitor. Although 5207 groups its height within the 1 nm geometric tie tolerance, 5208 excludes it because it is not in exact contact. The centre-of-mass projection therefore lies 1.25 metres outside the actual support polygon."
+      "explanation": "The right-hand patch is only 0.5 nanometres below the visitor. The patch would fall within 5207's 1 nm height tie band if proximity were requested, but 5208 requests zero maximum separation and excludes it because it is not in exact contact. The centre-of-mass projection therefore lies 1.25 metres outside the actual support polygon."
     }
   ]
 }
