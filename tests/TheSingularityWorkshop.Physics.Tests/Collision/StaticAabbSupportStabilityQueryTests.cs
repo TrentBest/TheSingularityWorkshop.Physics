@@ -132,6 +132,35 @@ public sealed class StaticAabbSupportStabilityQueryTests
     }
 
     [Test]
+    public void NearContactSurfaceWithinSupportHeightTieToleranceCannotCarryStaticLoad()
+    {
+        var actualContact = Obstacle("contact", 0, -1, 0, 0.5, 1, 2);
+        var nearContact = Obstacle("near-contact", 1.5, -1, 0, 2, 0.9999999995, 2);
+        var result = StaticAabbSupportStabilityQuery.Observe(
+            Visitor, new Vector3d(1.75, 2, 1), [actualContact, nearContact]);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Status, Is.EqualTo(StaticAabbSupportStabilityStatus.UnstableCentreOfMassOutsideSupportPolygon));
+            Assert.That(result.SupportingObstacleIds, Is.EqualTo(new[] { "contact" }));
+            Assert.That(result.SupportAreaRatio, Is.EqualTo(0.25d).Within(1e-12));
+            Assert.That(result.CentreOfMassProjectionSignedMarginMetres, Is.EqualTo(-1.25d).Within(1e-12));
+        });
+    }
+
+    [Test]
+    public void NearContactSurfaceAloneIsNotStaticSupport()
+    {
+        var nearContact = Obstacle("near-contact", -1, -1, -1, 3, 0.9999999995, 3);
+        var result = StaticAabbSupportStabilityQuery.Observe(
+            Visitor, new Vector3d(1, 2, 1), [nearContact]);
+
+        Assert.That(result.Status, Is.EqualTo(StaticAabbSupportStabilityStatus.UnsupportedNoSupport));
+        Assert.That(result.SupportingObstacleIds, Is.Empty);
+        Assert.That(result.SupportPolygonVertices, Is.Empty);
+    }
+
+    [Test]
     public void InvalidBoundaryToleranceAndDuplicateIdentitiesAreRejected()
     {
         var floor = Obstacle("floor", -1, -1, -1, 3, 1, 3);
