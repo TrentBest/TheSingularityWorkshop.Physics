@@ -19,7 +19,8 @@ The scale and capacity contract is defined in [Physics Across Scales](PHYSICS_AC
 - [ ] Define reusable quantity/state conventions, model provenance, boundary conditions, conservation diagnostics, and observation contracts across domains.
 - [ ] Establish a tested minimum vertical slice for thermodynamics, hydrodynamics, materials, reactions, fields, and waves before deepening only one domain.
 - [x] Add a reusable, tolerance-aware system-boundary energy balance diagnostic with signed residual evidence ([Energy Balance](ENERGY_BALANCE.md)).
-- [x] Integrate the shared energy-balance diagnostic at the thermal-body boundary of the electrical-to-thermal coupling experiment.\n- [x] Add a signed closed-pair sensible-energy audit to the two-body conduction experiment; it keeps internal transfer distinct from external supply/export.
+- [x] Integrate the shared energy-balance diagnostic at the thermal-body boundary of the electrical-to-thermal coupling experiment.
+- [x] Add a signed closed-pair sensible-energy audit to the two-body conduction experiment; it keeps internal transfer distinct from external supply/export.
 - [ ] Use a bounded fire/combustion experiment as a cross-domain integration test after its prerequisite models exist; it is not a substitute for broader domain coverage.
 
 The domain map is architecture, not implementation. `development` now contains bounded, independently tested slices across thermodynamics (including temperature-dependent heat capacity, one equilibrium phase transition, and two-body conduction), hydrodynamics (including rainfall input), materials/property evidence, and selected reaction/combustion accounting. These slices do not yet form a validated, generally coupled physical world; shared quantity/provenance/observation contracts and broader models remain open.
@@ -65,9 +66,11 @@ See [Prescribed Kinematic Motion](PRESCRIBED_KINEMATIC_MOTION.md) and [Consumer-
 - [x] Return explicit unsupported outcomes for initial overlap, ambiguous corner normals, and simultaneous obstacle constraints rather than inventing depenetration or slide policy.
 - [x] Expose the bounded response through typed MicroBundle 5205 and a deterministic Pages reference-fixture exhibit.
 - [x] Add a bounded one-plane tangential slide: preserve the first-contact segment, project the remaining displacement onto that plane, and accept the tangent leg only after a second swept query proves it clear of other obstacles (MicroBundle 5206).
+- [x] Add nearest coplanar static AABB top-face support observation with positive-area footprint overlap and caller-bounded vertical separation (MicroBundle 5207).
+- [x] Add static support-polygon stability using the convex hull of clipped support patches, vertical centre-of-mass projection, and non-double-counted union area (MicroBundle 5208).
 - [ ] Connect the response to a production host with caller-owned world-revision and logical-time commit semantics.
 
-See [Swept-AABB Stop-at-Impact Movement Response](SWEPT_AABB_STOP_AT_IMPACT_RESPONSE.md) and [Swept-AABB Single-Plane Tangential Slide Response](SWEPT_AABB_SINGLE_PLANE_SLIDE_RESPONSE.md). This remains a bounded movement response, not a general character controller and not a collision-aware prescribed-trajectory host integration. Multi-plane/corner resolution, dynamic grounding state, centre-of-mass/support-area stability, narrow gaps, step/ramp semantics, and production host commits remain open.
+See [Swept-AABB Stop-at-Impact Movement Response](SWEPT_AABB_STOP_AT_IMPACT_RESPONSE.md) and [Swept-AABB Single-Plane Tangential Slide Response](SWEPT_AABB_SINGLE_PLANE_SLIDE_RESPONSE.md). This remains a bounded movement response, not a general character controller and not a collision-aware prescribed-trajectory host integration. Multi-plane/corner resolution, dynamic grounding state, frictional/dynamic balance, narrow gaps, step/ramp semantics, and production host commits remain open. Bundle 5208 establishes only static equilibrium feasibility under vertical gravity.
 
 ## Stage 1.75 — Articulated mechanics integration
 
