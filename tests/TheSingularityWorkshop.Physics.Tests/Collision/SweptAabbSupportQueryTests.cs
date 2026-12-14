@@ -67,6 +67,28 @@ public sealed class SweptAabbSupportQueryTests
     }
 
     [Test]
+    public void NearEqualSupportHeightsWithinOneNanometreTieToleranceAreReturnedTogether()
+    {
+        var exact = new StaticAabbObstacle("exact", new AxisAlignedBounds(-2, -1, -2, 0.5, 1, 2));
+        var near = new StaticAabbObstacle("near", new AxisAlignedBounds(0.5, -1, -2, 2, 0.9999999995, 2));
+        var result = SweptAabbSupportQuery.Observe(Visitor, [near, exact], 1e-9);
+
+        Assert.That(result.SupportingObstacleIds, Is.EqualTo(new[] { "exact", "near" }));
+        Assert.That(result.VerticalGapMetres, Is.EqualTo(0d));
+    }
+
+    [Test]
+    public void SupportHeightOutsideOneNanometreTieToleranceIsExcluded()
+    {
+        var exact = new StaticAabbObstacle("exact", new AxisAlignedBounds(-2, -1, -2, 0.5, 1, 2));
+        var lower = new StaticAabbObstacle("lower", new AxisAlignedBounds(0.5, -1, -2, 2, 0.999999998, 2));
+        var result = SweptAabbSupportQuery.Observe(Visitor, [lower, exact], 1e-8);
+
+        Assert.That(result.SupportingObstacleIds, Is.EqualTo(new[] { "exact" }));
+        Assert.That(result.VerticalGapMetres, Is.EqualTo(0d));
+    }
+
+    [Test]
     public void PositiveVolumeInitialOverlapIsExplicitlyUnsupported()
     {
         var intersecting = new StaticAabbObstacle("intersecting", new AxisAlignedBounds(0.2, 0.5, 0.2, 0.8, 1.5, 0.8));
