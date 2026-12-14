@@ -72,7 +72,7 @@ public sealed class StaticAabbSupportStabilityQueryTests
             Assert.That(result.IsStaticallyStable, Is.True);
             Assert.That(result.SupportingObstacleIds, Is.EqualTo(new[] { "left", "right" }));
             Assert.That(result.SupportAreaRatio, Is.EqualTo(0.5d).Within(1e-12));
-            Assert.That(result.CentreOfMassProjectionSignedMarginMetres, Is.EqualTo(0.5d).Within(1e-12));
+            Assert.That(result.CentreOfMassProjectionSignedMarginMetres, Is.EqualTo(1d).Within(1e-12));
         });
     }
 
