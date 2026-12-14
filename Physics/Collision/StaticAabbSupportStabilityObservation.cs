@@ -112,7 +112,6 @@ public static class StaticAabbSupportStabilityQuery
         AxisAlignedBounds visitorBounds,
         Vector3d centreOfMassWorldPosition,
         IEnumerable<StaticAabbObstacle> obstacles,
-        double maximumVerticalSeparationMetres = 0d,
         double boundaryToleranceMetres = 1e-9)
     {
         ArgumentNullException.ThrowIfNull(obstacles);
@@ -121,8 +120,9 @@ public static class StaticAabbSupportStabilityQuery
                 "Boundary tolerance must be finite and nonnegative.");
 
         var snapshot = obstacles.ToArray();
-        var support = SweptAabbSupportQuery.Observe(
-            visitorBounds, snapshot, maximumVerticalSeparationMetres);
+        // Static equilibrium requires actual geometric contact; unlike the 5207
+        // proximity observation, a positive gap cannot carry a support reaction.
+        var support = SweptAabbSupportQuery.Observe(visitorBounds, snapshot, maximumSeparationMetres: 0d);
 
         var footprintWidth = visitorBounds.Max.X - visitorBounds.Min.X;
         var footprintDepth = visitorBounds.Max.Z - visitorBounds.Min.Z;
