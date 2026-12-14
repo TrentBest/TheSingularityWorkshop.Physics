@@ -431,3 +431,19 @@ No release, package publication, merge, or Pages deployment is authorized by thi
 The instrument does not condition-match, interpolate, estimate, mix composition, or calculate stress, deformation, thermal response, failure, or fabrication performance. ConstructorBots retains fabrication and operational lifecycle ownership. The fixture contract is documented in [MATERIAL_PROPERTY_PROFILE_PAGES_FIXTURE.md](materials/MATERIAL_PROPERTY_PROFILE_PAGES_FIXTURE.md).
 
 **Next gate:** verify the Pages workflow and browser behavior, then ask StoryBuilder to project this destination into its canonical scene/beat contract. No new narrative schema, merge, release, package publication, or deployment is authorized.
+
+## 2026-12-13 — StoryBuilder / Physics Observatory authored arrival
+
+**Status:** cross-repository authoring handoff opened; canonical consumer contract is available in StoryBuilder development. No Physics-side narrative schema or canonical beat data has been introduced.
+
+StoryBuilder now documents the read-only `storybuilder.authored-scene-beat.v1` manifest, stable scene/revision/beat identities, authored ordering and intent, optional timing, text alternatives, media revision/rights provenance, deterministic export, and the distinction between authored beats and canonical world events. Its contract explicitly leaves local scene composition, input, simulation, presentation timing, animation, and playback to the consuming repository.
+
+Physics' current five-beat, 30-second silent Observatory arrival remains a local presentation sequence in `site/cinematic-sequence.js`; it is not canonical authored StoryBuilder content. Its progression is arrival, physical purpose, Workshop authority boundaries, inspectable evidence, and visitor handoff. The cinematic labels the planetary cutaway as conceptual artwork and points scientific claims back to Physics-owned models and records.
+
+A focused StoryBuilder handoff is now tracked in [StoryBuilder issue #51](https://github.com/TrentBest/StoryBuilder/issues/51). It requests a distinct Physics Observatory scene authored against the existing v1 contract, with proposed/review status, accessible text alternatives, and no unsupported scientific observations, event IDs, numerical results, or unapproved media references. The separate Singularity Laboratories seven-beat proposal is not being repurposed as Physics story content.
+
+**Consumer plan:** once StoryBuilder supplies the reviewed manifest, Physics will pin its exact bytes and digest, validate it against StoryBuilder's v1 schema, and map beat identity/order/intent into the existing cinematic presentation. Physics retains local camera, controls, skip/replay, reduced-motion behavior, and navigation. Physics retains sole authority over scientific models, measurements, run records, and evidence provenance.
+
+**Current verification:** Physics Pages artifact build [run #49078667560](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/49078667560) passed on source commit `6e9ddc2c4b5ba6d207a4ea70b41b07ba2dca3561`; this is artifact validation, not browser/device acceptance or deployment. The latest Physics Build and Tests run on that source revision also passed. The Sith policy remains blocked by the additional `adp/development-capability-evidence` branch and its open draft PR #64; both remain untouched for owner-controlled reconciliation.
+
+No merge, release, package publication, branch deletion, or Pages deployment is authorized by this handoff.
