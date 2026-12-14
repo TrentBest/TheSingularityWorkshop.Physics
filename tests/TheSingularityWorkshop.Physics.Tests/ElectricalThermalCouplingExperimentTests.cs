@@ -28,6 +28,12 @@ public sealed class ElectricalThermalCouplingExperimentTests
             Is.EqualTo(result.ElectricalEnergyJoules).Within(1e-12));
         Assert.That(result.FinalThermalState.TemperatureKelvin, Is.EqualTo(300.12d).Within(1e-10));
         Assert.That(result.InitialThermalState, Is.EqualTo(initial));
+
+        var thermalBalance = ElectricalThermalCouplingExperiment.ObserveThermalBodyEnergyBalance(result);
+        Assert.That(thermalBalance.SuppliedEnergyJoules, Is.EqualTo(120d).Within(1e-12));
+        Assert.That(thermalBalance.StoredEnergyChangeJoules, Is.EqualTo(120d).Within(1e-10));
+        Assert.That(thermalBalance.ResidualJoules, Is.EqualTo(0d).Within(1e-9));
+        Assert.That(thermalBalance.IsBalanced, Is.True);
     }
 
     [Test]
@@ -41,6 +47,10 @@ public sealed class ElectricalThermalCouplingExperimentTests
         Assert.That(result.ThermalEnergyTransferJoules, Is.Zero);
         Assert.That(result.FinalThermalState, Is.EqualTo(initial));
         Assert.That(result.EnergyNotTransferredToThermalBodyJoules, Is.EqualTo(240d).Within(1e-12));
+
+        var thermalBalance = ElectricalThermalCouplingExperiment.ObserveThermalBodyEnergyBalance(result);
+        Assert.That(thermalBalance.ResidualJoules, Is.Zero);
+        Assert.That(thermalBalance.IsBalanced, Is.True);
     }
 
     [Test]
