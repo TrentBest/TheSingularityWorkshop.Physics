@@ -47,3 +47,8 @@ The separate 5205 movement-response provider achieves clear translations in full
 ## Swept-AABB single-plane tangential slide
 
 Bundle 5206 (physics.kinematics.swept-aabb-slide.v1) exposes one bounded static-world movement response: a unique first impact may be followed by one separately queried, collision-free tangential continuation. It preserves both query observations and requested-versus-achieved displacement. A secondary impact is explicitly unsupported and reports only the safe first-contact segment. It does not resolve corners, multi-contact, grounding, depenetration, or general character movement. See docs/SWEPT_AABB_SINGLE_PLANE_SLIDE_RESPONSE.md.
+
+
+## Static AABB support observation
+
+Bundle 5207 (`physics.support.swept-aabb-top-face.v1`) observes the nearest coplanar static AABB top faces beneath an axis-aligned visitor proxy. It requires positive-area X/Z footprint overlap and a nonnegative vertical gap within the caller-supplied maximum separation; positive-volume initial overlap is unsupported. This is geometric support evidence, not a dynamic grounded-state solution. See `docs/SWEPT_AABB_SUPPORT_OBSERVATION.md` and the [Support Observation Lab](site/support-observation-lab.html).
