@@ -2,21 +2,31 @@ using TheSingularityWorkshop.Physics.Spatial;
 
 namespace TheSingularityWorkshop.Physics.Collision;
 
+/// <summary>Classification of a bounded swept-AABB movement response.</summary>
 public enum SweptAabbMovementStatus
 {
+    /// <summary>The requested translation is clear and is fully achieved.</summary>
     Completed,
+    /// <summary>A single unambiguous impact plane truncates the requested translation.</summary>
     StoppedAtImpact,
+    /// <summary>The visitor begins overlapped; this response does not depenetrate.</summary>
     UnsupportedInitialOverlap,
+    /// <summary>Multiple simultaneous constraints or an ambiguous normal prevent a unique response.</summary>
     UnsupportedAmbiguousImpact
 }
 
 /// <summary>Immutable requested-versus-achieved result for one bounded AABB translation.</summary>
 public sealed class SweptAabbMovementResult
 {
+    /// <summary>Gets the movement classification.</summary>
     public SweptAabbMovementStatus Status { get; }
+    /// <summary>Gets the caller's requested world-frame displacement in metres.</summary>
     public Vector3d RequestedDisplacement { get; }
+    /// <summary>Gets the displacement achieved by this response in metres.</summary>
     public Vector3d AchievedDisplacement { get; }
+    /// <summary>Gets the collision query evidence used to produce this response.</summary>
     public SweptAabbQueryResult CollisionEvidence { get; }
+    /// <summary>True when the requested movement was resolved within this model's declared scope.</summary>
     public bool IsSupported => Status is SweptAabbMovementStatus.Completed or SweptAabbMovementStatus.StoppedAtImpact;
 
     internal SweptAabbMovementResult(
