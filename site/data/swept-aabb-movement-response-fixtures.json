@@ -1,16 +1,308 @@
 {
-  "modelId":"physics.kinematics.swept-aabb-stop.v1",
-  "bundleId":5205,
-  "providerId":"physics.kinematics.swept-aabb-stop.v1",
-  "fixtureKind":"checked-in-reference-fixtures-mirrored-from-Physics-tests",
-  "execution":"The browser renders committed expected outcomes; it does not execute the .NET Physics provider or calculate new movement responses.",
-  "coordinateFrame":"World-frame metres; SVG is an orthographic X/Y projection.",
-  "visitorOrigin":[0,0],
-  "cases":[
-    {"id":"clear","title":"Clear transit","subtitle":"No obstacle intersects the requested translation.","requestedDisplacement":[3,0,0],"achievedDisplacement":[3,0,0],"timeOfImpact":null,"contactIds":[],"obstacles":[{"id":"distant-wall","min":[6,2],"max":[7,4]}],"status":"Completed","explanation":"The query returns Clear. The response preserves the exact requested displacement."},
-    {"id":"single-impact","title":"Single-plane impact","subtitle":"A unique wall contact truncates movement at the earliest time of impact.","requestedDisplacement":[10,0,0],"achievedDisplacement":[4,0,0],"timeOfImpact":0.4,"contactIds":["west-bulkhead"],"obstacles":[{"id":"west-bulkhead","min":[5,-2],"max":[6,3]}],"status":"StoppedAtImpact","explanation":"One obstacle and one unambiguous entry normal permit a bounded stop-at-first-contact response. Achieved displacement is the request multiplied by 0.4."},
-    {"id":"initial-overlap","title":"Initial overlap","subtitle":"The visitor begins inside a static obstacle.","requestedDisplacement":[1,0,0],"achievedDisplacement":[0,0,0],"timeOfImpact":null,"contactIds":["overlap-volume"],"obstacles":[{"id":"overlap-volume","min":[0.5,0],"max":[2,2]}],"status":"UnsupportedInitialOverlap","explanation":"The model does not invent a depenetration vector. It reports the unsupported case and achieves zero displacement."},
-    {"id":"corner","title":"Ambiguous corner","subtitle":"Two slab entry times tie at one corner.","requestedDisplacement":[10,10,0],"achievedDisplacement":[0,0,0],"timeOfImpact":0.4,"contactIds":["orthogonal-corner"],"obstacles":[{"id":"orthogonal-corner","min":[5,5],"max":[6,6]}],"status":"UnsupportedAmbiguousImpact","explanation":"Collision evidence has no unique normal. The response refuses to choose one or invent a slide direction."},
-    {"id":"simultaneous","title":"Simultaneous constraints","subtitle":"Two obstacle identities tie at the same earliest impact time.","requestedDisplacement":[10,0,0],"achievedDisplacement":[0,0,0],"timeOfImpact":0.4,"contactIds":["a-wall","b-wall"],"obstacles":[{"id":"a-wall","min":[5,-2],"max":[6,3]},{"id":"b-wall","min":[5,-3],"max":[6,4]}],"status":"UnsupportedAmbiguousImpact","explanation":"Multiple earliest obstacle constraints are rejected even when their normals appear parallel. A multi-contact policy needs its own tested contract."}
+  "modelId": "physics.kinematics.swept-aabb-slide.v1",
+  "bundleId": 5206,
+  "providerId": "physics.kinematics.swept-aabb-slide.v1",
+  "fixtureKind": "checked-in-reference-fixtures-mirrored-from-Physics-tests",
+  "execution": "The browser renders committed expected outcomes; it does not execute the .NET Physics provider or calculate new movement responses.",
+  "coordinateFrame": "World-frame metres; SVG is an orthographic X/Y projection.",
+  "visitorOrigin": [
+    0,
+    0
+  ],
+  "cases": [
+    {
+      "id": "clear",
+      "title": "Clear transit",
+      "subtitle": "No obstacle intersects the requested translation.",
+      "requestedDisplacement": [
+        3,
+        0,
+        0
+      ],
+      "achievedDisplacement": [
+        3,
+        0,
+        0
+      ],
+      "timeOfImpact": null,
+      "contactIds": [],
+      "obstacles": [
+        {
+          "id": "distant-wall",
+          "min": [
+            6,
+            2
+          ],
+          "max": [
+            7,
+            4
+          ]
+        }
+      ],
+      "status": "Completed",
+      "explanation": "The query returns Clear. The response preserves the exact requested displacement."
+    },
+    {
+      "id": "single-impact",
+      "title": "Single-plane impact",
+      "subtitle": "A unique wall contact truncates movement at the earliest time of impact.",
+      "requestedDisplacement": [
+        10,
+        0,
+        0
+      ],
+      "achievedDisplacement": [
+        4,
+        0,
+        0
+      ],
+      "timeOfImpact": 0.4,
+      "contactIds": [
+        "west-bulkhead"
+      ],
+      "obstacles": [
+        {
+          "id": "west-bulkhead",
+          "min": [
+            5,
+            -2
+          ],
+          "max": [
+            6,
+            3
+          ]
+        }
+      ],
+      "status": "StoppedAtImpact",
+      "explanation": "One obstacle and one unambiguous entry normal permit a bounded stop-at-first-contact response. Achieved displacement is the request multiplied by 0.4."
+    },
+    {
+      "id": "initial-overlap",
+      "title": "Initial overlap",
+      "subtitle": "The visitor begins inside a static obstacle.",
+      "requestedDisplacement": [
+        1,
+        0,
+        0
+      ],
+      "achievedDisplacement": [
+        0,
+        0,
+        0
+      ],
+      "timeOfImpact": null,
+      "contactIds": [
+        "overlap-volume"
+      ],
+      "obstacles": [
+        {
+          "id": "overlap-volume",
+          "min": [
+            0.5,
+            0
+          ],
+          "max": [
+            2,
+            2
+          ]
+        }
+      ],
+      "status": "UnsupportedInitialOverlap",
+      "explanation": "The model does not invent a depenetration vector. It reports the unsupported case and achieves zero displacement."
+    },
+    {
+      "id": "corner",
+      "title": "Ambiguous corner",
+      "subtitle": "Two slab entry times tie at one corner.",
+      "requestedDisplacement": [
+        10,
+        10,
+        0
+      ],
+      "achievedDisplacement": [
+        0,
+        0,
+        0
+      ],
+      "timeOfImpact": 0.4,
+      "contactIds": [
+        "orthogonal-corner"
+      ],
+      "obstacles": [
+        {
+          "id": "orthogonal-corner",
+          "min": [
+            5,
+            5
+          ],
+          "max": [
+            6,
+            6
+          ]
+        }
+      ],
+      "status": "UnsupportedAmbiguousImpact",
+      "explanation": "Collision evidence has no unique normal. The response refuses to choose one or invent a slide direction."
+    },
+    {
+      "id": "simultaneous",
+      "title": "Simultaneous constraints",
+      "subtitle": "Two obstacle identities tie at the same earliest impact time.",
+      "requestedDisplacement": [
+        10,
+        0,
+        0
+      ],
+      "achievedDisplacement": [
+        0,
+        0,
+        0
+      ],
+      "timeOfImpact": 0.4,
+      "contactIds": [
+        "a-wall",
+        "b-wall"
+      ],
+      "obstacles": [
+        {
+          "id": "a-wall",
+          "min": [
+            5,
+            -2
+          ],
+          "max": [
+            6,
+            3
+          ]
+        },
+        {
+          "id": "b-wall",
+          "min": [
+            5,
+            -3
+          ],
+          "max": [
+            6,
+            4
+          ]
+        }
+      ],
+      "status": "UnsupportedAmbiguousImpact",
+      "explanation": "Multiple earliest obstacle constraints are rejected even when their normals appear parallel. A multi-contact policy needs its own tested contract."
+    },
+    {
+      "id": "single-plane-slide",
+      "title": "Single-plane slide",
+      "subtitle": "One wall impact removes only inward normal motion; a second query clears the tangent leg.",
+      "requestedDisplacement": [
+        10,
+        4,
+        0
+      ],
+      "achievedDisplacement": [
+        4,
+        4,
+        0
+      ],
+      "timeOfImpact": 0.4,
+      "contactIds": [
+        "west-bulkhead"
+      ],
+      "obstacles": [
+        {
+          "id": "west-bulkhead",
+          "min": [
+            5,
+            -10
+          ],
+          "max": [
+            6,
+            10
+          ]
+        }
+      ],
+      "status": "SlidAlongSinglePlane",
+      "explanation": "The first segment reaches the wall at TOI 0.4. The remaining tangential displacement is independently queried against other obstacles and is clear, so the visitor preserves the full tangent remainder."
+    },
+    {
+      "id": "secondary-impact",
+      "title": "Secondary impact",
+      "subtitle": "A second obstacle blocks the tangent continuation; only the first-contact segment is achieved.",
+      "requestedDisplacement": [
+        10,
+        4,
+        0
+      ],
+      "achievedDisplacement": [
+        4,
+        1.6,
+        0
+      ],
+      "timeOfImpact": 0.4,
+      "contactIds": [
+        "west-bulkhead",
+        "cross-wall"
+      ],
+      "obstacles": [
+        {
+          "id": "west-bulkhead",
+          "min": [
+            5,
+            -10
+          ],
+          "max": [
+            6,
+            10
+          ]
+        },
+        {
+          "id": "cross-wall",
+          "min": [
+            4.5,
+            4
+          ],
+          "max": [
+            5.5,
+            5
+          ]
+        }
+      ],
+      "status": "UnsupportedSecondaryImpact",
+      "explanation": "The tangent leg encounters a second obstacle. The response reports that secondary evidence and returns only the safe first-contact segment; it does not claim the blocked tangent motion."
+    },
+    {
+      "id": "normal-stop",
+      "title": "Normal-only stop",
+      "subtitle": "When no tangential remainder exists, the response stops at first contact.",
+      "requestedDisplacement": [
+        10,
+        0,
+        0
+      ],
+      "achievedDisplacement": [
+        4,
+        0,
+        0
+      ],
+      "timeOfImpact": 0.4,
+      "contactIds": [
+        "west-bulkhead"
+      ],
+      "obstacles": [
+        {
+          "id": "west-bulkhead",
+          "min": [
+            5,
+            -2
+          ],
+          "max": [
+            6,
+            3
+          ]
+        }
+      ],
+      "status": "StoppedAtImpact",
+      "explanation": "The remaining displacement is entirely inward normal motion. Removing that component leaves no tangent leg, so the visitor stops at first contact."
+    }
   ]
 }
