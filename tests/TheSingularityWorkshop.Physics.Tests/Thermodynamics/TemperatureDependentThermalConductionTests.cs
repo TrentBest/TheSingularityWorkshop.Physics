@@ -77,7 +77,7 @@ public sealed class TemperatureDependentThermalConductionTests
                 CreateConductivity(),
                 contactAreaSquareMeters: 1d,
                 separationMeters: 1d,
-                durationSeconds: 100d));
+                durationSeconds: 200d));
     }
 
     [Test]
