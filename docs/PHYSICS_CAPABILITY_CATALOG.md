@@ -210,3 +210,10 @@ The [Collision Laboratory Pages exhibit](../site/collision-lab.html) visualizes 
 SweptAabbMovementResponse composes the query-only 5204 capability with a separate bounded response. Clear paths achieve the full requested displacement. A single earliest impact with one unambiguous entry normal truncates displacement at the reported time of impact and returns requested-versus-achieved evidence. Initial overlap, ambiguous corner entry, and multiple simultaneous obstacle impacts return explicit unsupported statuses and zero achieved displacement. Bundle 5205 exposes this behavior as physics.kinematics.swept-aabb-stop.v1; focused core and adapter tests cover supported and rejected cases.
 
 **Limits:** this is a stop-at-first-impact primitive, not a general character controller. It does not slide, depenetrate, ground, step, handle capsules/meshes/slopes/stairs, or resolve dynamic/multi-contact worlds. It owns no world revision, logical clock, scheduler, or actor-state commit. See SWEPT_AABB_STOP_AT_IMPACT_RESPONSE.md.
+
+
+## Static-world swept-AABB single-plane tangential slide response
+
+SweptAabbTangentialSlideResponse composes the swept query with one bounded response: after a unique unambiguous first impact, it removes only the inward normal component of the remaining translation and performs a second swept query for the tangent leg against all other obstacles. It reports a completed slide only when that continuation is clear. A secondary impact is explicitly unsupported and returns only the safe first-contact segment as achieved. Bundle 5206 exposes physics.kinematics.swept-aabb-slide.v1 through a typed adapter.
+
+**Limits:** this does not solve corners, multiple impact planes, initial overlap, grounding/support, steps/ramps/stairs, capsules/meshes, dynamic obstacles, or authoritative host commits. See SWEPT_AABB_SINGLE_PLANE_SLIDE_RESPONSE.md.
