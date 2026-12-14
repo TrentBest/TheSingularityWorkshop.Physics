@@ -118,6 +118,19 @@ public sealed class StaticAabbSupportStabilityQueryTests
         });
     }
 
+
+    [Test]
+    public void PositiveGapCannotCarryAStaticSupportReaction()
+    {
+        var separatedFloor = Obstacle("floor", -1, -1, -1, 3, 0.99, 3);
+        var result = StaticAabbSupportStabilityQuery.Observe(
+            Visitor, new Vector3d(1, 2, 1), [separatedFloor]);
+
+        Assert.That(result.Status, Is.EqualTo(StaticAabbSupportStabilityStatus.UnsupportedNoSupport));
+        Assert.That(result.SupportPolygonVertices, Is.Empty);
+        Assert.That(result.SupportAreaRatio, Is.EqualTo(0d));
+    }
+
     [Test]
     public void InvalidBoundaryToleranceAndDuplicateIdentitiesAreRejected()
     {
