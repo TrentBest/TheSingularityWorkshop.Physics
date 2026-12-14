@@ -23,6 +23,6 @@ This is not a complete grounding or character-controller solution. It does not e
 
 ## Validation
 
-Focused tests cover exact floor contact, a caller-bounded positive gap, a gap outside tolerance, footprint edge-only contact, adjacent coplanar surfaces, nearest-height selection, initial overlap, invalid tolerance, and duplicate identities. MicroBundle 5207 exposes the same core observation through the typed provider physics.support.swept-aabb-top-face.v1.
+Focused tests cover exact floor contact, a caller-bounded positive gap, a gap outside tolerance, footprint edge-only contact, adjacent coplanar surfaces, nearest-height selection, the 1e-9 m near-equal-height tie boundary, initial overlap, invalid tolerance, and duplicate identities. MicroBundle 5207 exposes the same core observation through the typed provider physics.support.swept-aabb-top-face.v1.
 
 The Pages exhibits remain committed reference-fixture views. This capability is not presented as a live browser-side Physics runtime.
