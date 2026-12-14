@@ -40,7 +40,7 @@ python3 tools/render_thermal_conduction.py /tmp/thermal-conduction.actual.json /
 
 CI regenerates the JSON from the C# primitive, compares it with the committed fixture, renders the SVG from the generated record, and compares the output to this checked-in image.
 
-## Assumptions and limits
+## Energy-balance audit\n\nFor this declared case, the first body changes by −500 J and the second by +500 J. The pair's total reference-relative sensible energy remains 103,700 J, giving a 0 J residual within the 1e-9 J default absolute tolerance. The diagnostic keeps both signed body changes visible so that the internal transfer cannot be mistaken for an external energy source or sink.\n\n## Assumptions and limits
 
 - Each body is represented by one uniform temperature and constant specific heat capacity.
 - Conductivity, effective area, and path length are declared constants for the interval.
@@ -52,7 +52,7 @@ CI regenerates the JSON from the C# primitive, compares it with the committed fi
 
 - [Thermal conduction implementation](../../Physics/Thermodynamics/ThermalConduction.cs)
 - [Material property definition](../../Physics/Materials/MaterialPropertyDefinition.cs)
-- [Focused tests](../../tests/TheSingularityWorkshop.Physics.Tests/Thermodynamics/ThermalConductionTests.cs)
+- [Focused tests, including closed-pair balance audit](../../tests/TheSingularityWorkshop.Physics.Tests/Thermodynamics/ThermalConductionTests.cs)
 - [Run-record generator](../../tools/ThermalConductionRunRecordGenerator/Program.cs)
 - [SVG renderer](../../tools/render_thermal_conduction.py)
 - [Physics capability catalog](../PHYSICS_CAPABILITY_CATALOG.md)
