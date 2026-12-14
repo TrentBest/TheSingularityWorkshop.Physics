@@ -103,7 +103,8 @@
       "Disjoint pads may jointly support a centre of mass within their convex hull.",
       "Overlapping patches are counted once in rectangle-union area.",
       "Boundary tolerance is applied as a distance in metres.",
-      "Initial overlap and missing support remain explicit unsupported outcomes."
+      "Initial overlap and missing support remain explicit unsupported outcomes.",
+      "A positive vertical gap is rejected because separated surfaces cannot carry a static support reaction."
     ]
   },
   "education": {
