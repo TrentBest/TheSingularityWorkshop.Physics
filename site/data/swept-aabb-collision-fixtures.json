@@ -300,6 +300,47 @@
           0
         ]
       }
+    },
+    {
+      "id": "touch-tangent",
+      "title": "Touching, moving parallel",
+      "subtitle": "A visitor already touching the wall may continue parallel to its face without a false time-zero impact.",
+      "displacement": [
+        0,
+        2,
+        0
+      ],
+      "obstacles": [
+        {
+          "id": "touching-wall",
+          "min": [
+            1,
+            -2,
+            -2
+          ],
+          "max": [
+            2,
+            3,
+            3
+          ]
+        }
+      ],
+      "status": "Clear",
+      "toi": null,
+      "impacts": [],
+      "overlaps": [],
+      "scene": {
+        "visitorStart": [
+          0,
+          0,
+          0
+        ],
+        "visitorEnd": [
+          0,
+          2,
+          0
+        ]
+      }
     }
   ]
 }
