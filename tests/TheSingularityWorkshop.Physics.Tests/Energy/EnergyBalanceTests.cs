@@ -43,8 +43,10 @@ public sealed class EnergyBalanceTests
     [Test]
     public void Observe_IsDeterministicForIdenticalInputs()
     {
-        Assert.That(EnergyBalance.Observe(250d, 40d, 100d, 310d),
-            Is.EqualTo(EnergyBalance.Observe(250d, 40d, 100d, 310d)));
+        var first = EnergyBalance.Observe(250d, 40d, 100d, 310d);
+        var second = EnergyBalance.Observe(250d, 40d, 100d, 310d);
+
+        Assert.That(second, Is.EqualTo(first));
     }
 
     [Test]
