@@ -68,9 +68,10 @@ See [Prescribed Kinematic Motion](PRESCRIBED_KINEMATIC_MOTION.md) and [Consumer-
 - [x] Add a bounded one-plane tangential slide: preserve the first-contact segment, project the remaining displacement onto that plane, and accept the tangent leg only after a second swept query proves it clear of other obstacles (MicroBundle 5206).
 - [x] Add nearest coplanar static AABB top-face support observation with positive-area footprint overlap and caller-bounded vertical separation (MicroBundle 5207).
 - [x] Add static support-polygon stability using the convex hull of clipped support patches, vertical centre-of-mass projection, and non-double-counted union area (MicroBundle 5208).
+- [ ] Review the proposed exact-contact, revision/tick/velocity/gravity-aware instantaneous grounding observation contract ([proposal](INSTANTANEOUS_GROUNDING_OBSERVATION.md)); implementation is intentionally gated on review.
 - [ ] Connect the response to a production host with caller-owned world-revision and logical-time commit semantics.
 
-See [Swept-AABB Stop-at-Impact Movement Response](SWEPT_AABB_STOP_AT_IMPACT_RESPONSE.md) and [Swept-AABB Single-Plane Tangential Slide Response](SWEPT_AABB_SINGLE_PLANE_SLIDE_RESPONSE.md). This remains a bounded movement response, not a general character controller and not a collision-aware prescribed-trajectory host integration. Multi-plane/corner resolution, dynamic grounding state, frictional/dynamic balance, narrow gaps, step/ramp semantics, and production host commits remain open. Bundle 5208 establishes only static equilibrium feasibility under vertical gravity.
+See [Swept-AABB Stop-at-Impact Movement Response](SWEPT_AABB_STOP_AT_IMPACT_RESPONSE.md) and [Swept-AABB Single-Plane Tangential Slide Response](SWEPT_AABB_SINGLE_PLANE_SLIDE_RESPONSE.md). This remains a bounded movement response, not a general character controller and not a collision-aware prescribed-trajectory host integration. Multi-plane/corner resolution, dynamic grounding state, frictional/dynamic balance, narrow gaps, step/ramp semantics, and production host commits remain open. Bundle 5208 establishes only static equilibrium feasibility under vertical gravity. The linked instantaneous-grounding document is a proposal for review, not an implemented capability.
 
 ## Stage 1.75 — Articulated mechanics integration
 
