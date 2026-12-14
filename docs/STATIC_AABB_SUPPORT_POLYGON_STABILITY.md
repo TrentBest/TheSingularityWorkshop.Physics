@@ -14,7 +14,7 @@ Inputs are:
 - uniquely identified static AABB obstacles; and
 - a distance tolerance in metres for projection-on-boundary classification.
 
-Unlike the 5207 proximity observation, this query requires actual top-face contact (zero geometric gap). A separated surface cannot carry a static support reaction.
+Unlike the 5207 proximity observation, this query requires actual top-face contact (zero geometric gap) for every patch included in the support polygon. The 5207 query groups near-equal heights within a 1e-9 m tie tolerance; 5208 explicitly filters those candidates back to exact zero-gap contact before calculating area or the hull. A separated surface cannot carry a static support reaction.
 
 World Y is vertical; X/Z form the support plane. The query first reuses bundle 5207 to select the nearest eligible coplanar top faces. It clips each selected support rectangle to the visitor's X/Z footprint.
 
