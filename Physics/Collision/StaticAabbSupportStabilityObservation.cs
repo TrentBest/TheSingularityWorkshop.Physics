@@ -10,7 +10,7 @@ public enum StaticAabbSupportStabilityStatus
     StableUnderVerticalGravity,
     /// <summary>The centre-of-mass projection lies outside the available support polygon.</summary>
     UnstableCentreOfMassOutsideSupportPolygon,
-    /// <summary>No qualifying support top face exists within the requested vertical separation.</summary>
+    /// <summary>No top face is in actual contact beneath the visitor.</summary>
     UnsupportedNoSupport,
     /// <summary>The visitor begins in positive-volume overlap with one or more obstacles.</summary>
     UnsupportedInitialOverlap
@@ -93,8 +93,7 @@ public sealed class StaticAabbSupportStabilityObservation
 /// World Y is vertical and X/Z form the support plane. The centre of mass is projected
 /// vertically onto the nearest support plane. Static vertical-load equilibrium is possible
 /// when that projection lies within the convex hull of the clipped support patches.
-/// Support area is the exact rectangle-union area for the supplied binary64 coordinates,
-/// subject to ordinary floating-point arithmetic. This model does not solve pressure
+/// Support area is computed as a deterministic rectangle union using ordinary floating-point arithmetic. This model does not solve pressure
 /// distributions, friction, lateral acceleration, dynamic balance, contact impulses,
 /// moving supports, or actor state.
 /// </remarks>
@@ -106,7 +105,6 @@ public static class StaticAabbSupportStabilityQuery
     /// <param name="visitorBounds">The visitor's axis-aligned bounds in world metres.</param>
     /// <param name="centreOfMassWorldPosition">The centre of mass in the same world frame, in metres.</param>
     /// <param name="obstacles">The identified static AABB obstacle snapshot.</param>
-    /// <param name="maximumVerticalSeparationMetres">Maximum accepted gap between visitor bottom and support top.</param>
     /// <param name="boundaryToleranceMetres">Distance tolerance for a centre-of-mass projection on the support-polygon boundary.</param>
     public static StaticAabbSupportStabilityObservation Observe(
         AxisAlignedBounds visitorBounds,
