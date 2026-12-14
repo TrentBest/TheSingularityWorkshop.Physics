@@ -8,7 +8,8 @@
     "World Y is vertical; X/Z define the support plane.",
     "Only nearest coplanar static AABB top faces are used.",
     "Static vertical-load equilibrium is assessed by centre-of-mass projection inside the convex support polygon.",
-    "Support area is a rectangle union; overlapping patches are counted once."
+    "Support area is a rectangle union; overlapping patches are counted once.",
+    "Bundle 5207 groups candidate heights within 1e-9 m; bundle 5208 includes only exact zero-gap contact patches in the static support polygon."
   ],
   "visitor": {
     "min": [
@@ -356,6 +357,73 @@
         ]
       ],
       "explanation": "The support geometry is unchanged, but the centre of mass has shifted outside the beam's support polygon. The signed margin is negative."
+    },
+    {
+      "id": "near-contact-excluded",
+      "title": "Near-contact patch excluded",
+      "centreOfMass": [
+        1.75,
+        2,
+        1
+      ],
+      "obstacles": [
+        {
+          "id": "contact",
+          "min": [
+            0,
+            -1,
+            0
+          ],
+          "max": [
+            0.5,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "near-contact",
+          "min": [
+            1.5,
+            -1,
+            0
+          ],
+          "max": [
+            2,
+            0.9999999995,
+            2
+          ]
+        }
+      ],
+      "status": "UnstableCentreOfMassOutsideSupportPolygon",
+      "supportingObstacleIds": [
+        "contact"
+      ],
+      "excludedObstacleIds": [
+        "near-contact"
+      ],
+      "supportAreaSquareMetres": 1,
+      "visitorFootprintAreaSquareMetres": 4,
+      "supportAreaRatio": 0.25,
+      "signedMarginMetres": -1.25,
+      "polygon": [
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          0
+        ],
+        [
+          0.5,
+          2
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "explanation": "The right-hand patch is only 0.5 nanometres below the visitor. Although 5207 groups its height within the 1 nm geometric tie tolerance, 5208 excludes it because it is not in exact contact. The centre-of-mass projection therefore lies 1.25 metres outside the actual support polygon."
     }
   ]
 }
