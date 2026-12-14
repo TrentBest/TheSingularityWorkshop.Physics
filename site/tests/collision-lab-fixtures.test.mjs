@@ -14,9 +14,9 @@ test("collision laboratory fixture identifies the tested Physics microbundle", (
   assert.equal(fixture.provenance.execution.includes("does not execute"), true);
 });
 
-test("collision laboratory contains all six deterministic boundary cases", () => {
+test("collision laboratory contains all seven deterministic boundary cases", () => {
   const ids = fixture.cases.map(item => item.id);
-  assert.deepEqual(ids, ["clear", "impact", "overlap", "corner", "touch-away", "touch-into"]);
+  assert.deepEqual(ids, ["clear", "impact", "overlap", "corner", "touch-away", "touch-into", "touch-tangent"]);
   assert.equal(new Set(ids).size, ids.length);
 });
 
@@ -50,4 +50,12 @@ test("initial overlap and touching direction remain distinct outcomes", () => {
   assert.equal(away.status, "Clear");
   assert.equal(inward.status, "Impact");
   assert.equal(inward.toi, 0);
+});
+
+test("touching-face parallel movement remains clear",()=>{
+ const item=fixture.cases.find(candidate=>candidate.id==="touch-tangent");
+ assert.equal(item.status,"Clear");
+ assert.equal(item.toi,null);
+ assert.deepEqual(item.impacts,[]);
+ assert.deepEqual(item.scene.visitorEnd,[0,2,0]);
 });
