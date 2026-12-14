@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "1.0",
+  "bundle": {
+    "id": 5206,
+    "version": "0.1.0-alpha.1",
+    "name": "Swept AABB Single-Plane Tangential Slide Response",
+    "providerIds": ["physics.kinematics.swept-aabb-slide.v1"]
+  },
+  "ontology": {
+    "domain": "physics",
+    "branch": "mechanics",
+    "subdomain": "kinematic-collision-response",
+    "concepts": ["requested versus achieved displacement", "first-contact evidence", "single-plane tangential projection", "explicit unsupported secondary impact", "explicit unsupported corner and initial overlap"]
+  },
+  "capability": {
+    "id": "physics.kinematics.swept-aabb-slide.v1",
+    "summary": "Resolves one AABB translation with at most one unique static obstacle impact plane and one separately queried collision-free tangential continuation.",
+    "kind": "model",
+    "inputs": ["visitor AABB in world-frame metres", "requested linear displacement in metres", "uniquely identified static AABB obstacles"],
+    "outputs": ["completed, slid-along-single-plane, stopped-at-impact, or explicit unsupported status", "requested and achieved displacement", "initial and tangential collision query evidence"]
+  },
+  "model": {
+    "name": "One-plane swept-AABB tangential slide",
+    "formulation": "Query the requested translation. On one unique unambiguous impact, preserve the first-contact segment, remove the inward component of the remaining displacement, and query that tangent leg against all other obstacles. Complete only if the tangent query is clear. A secondary impact returns unsupported and preserves only the safe first-contact segment.",
+    "assumptions": ["Visitor and obstacles are axis-aligned boxes.", "Obstacles remain static during the caller-defined interval.", "Bounds and displacement are world-frame metres.", "Obstacle identities are unique within the supplied snapshot.", "At most one impact plane is resolved; the contacted convex AABB is excluded from its own tangent continuation query."],
+    "exclusions": ["Multiple impact planes or iterative corner resolution", "Initial-overlap depenetration", "Second obstacle impact response", "Grounding/support classification", "Step, ramp, stair, capsule, mesh, or rotated-box semantics", "Dynamic/deforming obstacles", "Force, friction, impulse, or rigid-body response", "World revision, logical clock, actor-state mutation, or scheduling"],
+    "units": ["position and bounds: metre (m)", "requested and achieved displacement: metre (m)", "time of impact: normalized fraction"],
+    "timeModel": "Stateless response over one caller-defined interval.",
+    "validity": ["Clear paths achieve the request.", "One unambiguous first impact may be followed by one collision-free tangent leg.", "Any secondary collision is explicitly unsupported and returns only the first-contact segment as achieved.", "Initial overlap and ambiguous first impacts are unsupported."]
+  },
+  "execution": {
+    "mode": "stateless-call",
+    "deterministic": true,
+    "ownsSimulationLoop": false,
+    "hostResponsibilities": ["Supply a consistent visitor proxy and obstacle snapshot.", "Choose requested movement and logical interval.", "Commit only the returned achieved displacement under caller-owned world-revision policy.", "Handle unsupported status without assuming additional collision resolution."]
+  },
+  "evidence": {
+    "status": "implemented",
+    "sourceFiles": ["Physics/Collision/SweptAabbCollisionQuery.cs", "Physics/Collision/SweptAabbTangentialSlideResponse.cs", "Physics/MicroBundles/Collision/SweptAabbTangentialSlideResponseMicroBundle.cs"],
+    "testFiles": ["tests/TheSingularityWorkshop.Physics.Tests/Collision/SweptAabbTangentialSlideResponseTests.cs", "tests/MicroBundles/Collision/SweptAabbTangentialSlideResponseMicroBundleTests.cs"],
+    "validation": ["Clear path preserves the full request.", "A single wall impact followed by a clear tangent leg preserves the tangential remainder.", "A secondary obstacle impact is unsupported and preserves only the safe first-contact segment.", "Initial overlap and ambiguous corner entry remain unsupported.", "Pure normal motion stops at first contact.", "The typed provider delegates to the core response."]
+  },
+  "education": {
+    "theoryFiles": ["docs/SWEPT_AABB_SINGLE_PLANE_SLIDE_RESPONSE.md", "docs/INHABITED_WORLD_COLLISION_SOURCE_AUDIT.md"],
+    "experimentFiles": [],
+    "learningObjectives": ["Distinguish normal and tangential displacement at first contact.", "Explain why a second collision query is required before accepting tangential continuation.", "Recognize secondary impacts and multi-plane corners as explicit unsupported outcomes."]
+  }
+}
