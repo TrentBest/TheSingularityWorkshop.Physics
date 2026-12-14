@@ -28,7 +28,6 @@
       "visitor AABB in world-frame metres with Y vertical",
       "centre-of-mass world position in metres",
       "uniquely identified static AABB obstacles",
-      "maximum vertical separation in metres",
       "boundary distance tolerance in metres"
     ],
     "outputs": [
