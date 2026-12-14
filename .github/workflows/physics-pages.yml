@@ -88,6 +88,7 @@ jobs:
           node --check site/power-records.js
           node --check site/collision-lab.js
           node --check site/movement-response-lab.js
+          node --check site/support-observation-lab.js
 
       - name: Test navigation FSM routes, transitions, and collision lab fixtures
         run: node --test site/tests/*.test.mjs
@@ -217,6 +218,10 @@ jobs:
           test -s site/movement-response-lab.html
           test -s site/movement-response-lab.css
           test -s site/movement-response-lab.js
+          test -s site/support-observation-lab.html
+          test -s site/support-observation-lab.css
+          test -s site/support-observation-lab.js
+          test -s site/data/swept-aabb-support-observation-fixtures.json
           test -s site/data/swept-aabb-movement-response-fixtures.json
           test -s site/collision-lab.css
           test -s site/collision-lab.js
@@ -254,6 +259,8 @@ jobs:
           test -s tools/GeologicalRevisionDiffFixtureGenerator/Program.cs
           grep -q 'type="module" src="./app.js"' site/index.html
           grep -q 'href="./collision-lab.html"' site/index.html
+          grep -q 'href="./support-observation-lab.html"' site/index.html
+          grep -q 'type="module" src="./support-observation-lab.js"' site/support-observation-lab.html
           grep -q 'type="module" src="./collision-lab.js"' site/collision-lab.html
           grep -q 'href="./observatory.css"' site/observatory.html
           grep -q 'type="module" src="./observatory.js"' site/observatory.html
