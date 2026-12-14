@@ -58,6 +58,17 @@ The scheduling contract is documented in [Process-group scheduling](PROCESS_GROU
 
 See [Prescribed Kinematic Motion](PRESCRIBED_KINEMATIC_MOTION.md) and [Consumer-Driven Physics Roadmap](CONSUMER_DRIVEN_PHYSICS_ROADMAP.md). This capability prescribes root motion; it is not force-driven dynamics, gait, balance, contact, collision avoidance, or obstacle response.
 
+## Stage 1.65 — Static-world swept-AABB movement response
+
+- [x] Compose the continuous swept-AABB query with a separate stop-at-first-impact response for one axis-aligned visitor proxy against immutable static AABB obstacles.
+- [x] Preserve requested-versus-achieved displacement and underlying collision evidence.
+- [x] Return explicit unsupported outcomes for initial overlap, ambiguous corner normals, and simultaneous obstacle constraints rather than inventing depenetration or slide policy.
+- [x] Expose the bounded response through typed MicroBundle 5205 and a deterministic Pages reference-fixture exhibit.
+- [ ] Add independently tested tangential sliding, multi-contact/corner policy, support/grounding, narrow-gap, and step/ramp semantics.
+- [ ] Connect the response to a production host with caller-owned world-revision and logical-time commit semantics.
+
+See [Swept-AABB Stop-at-Impact Movement Response](SWEPT_AABB_STOP_AT_IMPACT_RESPONSE.md). This is a bounded movement response, not a general character controller and not a collision-aware prescribed-trajectory host integration.
+
 ## Stage 1.75 — Articulated mechanics integration
 
 - [x] Define the proposed Physics-to-controller contract for achieved state, contact observations, constraint loads, structural failure, and topology ownership ([articulated mechanics contract](ARTICULATED_MECHANICS_CONTRACT.md)).
