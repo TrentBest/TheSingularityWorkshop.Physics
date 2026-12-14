@@ -27,6 +27,6 @@ The model does not resolve two planes, iterative corner sliding, simultaneous co
 
 ## Validation
 
-Focused tests cover clear travel, one-wall tangential continuation, a second obstacle on the tangent leg, initial overlap, ambiguous corner entry, and pure normal motion. A typed MicroBundle adapter exposes bundle 5206 as physics.kinematics.swept-aabb-slide.v1.
+Focused tests cover clear travel, one-wall tangential continuation, repeated tangential movement while already touching a wall, a second obstacle on the tangent leg, initial overlap, ambiguous corner entry, and pure normal motion. A typed MicroBundle adapter exposes bundle 5206 as physics.kinematics.swept-aabb-slide.v1.
 
 The Pages exhibit must remain a fixture viewer unless it actually invokes a supported .NET host bridge. It must not be described as a browser-side Physics solver.
