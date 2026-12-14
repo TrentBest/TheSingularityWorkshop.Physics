@@ -3,14 +3,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const fixture=JSON.parse(readFileSync(new URL("../data/swept-aabb-movement-response-fixtures.json",import.meta.url),"utf8"));
 test("movement response exhibit identifies provider and fixture-only execution",()=>{
- assert.equal(fixture.modelId,"physics.kinematics.swept-aabb-stop.v1");
- assert.equal(fixture.bundleId,5205);
+ assert.equal(fixture.modelId,"physics.kinematics.swept-aabb-slide.v1");
+ assert.equal(fixture.bundleId,5206);
  assert.equal(fixture.providerId,fixture.modelId);
  assert.match(fixture.execution,/does not execute the \.NET Physics provider/);
 });
 test("fixtures cover supported and unsupported response outcomes",()=>{
- assert.deepEqual(fixture.cases.map(x=>x.id),["clear","single-impact","initial-overlap","corner","simultaneous"]);
- assert.deepEqual(fixture.cases.map(x=>x.status),["Completed","StoppedAtImpact","UnsupportedInitialOverlap","UnsupportedAmbiguousImpact","UnsupportedAmbiguousImpact"]);
+ assert.deepEqual(fixture.cases.map(x=>x.id),["clear","single-impact","initial-overlap","corner","simultaneous","single-plane-slide","secondary-impact","normal-stop"]);
+ assert.deepEqual(fixture.cases.map(x=>x.status),["Completed","StoppedAtImpact","UnsupportedInitialOverlap","UnsupportedAmbiguousImpact","UnsupportedAmbiguousImpact","SlidAlongSinglePlane","UnsupportedSecondaryImpact","StoppedAtImpact"]);
 });
 test("single impact records requested and achieved displacement",()=>{
  const x=fixture.cases.find(x=>x.id==="single-impact");
@@ -28,4 +28,16 @@ test("exhibit declares the static fixture boundary and links its module",()=>{
  assert.match(html,/does not execute the \.NET solver/);
  assert.match(js,/swept-aabb-movement-response-fixtures\.json/);
  assert.doesNotMatch(js,/SweptAabbMovementResponse\.Resolve|SweptAabbCollisionQuery\.Query/);
+});
+
+test("single-plane slide fixture preserves a verified tangent continuation",()=>{
+ const x=fixture.cases.find(x=>x.id==="single-plane-slide");
+ assert.equal(x.timeOfImpact,0.4);
+ assert.deepEqual(x.requestedDisplacement,[10,4,0]);
+ assert.deepEqual(x.achievedDisplacement,[4,4,0]);
+});
+test("secondary impact fixture reports only the safe first-contact segment",()=>{
+ const x=fixture.cases.find(x=>x.id==="secondary-impact");
+ assert.equal(x.status,"UnsupportedSecondaryImpact");
+ assert.deepEqual(x.achievedDisplacement,[4,1.6,0]);
 });
