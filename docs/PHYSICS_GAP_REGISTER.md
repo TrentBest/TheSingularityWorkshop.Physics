@@ -105,3 +105,8 @@ The swept-AABB query is now composed with a separate SweptAabbMovementResponse p
 ## New bounded movement-response increment — single-plane tangential slide
 
 The development tree now includes bundle 5206, physics.kinematics.swept-aabb-slide.v1. It composes the 5204 swept query and 5205 stop-at-impact evidence with one new rule: preserve the first-contact segment, project only the remaining inward normal component away, and independently query the tangent continuation against other static obstacles. Only a clear second query earns SlidAlongSinglePlane. A second impact is explicitly unsupported and reports only the safe first-contact segment. Focused tests and a typed MicroBundle adapter define this narrow contract. This does not resolve multiple planes, corners, support/grounding, steps/ramps, or production host commits; those remain separate gaps. See SWEPT_AABB_SINGLE_PLANE_SLIDE_RESPONSE.md.
+
+
+## Bounded support observation increment — MicroBundle 5207
+
+`SweptAabbSupportQuery.Observe` now provides static AABB top-face support evidence using positive-area X/Z overlap, caller-bounded vertical separation, nearest-height selection, and explicit initial-overlap rejection. It does not establish a dynamic grounded state or stability. The focused core/adapter tests and six-case Support Observation Lab fixture exhibit establish only this geometric query. Dynamic grounding, centre-of-mass/support-area criteria, friction/gravity coupling, moving platforms, slope/capsule support, and authoritative host integration remain open. See [SWEPT_AABB_SUPPORT_OBSERVATION.md](SWEPT_AABB_SUPPORT_OBSERVATION.md).
