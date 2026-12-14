@@ -194,7 +194,7 @@ public static class SweptAabbCollisionQuery
             return false;
         }
 
-        if (exit <= 0d || entry > 1d || entry > exit || !double.IsFinite(entry))
+        if (exit <= 0d || entry < -TieTolerance || entry > 1d || entry > exit || !double.IsFinite(entry))
         {
             fraction = 0d;
             normal = Vector3d.Zero;
