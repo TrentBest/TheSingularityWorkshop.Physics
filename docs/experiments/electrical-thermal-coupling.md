@@ -34,7 +34,9 @@ For constant mass and specific heat capacity, the temperature rise is:
 
 `\Delta T = Q/(mc_p) = 120/(2\times500)=0.12\,\mathrm{K}`
 
-The result closes this experiment's accounting identity: transferred energy plus energy not transferred to the body equals the calculated electrical energy. **It does not** explain where the untransferred energy goes. That would require explicit models for those pathways.
+The result closes this experiment's electrical-side accounting identity: transferred energy plus energy not transferred to the body equals the calculated electrical energy. **It does not** explain where the untransferred energy goes. That would require explicit models for those pathways.
+
+The experiment also exposes `ObserveThermalBodyEnergyBalance` as a second, thermal-body-boundary audit. It compares the declared transfer into the body with the change in the body's modeled sensible energy relative to its declared reference temperature. The audit uses an interval-local zero baseline for stored-energy magnitudes; it does not reinterpret the body's reference-relative sensible energy as absolute internal energy. Its residual remains explicit and is judged with the shared energy-balance tolerance policy.
 
 ## Reproduce and verify
 
