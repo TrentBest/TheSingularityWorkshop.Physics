@@ -26,7 +26,7 @@
       <aside class="instrument-stamp"><span class="stamp-orbit">✳</span><strong>5204</strong><small>physics.collision.swept-aabb.v1</small><span class="stamp-rule"></span><small>QUERY ONLY · NO WORLD MUTATION</small></aside>
     </section>
     <section class="collision-workbench panel">
-      <div class="section-head"><div><div class="kicker">Select a physical case</div><h2>Six controlled encounters</h2></div><p>Each case corresponds to a deterministic Physics test fixture. Select one to inspect its requested translation and returned evidence.</p></div>
+      <div class="section-head"><div><div class="kicker">Select a physical case</div><h2>Seven controlled encounters</h2></div><p>Each case corresponds to a deterministic Physics test fixture. Select one to inspect its requested translation and returned evidence.</p></div>
       <div id="case-controls" class="case-controls" aria-label="Collision test cases"></div>
       <div class="lab-grid">
         <div class="scene-frame">
@@ -54,7 +54,7 @@
       </div>
     </section>
     <section class="boundary-grid">
-      <article class="boundary-card"><span class="kicker">THE MODEL</span><h2>Minkowski expansion</h2><p>Expand each static obstacle by the visitor half-extents. Then sweep the visitor centre through the expanded box using three slab intervals. The earliest valid interval entry is the time of impact.</p><div class="equation">Obstacle′ = Obstacle ⊕ (−Visitor)</div></article>
+      <article class="boundary-card"><span class="kicker">THE MODEL</span><h2>Minkowski expansion</h2><p>Expand each static obstacle by the visitor half-extents. Then sweep the visitor centre through the expanded box using three slab intervals. The earliest valid interval entry is the time of impact. A path parallel to a touching face remains clear unless it enters the obstacle.</p><div class="equation">Obstacle′ = Obstacle ⊕ (−Visitor)</div></article>
       <article class="boundary-card"><span class="kicker">THE CONTRACT</span><h2>Small capability. Clear boundary.</h2><p>This microbundle answers one question: where does a linearly translating axis-aligned box first meet a static axis-aligned obstacle? It does not move the visitor or decide what a game should do next.</p><div class="equation">Geometry → evidence → host policy</div></article>
       <article class="boundary-card"><span class="kicker">WHAT IS NOT CLAIMED</span><h2>No invented physics</h2><p>No capsule controller, sliding, depenetration, grounding, stair stepping, rotated meshes, moving obstacles, friction, or multi-contact response. A corner tie is reported as ambiguous.</p><div class="equation">Unsupported means unsupported.</div></article>
     </section>
