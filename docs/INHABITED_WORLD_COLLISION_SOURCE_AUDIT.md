@@ -97,3 +97,8 @@ No Renderer, Visualize, City, StoryBuilder, GUI, host, or game-specific dependen
 ## 7. Pages evidence exhibit
 
 The [Collision Laboratory](../site/collision-lab.html) replays six checked-in reference cases corresponding to the focused core tests: clear transit, continuous wall impact, initial overlap, ambiguous corner entry, touching while separating, and touching while moving inward. The browser draws the fixture and exposes the returned classification/TOI/normal. It does **not** execute the .NET provider, calculate new collisions, mutate world state, or provide a character controller. Treat it as an evidence exhibit until a supported host bridge exists.
+
+
+## 8. Implemented second increment: bounded stop-at-impact movement response
+
+Physics/Collision/SweptAabbMovementResponse.cs composes the 5204 query with one narrow policy. Clear motion achieves the requested displacement; a single unambiguous earliest impact truncates displacement at the contact fraction. Initial overlap, an ambiguous corner normal, or multiple tied obstacle impacts returns an explicit unsupported status and zero achieved displacement. The separate adapter is bundle 5205 / physics.kinematics.swept-aabb-stop.v1, with core and adapter tests. This is not wall sliding or a general character controller. It owns no world revision, logical time, actor state, or scheduler. See SWEPT_AABB_STOP_AT_IMPACT_RESPONSE.md.

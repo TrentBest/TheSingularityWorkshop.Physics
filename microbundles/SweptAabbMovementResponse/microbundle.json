@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0",
+  "bundle": {
+    "id": 5205,
+    "version": "0.1.0-alpha.1",
+    "name": "Swept AABB Stop-at-Impact Movement Response",
+    "providerIds": ["physics.kinematics.swept-aabb-stop.v1"]
+  },
+  "ontology": {
+    "domain": "physics",
+    "branch": "mechanics",
+    "subdomain": "kinematic-collision-response",
+    "concepts": ["requested versus achieved displacement", "continuous swept-AABB collision evidence", "single-plane stop-at-impact response", "explicit unsupported initial overlap", "explicit unsupported ambiguous constraints"]
+  },
+  "capability": {
+    "id": "physics.kinematics.swept-aabb-stop.v1",
+    "summary": "Composes the swept-AABB query with a bounded stop-at-first-impact policy for one translating axis-aligned visitor proxy against identified static axis-aligned obstacles.",
+    "kind": "model",
+    "inputs": ["visitor bounds in world-frame metres", "requested linear displacement in metres", "immutable static obstacle identities and bounds"],
+    "outputs": ["completed, stopped-at-impact, unsupported-initial-overlap, or unsupported-ambiguous-impact status", "requested displacement", "achieved displacement", "underlying collision query evidence"]
+  },
+  "model": {
+    "name": "Stop at first unambiguous swept-AABB impact",
+    "formulation": "Run the continuous swept-AABB query. Clear paths achieve the full requested displacement. Exactly one earliest impact with one unambiguous entry normal truncates displacement by the normalized time of impact. Initial overlap, multiple tied obstacle impacts, or an ambiguous slab-entry normal return an unsupported result with zero achieved displacement.",
+    "assumptions": ["Visitor and obstacles are axis-aligned boxes.", "Obstacles remain static during one caller-defined linear translation interval.", "Bounds and displacements use world-frame metres.", "Obstacle identities are stable and unique within one query."],
+    "exclusions": ["Wall sliding or tangential continuation", "Initial-overlap depenetration", "Simultaneous multi-plane or multi-obstacle resolution", "Grounding, support classification, and step semantics", "Capsules, rotated boxes, meshes, slopes, ramps, or stairs", "Dynamic or deforming obstacles", "Force, friction, impulse, or rigid-body response", "World revision, logical clock, actor-state mutation, or scheduling"],
+    "units": ["position and bounds: metre (m)", "requested and achieved displacement: metre (m)", "time of impact: normalized fraction of requested translation"],
+    "timeModel": "Pure stateless response over one caller-defined interval; no clock or scheduler is owned.",
+    "validity": ["A clear query achieves the requested displacement.", "A single unambiguous earliest impact truncates displacement at the reported time of impact.", "Initial overlap and ambiguous or simultaneous constraints are unsupported and achieve zero displacement."]
+  },
+  "execution": {
+    "mode": "stateless-call",
+    "deterministic": true,
+    "ownsSimulationLoop": false,
+    "hostResponsibilities": ["Supply a consistent visitor proxy and immutable obstacle snapshot.", "Choose the requested translation and logical interval.", "Apply achieved displacement to authoritative actor state only under the caller's world-revision policy.", "Handle unsupported outcomes without assuming depenetration or sliding.", "Resolve the typed provider interface from the loaded bundle instance."]
+  },
+  "evidence": {
+    "status": "implemented",
+    "sourceFiles": ["Physics/Collision/SweptAabbCollisionQuery.cs", "Physics/Collision/SweptAabbMovementResponse.cs", "Physics/MicroBundles/Collision/SweptAabbMovementResponseMicroBundle.cs"],
+    "testFiles": ["tests/TheSingularityWorkshop.Physics.Tests/Collision/SweptAabbMovementResponseTests.cs", "tests/MicroBundles/Collision/SweptAabbMovementResponseMicroBundleTests.cs"],
+    "validation": ["Clear path preserves the full requested displacement.", "A single wall impact truncates achieved displacement at first contact.", "Touching-face inward movement stops at zero displacement.", "Initial overlap is unsupported without depenetration.", "Ambiguous corner entry is unsupported.", "Simultaneous obstacle constraints are unsupported.", "The typed adapter delegates to the core response."],
+    "knownGaps": ["No wall sliding, grounding, support classification, step/ramp/stair behavior, or capsule visitor.", "No dynamic obstacle handling or world revision/time ownership.", "No authoritative actor-state commit or browser/.NET runtime bridge."]
+  },
+  "education": {
+    "theoryFiles": ["docs/SWEPT_AABB_STOP_AT_IMPACT_RESPONSE.md", "docs/INHABITED_WORLD_COLLISION_SOURCE_AUDIT.md"],
+    "experimentFiles": [],
+    "learningObjectives": ["Distinguish requested displacement from achieved displacement.", "Explain why one unambiguous contact plane permits stop-at-impact response.", "Identify initial overlap and simultaneous constraints as unsupported without additional response policy."]
+  }
+}

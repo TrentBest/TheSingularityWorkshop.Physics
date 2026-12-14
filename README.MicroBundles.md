@@ -14,6 +14,7 @@ This project is a separate adapter assembly. The Physics core stays independent 
 | 5202 | physics.contact.normal-impulse.v1 | Calls the tested frictionless translational normal-impulse resolver. | [NormalImpulseResponse](microbundles/NormalImpulseResponse/microbundle.json) |
 | 5203 | physics.kinematics.prescribed-motion.v1 | Exposes constant-velocity and quintic smooth-step prescribed motion, analytical speed/acceleration ceiling validation, fixed-step/absolute-time evaluation, and achieved-state commit validation through a typed provider contract. | [PrescribedKinematicMotion](microbundles/PrescribedKinematicMotion/microbundle.json) |
 | 5204 | physics.collision.swept-aabb.v1 | Performs a continuous swept-AABB query against identified static AABB obstacles and returns earliest impact evidence. | [SweptAabbCollision](microbundles/SweptAabbCollision/microbundle.json) |
+| 5205 | physics.kinematics.swept-aabb-stop.v1 | Composes 5204 with bounded stop-at-first-unambiguous-impact response and requested-versus-achieved displacement. | [SweptAabbMovementResponse](microbundles/SweptAabbMovementResponse/microbundle.json) |
 
 These adapters expose typed interfaces so a composition host can resolve a loaded bundle instance to a contract. Provider IDs in MicroBundleDescriptor are declarations, not a universal registry. The prescribed-motion and swept-AABB adapters implement typed provider contracts; the host must explicitly discover and cast the loaded bundle instance. MicroBundleDomain does not perform typed provider resolution.
 
@@ -37,3 +38,5 @@ No NuGet publication or release is authorized by this package's existence.
   <em>If a picture is worth a thousand words, what is a living picture worth?</em><br />
   <a href="https://github.com/TrentBest">GitHub</a> · <a href="https://www.patreon.com/TheSingularityWorkshop">Support the Workshop</a>
 </p>
+
+The separate 5205 movement-response provider achieves clear translations in full and truncates a single unambiguous impact at its time of impact. It explicitly rejects initial overlap, ambiguous corner entry, and simultaneous obstacle constraints with zero achieved displacement. It is not a sliding character controller; see docs/SWEPT_AABB_STOP_AT_IMPACT_RESPONSE.md.
