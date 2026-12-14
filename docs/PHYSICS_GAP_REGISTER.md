@@ -12,6 +12,10 @@ Physics is no longer an empty skeleton. It already contains tested slices in spa
 
 The highest-value work is not another isolated showcase or another round of polishing the same model. It is to establish reusable contracts and make adjacent models exchange quantities correctly. **A first electrical-to-thermal coupling experiment now exists in source with focused tests, a C# run-record generator, a committed JSON fixture, and an SVG rendered from that record. The first test attempt exposed incorrect test assumptions; those were corrected, and the corrected build-and-test run passed. The new run-record/SVG consistency checks passed in CI, alongside the full test suite and package-build step.**
 
+## New shared diagnostic — energy balance
+
+A reusable system-boundary energy accounting diagnostic is now implemented in [Energy Balance](ENERGY_BALANCE.md): `EnergyBalance.Observe` reports stored-energy change, signed residual, caller-declared absolute/relative tolerance, and a balanced/not-balanced decision. Focused tests cover closed balances, positive and negative residuals, tolerance behavior, invalid inputs, determinism, and overflow. This is a shared diagnostic primitive—not a solver, unit-conversion layer, uncertainty model, or inference about where an unexplained residual went. Existing domain experiments are not automatically wired to it; integration remains an explicit follow-up so each experiment can declare a defensible system boundary.
+
 ## Current evidence and missing bridges
 
 | Area | What is present on `development` | What is not yet established | Practical consequence |
