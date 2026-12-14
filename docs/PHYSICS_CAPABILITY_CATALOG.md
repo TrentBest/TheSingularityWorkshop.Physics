@@ -217,3 +217,10 @@ SweptAabbMovementResponse composes the query-only 5204 capability with a separat
 SweptAabbTangentialSlideResponse composes the swept query with one bounded response: after a unique unambiguous first impact, it removes only the inward normal component of the remaining translation and performs a second swept query for the tangent leg against all other obstacles. It reports a completed slide only when that continuation is clear. A secondary impact is explicitly unsupported and returns only the safe first-contact segment as achieved. Bundle 5206 exposes physics.kinematics.swept-aabb-slide.v1 through a typed adapter.
 
 **Limits:** this does not solve corners, multiple impact planes, initial overlap, grounding/support, steps/ramps/stairs, capsules/meshes, dynamic obstacles, or authoritative host commits. See SWEPT_AABB_SINGLE_PLANE_SLIDE_RESPONSE.md.
+
+
+## Static AABB top-face support observation
+
+`SweptAabbSupportQuery.Observe` (MicroBundle 5207 / `physics.support.swept-aabb-top-face.v1`) observes the nearest static AABB top faces beneath a visitor proxy. It requires positive-area X/Z footprint overlap and a nonnegative vertical gap within the caller-supplied maximum separation. Adjacent coplanar nearest surfaces are returned in stable ID order; positive-volume initial overlap is explicitly unsupported. The [Support Observation Lab](../site/support-observation-lab.html) replays six committed reference fixtures.
+
+**Limits:** this is geometric support evidence, not a dynamic grounded-state solver. It does not evaluate centre-of-mass stability, support-area ratios, friction, vertical velocity, gravity, jump eligibility, persistent contacts, moving platforms, or actor-state mutation. See [Swept-AABB Support Observation](SWEPT_AABB_SUPPORT_OBSERVATION.md).
