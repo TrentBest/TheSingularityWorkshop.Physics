@@ -1,6 +1,6 @@
 # Inhabited-world collision: source audit and implementation boundary
 
-**Status:** the first narrowphase query is implemented on `development`; this is not a character controller or a complete static-world movement solver.
+**Status:** bounded static-world query, stop/slide movement responses, geometric support observation, and static support-polygon feasibility are implemented on `development`; this is not a character controller or a complete static-world movement solver.
 
 **Consumer driver:** Physics issue [#73](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/73), coordinated with the SingularityCity consumer handoff at revision `79591d3d6feb3365fc25e46da1c33acf91cb6930`.
 
