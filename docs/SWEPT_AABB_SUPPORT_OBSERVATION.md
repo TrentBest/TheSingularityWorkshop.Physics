@@ -13,7 +13,7 @@ A candidate support surface must:
 - have its maximum-Y face at or below the visitor's minimum-Y face;
 - have a nonnegative vertical gap no greater than the supplied maximum separation.
 
-The observation returns only the nearest candidate height. Adjacent coplanar top faces at that height are all returned in stable ordinal ID order. Lower surfaces are not included when a nearer support plane exists. Positive-volume overlap with any supplied obstacle makes the observation explicitly unsupported rather than allowing a nearby top face to conceal the overlap.
+The observation returns only the nearest candidate height. Candidate heights within the implementation's fixed 1e-9 m tie tolerance are treated as the same nearest plane and returned in stable ordinal ID order. Surfaces farther below that tie band are not included when a nearer support plane exists. This is a geometric grouping tolerance, not a contact or static-equilibrium tolerance. Positive-volume overlap with any supplied obstacle makes the observation explicitly unsupported rather than allowing a nearby top face to conceal the overlap.
 
 The result reports Supported, UnsupportedNoSupport, or UnsupportedInitialOverlap, the candidate obstacle IDs, the vertical gap, and the caller's maximum separation. It does not snap, move, or mutate the visitor.
 
