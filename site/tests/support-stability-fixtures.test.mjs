@@ -13,7 +13,7 @@ test("support stability fixtures cover stable and unstable centre-of-mass cases"
  assert.deepEqual(fixture.cases.map(x=>x.status),["StableUnderVerticalGravity","StableUnderVerticalGravity","UnstableCentreOfMassOutsideSupportPolygon","StableUnderVerticalGravity","StableUnderVerticalGravity","UnstableCentreOfMassOutsideSupportPolygon","UnstableCentreOfMassOutsideSupportPolygon"]);
  assert.ok(fixture.cases.every(x=>x.supportAreaRatio>=0&&x.supportAreaRatio<=1));
 });
-test("near-contact fixture proves geometric height ties are not static support",()=>{
+test("near-contact fixture proves proximity is not static support",()=>{
  const item=fixture.cases.find(x=>x.id==="near-contact-excluded");
  assert.deepEqual(item.supportingObstacleIds,["contact"]);
  assert.deepEqual(item.excludedObstacleIds,["near-contact"]);
