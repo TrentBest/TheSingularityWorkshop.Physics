@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "1.0",
+  "bundle": {
+    "id": 5208,
+    "version": "0.1.0-alpha.1",
+    "name": "Static AABB Support-Polygon Stability",
+    "providerIds": [
+      "physics.support.static-aabb-stability.v1"
+    ]
+  },
+  "ontology": {
+    "domain": "physics",
+    "branch": "mechanics",
+    "subdomain": "static-support-stability",
+    "concepts": [
+      "static equilibrium under vertical gravity",
+      "centre-of-mass projection",
+      "convex support polygon",
+      "coplanar AABB support patches",
+      "support patch union area"
+    ]
+  },
+  "capability": {
+    "id": "physics.support.static-aabb-stability.v1",
+    "summary": "Evaluates whether a supplied centre-of-mass projection lies within the convex hull of nearest coplanar static AABB support patches, and reports union support-area coverage.",
+    "kind": "model",
+    "inputs": [
+      "visitor AABB in world-frame metres with Y vertical",
+      "centre-of-mass world position in metres",
+      "uniquely identified static AABB obstacles",
+      "maximum vertical separation in metres",
+      "boundary distance tolerance in metres"
+    ],
+    "outputs": [
+      "stable, unstable, unsupported-no-support, or unsupported-initial-overlap classification",
+      "nearest coplanar supporting obstacle IDs",
+      "counter-clockwise support polygon vertices",
+      "union support area, visitor footprint area, and coverage ratio",
+      "signed centre-of-mass projection margin and support-plane projection"
+    ]
+  },
+  "model": {
+    "name": "Static AABB support-polygon stability",
+    "formulation": "Reuse the 5207 nearest-top-face observation. Clip each nearest coplanar support rectangle to the visitor X/Z footprint. Compute the exact rectangle-union area by X-slab sweep and the convex hull of the clipped support-patch corners. Project the supplied centre of mass vertically onto the support plane. Static equilibrium under vertical gravity is geometrically possible when the projection lies inside or within the caller's boundary distance tolerance of the convex support polygon.",
+    "assumptions": [
+      "World Y is vertical and gravity acts only in the negative Y direction.",
+      "The visitor is a rigid body with a supplied centre-of-mass position in the same world frame.",
+      "Visitor and supports are axis-aligned boxes.",
+      "All selected supports are static and coplanar at the nearest eligible top-face height.",
+      "The convex-hull support-polygon criterion is used for static vertical-load equilibrium.",
+      "Support-area ratio is diagnostic and is not a universal material or safety threshold."
+    ],
+    "exclusions": [
+      "Dynamic balance, acceleration, angular momentum, or gait",
+      "Friction, lateral loads, shear, tipping dynamics, or impact response",
+      "Pressure distribution, compliant deformation, or contact stress",
+      "Moving/deforming platforms or world revision/time commit",
+      "Grounded actor state, persistent contacts, or jump eligibility",
+      "Capsules, rotated boxes, ramps, stairs, or arbitrary meshes"
+    ],
+    "units": [
+      "position and bounds: metre (m)",
+      "support area and visitor footprint: square metre (m²)",
+      "support-area ratio: dimensionless",
+      "signed polygon margin and boundary tolerance: metre (m)"
+    ],
+    "timeModel": "Stateless static-geometry observation over one caller-supplied obstacle snapshot.",
+    "validity": [
+      "Initial positive-volume overlap is explicitly unsupported.",
+      "Only nearest coplanar top-face supports from bundle 5207 contribute.",
+      "Support patch area is computed as a rectangle union to avoid double-counting overlaps.",
+      "The centre-of-mass projection is stable when it lies within the convex hull, with the declared distance tolerance applied to the boundary."
+    ]
+  },
+  "execution": {
+    "mode": "stateless-call",
+    "deterministic": true,
+    "ownsSimulationLoop": false,
+    "hostResponsibilities": [
+      "Supply a consistent visitor and obstacle snapshot.",
+      "Supply the actual centre-of-mass position; the visitor AABB centre is not silently substituted.",
+      "Use only when the relevant external load is vertical and static.",
+      "Combine this static result with separate dynamic, friction, and host-state policies where required.",
+      "Do not describe the result as a general character grounding or balance solver."
+    ]
+  },
+  "evidence": {
+    "status": "implemented",
+    "sourceFiles": [
+      "Physics/Collision/StaticAabbSupportStabilityObservation.cs",
+      "Physics/Collision/SweptAabbSupportObservation.cs",
+      "Physics/MicroBundles/Collision/StaticAabbSupportStabilityMicroBundle.cs"
+    ],
+    "testFiles": [
+      "tests/TheSingularityWorkshop.Physics.Tests/Collision/StaticAabbSupportStabilityQueryTests.cs",
+      "tests/MicroBundles/Collision/StaticAabbSupportStabilityMicroBundleTests.cs"
+    ],
+    "validation": [
+      "Full-footprint support produces unit area ratio and contains the centre of mass.",
+      "A narrow central beam may be statically stable despite low support-area ratio.",
+      "A centre-of-mass projection outside a ledge support polygon is unstable.",
+      "Disjoint pads may jointly support a centre of mass within their convex hull.",
+      "Overlapping patches are counted once in rectangle-union area.",
+      "Boundary tolerance is applied as a distance in metres.",
+      "Initial overlap and missing support remain explicit unsupported outcomes."
+    ]
+  },
+  "education": {
+    "theoryFiles": [
+      "docs/STATIC_AABB_SUPPORT_POLYGON_STABILITY.md",
+      "docs/SWEPT_AABB_SUPPORT_OBSERVATION.md"
+    ],
+    "experimentFiles": [],
+    "learningObjectives": [
+      "Construct a support polygon from multiple coplanar contact patches.",
+      "Distinguish support-polygon containment from support-area coverage.",
+      "Explain why a static vertical-load criterion is not dynamic balance or a character controller."
+    ]
+  }
+}
