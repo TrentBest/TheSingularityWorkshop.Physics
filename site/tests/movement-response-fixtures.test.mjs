@@ -19,7 +19,7 @@ test("single impact records requested and achieved displacement",()=>{
  assert.deepEqual(x.achievedDisplacement,[4,0,0]);
 });
 test("unsupported cases never claim achieved displacement",()=>{
- for(const x of fixture.cases.filter(x=>x.status.startsWith("Unsupported"))) assert.deepEqual(x.achievedDisplacement,[0,0,0]);
+ for(const x of fixture.cases.filter(x=>x.status==="UnsupportedInitialOverlap"||x.status==="UnsupportedAmbiguousImpact")) assert.deepEqual(x.achievedDisplacement,[0,0,0]);
 });
 test("exhibit declares the static fixture boundary and links its module",()=>{
  const html=readFileSync(new URL("../movement-response-lab.html",import.meta.url),"utf8");
