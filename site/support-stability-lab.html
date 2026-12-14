@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101b2a">
+<meta name="description" content="Inspect static support-polygon stability for identified AABB support patches and centre-of-mass projections.">
+<title>Support Stability Lab · Physics Observatory</title>
+<link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./support-stability-lab.css">
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="./index.html" aria-label="Physics home"><span class="brand-mark">✳</span><span>THE SINGULARITY WORKSHOP <small>PHYSICS</small></span></a>
+<nav aria-label="Physics laboratory navigation"><a href="./index.html">Atlas</a><a href="./collision-lab.html">Collision</a><a href="./movement-response-lab.html">Motion Response</a><a href="./support-observation-lab.html">Support</a><a href="./support-stability-lab.html" aria-current="page">Stability</a></nav>
+</header>
+<main class="stability-main">
+<section class="stability-hero">
+<p class="eyebrow">PHYSICS MICROBUNDLE 5208 · STATIC EQUILIBRIUM</p>
+<h1>Where can the load be carried?<br><em>Follow the centre of mass.</em></h1>
+<p class="stability-lede">The support polygon is the convex hull of the actual support patches. Under a purely vertical static load, equilibrium is geometrically feasible when the centre-of-mass projection lies inside that polygon.</p>
+<div class="stability-meta"><span>WORLD Y IS UP</span><span>X / Z SUPPORT PLANE</span><span>STATIC LOAD ONLY</span></div>
+</section>
+<section class="panel stability-panel">
+<div class="section-head"><div><div class="kicker">Explore the support geometry</div><h2>Six equilibrium cases</h2></div><p>Committed reference fixtures mirrored from Physics tests. The browser renders expected evidence; it does not run the .NET solver.</p></div>
+<div id="stability-cases" class="stability-cases" aria-label="Static support stability fixtures"></div>
+<div class="stability-grid">
+<div class="stability-scene">
+<div class="stability-scene-head"><span>SUPPORT PLANE · TOP VIEW (X / Z)</span><span id="stability-scene-state">LOADING</span></div>
+<svg id="stability-diagram" viewBox="0 0 760 460" role="img" aria-label="Top-down support patches, convex support polygon, and centre-of-mass projection"><defs><pattern id="stability-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#294055"/></pattern></defs><rect width="760" height="460" fill="#0b1724"/><rect width="760" height="460" fill="url(#stability-grid)"/><g id="stability-drawing"></g></svg>
+<div class="stability-legend"><span><i class="visitor"></i>Visitor footprint</span><span><i class="patch"></i>Support patch</span><span><i class="polygon"></i>Support polygon</span><span><i class="mass"></i>Centre of mass</span></div>
+</div>
+<aside class="stability-evidence">
+<div class="kicker">Static equilibrium assessment</div><div id="stability-status" class="stability-status">—</div>
+<p id="stability-subtitle" class="stability-muted"></p>
+<div class="stability-metrics"><div><span>SUPPORT AREA (m²)</span><strong id="stability-area">—</strong></div><div><span>FOOTPRINT AREA (m²)</span><strong id="stability-footprint">—</strong></div><div><span>AREA RATIO</span><strong id="stability-ratio">—</strong></div><div><span>SIGNED MARGIN (m)</span><strong id="stability-margin">—</strong></div><div class="wide"><span>SUPPORT IDS</span><strong id="stability-ids">—</strong></div></div>
+<p id="stability-explanation" class="stability-explanation"></p>
+</aside>
+</div>
+</section>
+<section class="stability-boundaries">
+<article class="boundary-card"><span class="kicker">STATIC CRITERION</span><h2>Centre inside hull</h2><p>The vertical line through the centre of mass intersects the convex hull of the coplanar support patches.</p></article>
+<article class="boundary-card"><span class="kicker">AREA DIAGNOSTIC</span><h2>Coverage is not stability</h2><p>A narrow beam may support a centred load. A large patch can still fail if the centre of mass lies outside its polygon.</p></article>
+<article class="boundary-card"><span class="kicker">NOT A DYNAMIC SOLVER</span><h2>Motion remains separate</h2><p>No friction, lateral acceleration, impacts, tipping dynamics, pressure distribution, or grounded actor state is inferred.</p></article>
+</section>
+<section class="stability-provenance"><div><span class="kicker">SOURCE PROVENANCE</span><strong>Bundle 5208 · physics.support.static-aabb-stability.v1</strong><small>Reference fixture replay · not a live runtime bridge</small></div><a href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/Physics/Collision/StaticAabbSupportStabilityObservation.cs">Inspect implementation ↗</a></section>
+</main>
+<footer><span>THE SINGULARITY WORKSHOP · PHYSICS</span><span>BUILD UNDERSTANDING. MAKE REALITY INSPECTABLE.</span></footer>
+<script type="module" src="./support-stability-lab.js"></script>
+</body></html>
