@@ -31,6 +31,44 @@ public sealed class ThermalConductionTests
     }
 
     [Test]
+    public void ObserveEnergyBalance_ClosesInternalTransferForEitherDirection()
+    {
+        var hotToCold = ThermalConduction.Transfer(
+            CreateBody(350d), CreateBody(300d), CreateConductivity(),
+            contactAreaSquareMeters: 1d, separationMeters: 1d, durationSeconds: 1d);
+        var hotToColdBalance = ThermalConduction.ObserveEnergyBalance(hotToCold);
+
+        Assert.That(hotToColdBalance.EnergyTransferredFromFirstToSecondJoules, Is.EqualTo(500d).Within(1e-12));
+        Assert.That(hotToColdBalance.FirstBodyStoredEnergyChangeJoules, Is.EqualTo(-500d).Within(1e-9));
+        Assert.That(hotToColdBalance.SecondBodyStoredEnergyChangeJoules, Is.EqualTo(500d).Within(1e-9));
+        Assert.That(hotToColdBalance.InitialTotalSensibleEnergyJoules, Is.EqualTo(103700d).Within(1e-9));
+        Assert.That(hotToColdBalance.FinalTotalSensibleEnergyJoules, Is.EqualTo(103700d).Within(1e-9));
+        Assert.That(hotToColdBalance.ResidualJoules, Is.EqualTo(0d).Within(1e-9));
+        Assert.That(hotToColdBalance.IsBalanced, Is.True);
+
+        var coldToHot = ThermalConduction.Transfer(
+            CreateBody(300d), CreateBody(350d), CreateConductivity(),
+            contactAreaSquareMeters: 1d, separationMeters: 1d, durationSeconds: 1d);
+        var reverseBalance = ThermalConduction.ObserveEnergyBalance(coldToHot);
+        Assert.That(reverseBalance.EnergyTransferredFromFirstToSecondJoules, Is.EqualTo(-500d).Within(1e-12));
+        Assert.That(reverseBalance.ResidualJoules, Is.EqualTo(0d).Within(1e-9));
+        Assert.That(reverseBalance.IsBalanced, Is.True);
+    }
+
+    [Test]
+    public void ObserveEnergyBalance_RejectsInvalidTolerance()
+    {
+        var result = ThermalConduction.Transfer(
+            CreateBody(350d), CreateBody(300d), CreateConductivity(),
+            contactAreaSquareMeters: 1d, separationMeters: 1d, durationSeconds: 1d);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            ThermalConduction.ObserveEnergyBalance(result, double.NaN));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            ThermalConduction.ObserveEnergyBalance(result, -1d));
+    }
+
+    [Test]
     public void Transfer_UsesSignedEnergyWhenSecondBodyIsHotter()
     {
         var result = ThermalConduction.Transfer(
