@@ -94,7 +94,7 @@ public static class SweptAabbTangentialSlideResponse
         var inward = remainder.X * impact.Normal.X + remainder.Y * impact.Normal.Y + remainder.Z * impact.Normal.Z;
         var tangent = remainder - impact.Normal * inward;
 
-        if (tangent == Vector3d.Zero)
+        if (tangent.X == 0d && tangent.Y == 0d && tangent.Z == 0d)
             return Result(SweptAabbTangentialSlideStatus.StoppedAtImpact, requestedDisplacement, firstLeg, first);
 
         var atImpact = Translate(visitorBounds, firstLeg);
