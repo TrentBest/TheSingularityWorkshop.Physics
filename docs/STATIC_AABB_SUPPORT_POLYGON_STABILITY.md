@@ -20,7 +20,7 @@ World Y is vertical; X/Z form the support plane. The query first reuses bundle 5
 
 Two geometric summaries are then calculated:
 
-1. **Support-area union.** A deterministic X-slab sweep computes the union area of the clipped rectangles. Overlapping support patches are counted once. The result is reported in square metres and as a dimensionless ratio of visitor footprint area.
+1. **Support-area union.** A deterministic X-slab sweep computes the rectangle-union area of the clipped rectangles. Overlapping support patches are counted once. The result is reported in square metres and as a dimensionless ratio of visitor footprint area.
 2. **Support polygon.** The convex hull of all clipped support-patch corners is returned in counter-clockwise order. The supplied centre of mass is projected vertically onto the support plane. The signed margin to the nearest polygon edge is positive inside, zero on the boundary, and negative outside.
 
 The projection is statically supportable when the signed margin is no less than the negative of the caller's boundary tolerance. A centre of mass outside the polygon is classified as statically unstable. Initial positive-volume overlap and missing support remain explicitly unsupported.
