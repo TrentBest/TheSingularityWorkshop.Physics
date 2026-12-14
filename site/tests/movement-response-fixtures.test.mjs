@@ -41,3 +41,10 @@ test("secondary impact fixture reports only the safe first-contact segment",()=>
  assert.equal(x.status,"UnsupportedSecondaryImpact");
  assert.deepEqual(x.achievedDisplacement,[4,1.6,0]);
 });
+
+test("Motion Response Lab names the current bundle and slide capability",()=>{
+ const html=readFileSync(new URL("../movement-response-lab.html",import.meta.url),"utf8");
+ assert.match(html,/PHYSICS MICROBUNDLE 5206/);
+ assert.match(html,/Eight movement decisions/);
+ assert.match(html,/SweptAabbTangentialSlideResponse/);
+});
