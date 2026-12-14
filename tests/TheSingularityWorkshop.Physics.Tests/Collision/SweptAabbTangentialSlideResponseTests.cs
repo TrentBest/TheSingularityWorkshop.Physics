@@ -21,6 +21,17 @@ public sealed class SweptAabbTangentialSlideResponseTests
     }
 
     [Test]
+    public void ExistingWallContactAllowsTangentialMovementOnNextRequest()
+    {
+        var wall = new StaticAabbObstacle("wall", new AxisAlignedBounds(1, -2, -2, 2, 3, 3));
+        var requested = new Vector3d(0, 2, 0);
+        var result = SweptAabbTangentialSlideResponse.Resolve(Visitor, requested, [wall]);
+        Assert.That(result.Status, Is.EqualTo(SweptAabbTangentialSlideStatus.Completed));
+        Assert.That(result.AchievedDisplacement, Is.EqualTo(requested));
+        Assert.That(result.InitialCollisionEvidence.Status, Is.EqualTo(SweptAabbQueryStatus.Clear));
+    }
+
+    [Test]
     public void SingleWallImpactPreservesClearTangentialRemainder()
     {
         var wall = new StaticAabbObstacle("wall", new AxisAlignedBounds(5, -10, -2, 6, 10, 3));
