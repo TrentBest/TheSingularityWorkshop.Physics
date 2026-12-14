@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "1.0",
+  "bundle": {
+    "id": 5207,
+    "version": "0.1.0-alpha.1",
+    "name": "Static AABB Top-Face Support Observation",
+    "providerIds": [
+      "physics.support.swept-aabb-top-face.v1"
+    ]
+  },
+  "ontology": {
+    "domain": "physics",
+    "branch": "mechanics",
+    "subdomain": "kinematic-support-observation",
+    "concepts": [
+      "axis-aligned visitor footprint",
+      "static AABB top-face support",
+      "vertical separation tolerance",
+      "nearest coplanar support identities",
+      "explicit unsupported initial overlap"
+    ]
+  },
+  "capability": {
+    "id": "physics.support.swept-aabb-top-face.v1",
+    "summary": "Observes nearest coplanar top faces of identified static AABB obstacles beneath an axis-aligned visitor proxy without mutating actor state.",
+    "kind": "model",
+    "inputs": [
+      "visitor AABB in world-frame metres with Y vertical",
+      "uniquely identified immutable static AABB obstacles",
+      "maximum vertical separation in metres"
+    ],
+    "outputs": [
+      "supported, unsupported-no-support, or unsupported-initial-overlap classification",
+      "stable IDs of nearest coplanar support faces",
+      "vertical gap and caller maximum separation"
+    ]
+  },
+  "model": {
+    "name": "Nearest static AABB top-face support observation",
+    "formulation": "Reject positive-volume initial overlap. A support candidate requires positive-area X/Z footprint overlap, obstacle maximum-Y at or below visitor minimum-Y, and a nonnegative gap no greater than the caller limit. Return all candidates at the nearest height; do not move or mutate the visitor.",
+    "assumptions": [
+      "World Y is vertical; X/Z define the support footprint.",
+      "Visitor and obstacles are axis-aligned boxes.",
+      "Obstacles are immutable and static during the observation.",
+      "Obstacle identities are stable and unique within the supplied snapshot.",
+      "Only top-face geometric proximity is observed; dynamic stability is not inferred."
+    ],
+    "exclusions": [
+      "Centre-of-mass or support-polygon stability",
+      "Minimum support-area ratio",
+      "Friction, vertical velocity, gravity, or jump eligibility",
+      "Persistent grounded state or contact duration",
+      "Moving platforms or deforming obstacles",
+      "Initial-overlap depenetration",
+      "Stairs, ramps, capsules, rotated boxes, or meshes",
+      "World revision, logical clock, actor-state mutation, or scheduling"
+    ],
+    "units": [
+      "position and bounds: metre (m)",
+      "vertical separation: metre (m)"
+    ],
+    "timeModel": "Stateless geometric observation over one caller-supplied immutable obstacle snapshot.",
+    "validity": [
+      "Exact top-face contact is supported when footprint overlap has positive area.",
+      "A positive gap is supported only when within the caller-supplied maximum separation.",
+      "Only nearest-height coplanar support identities are returned.",
+      "Positive-volume initial overlap is explicitly unsupported."
+    ]
+  },
+  "execution": {
+    "mode": "stateless-call",
+    "deterministic": true,
+    "ownsSimulationLoop": false,
+    "hostResponsibilities": [
+      "Supply a consistent visitor proxy and obstacle snapshot.",
+      "Choose a maximum vertical separation appropriate to the host's units and movement model.",
+      "Combine support evidence with velocity, gravity, time, and world-revision policy before declaring a grounded actor state.",
+      "Do not treat this geometric observation as a movement correction or full character controller."
+    ]
+  },
+  "evidence": {
+    "status": "implemented",
+    "sourceFiles": [
+      "Physics/Collision/SweptAabbCollisionQuery.cs",
+      "Physics/Collision/SweptAabbSupportObservation.cs",
+      "Physics/MicroBundles/Collision/SweptAabbSupportObservationMicroBundle.cs"
+    ],
+    "testFiles": [
+      "tests/TheSingularityWorkshop.Physics.Tests/Collision/SweptAabbSupportQueryTests.cs",
+      "tests/MicroBundles/Collision/SweptAabbSupportObservationMicroBundleTests.cs"
+    ],
+    "validation": [
+      "Exact floor contact returns a zero-gap support observation.",
+      "A positive gap is accepted only within the caller limit.",
+      "Footprint edge-only contact is not support.",
+      "Adjacent coplanar surfaces are returned in stable ID order.",
+      "The nearest of differing support heights is selected.",
+      "Initial overlap, invalid tolerance, and duplicate identities are rejected explicitly."
+    ]
+  },
+  "education": {
+    "theoryFiles": [
+      "docs/SWEPT_AABB_SUPPORT_OBSERVATION.md",
+      "docs/INHABITED_WORLD_COLLISION_SOURCE_AUDIT.md"
+    ],
+    "experimentFiles": [],
+    "learningObjectives": [
+      "Distinguish geometric support-surface proximity from a dynamic grounded state.",
+      "Explain why a support query needs a caller-declared vertical tolerance.",
+      "Recognize positive-area footprint overlap and initial-overlap rejection."
+    ]
+  }
+}
