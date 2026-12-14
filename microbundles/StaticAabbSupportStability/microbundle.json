@@ -40,14 +40,15 @@
   },
   "model": {
     "name": "Static AABB support-polygon stability",
-    "formulation": "Reuse the 5207 nearest-top-face observation. Clip each nearest coplanar support rectangle to the visitor X/Z footprint. Compute the exact rectangle-union area by X-slab sweep and the convex hull of the clipped support-patch corners. Project the supplied centre of mass vertically onto the support plane. Static equilibrium under vertical gravity is geometrically possible when the projection lies inside or within the caller's boundary distance tolerance of the convex support polygon.",
+    "formulation": "Reuse the 5207 nearest-top-face observation. Clip each nearest coplanar support rectangle to the visitor X/Z footprint. Compute the rectangle-union area by X-slab sweep and the convex hull of the clipped support-patch corners. Project the supplied centre of mass vertically onto the support plane. Static equilibrium under vertical gravity is geometrically possible when the projection lies inside or within the caller's boundary distance tolerance of the convex support polygon.",
     "assumptions": [
       "World Y is vertical and gravity acts only in the negative Y direction.",
       "The visitor is a rigid body with a supplied centre-of-mass position in the same world frame.",
       "Visitor and supports are axis-aligned boxes.",
       "All selected supports are static and coplanar at the nearest eligible top-face height.",
       "The convex-hull support-polygon criterion is used for static vertical-load equilibrium.",
-      "Support-area ratio is diagnostic and is not a universal material or safety threshold."
+      "Support-area ratio is diagnostic and is not a universal material or safety threshold.",
+      "Actual top-face contact is required; a positive gap cannot carry a static support reaction."
     ],
     "exclusions": [
       "Dynamic balance, acceleration, angular momentum, or gait",
@@ -68,7 +69,8 @@
       "Initial positive-volume overlap is explicitly unsupported.",
       "Only nearest coplanar top-face supports from bundle 5207 contribute.",
       "Support patch area is computed as a rectangle union to avoid double-counting overlaps.",
-      "The centre-of-mass projection is stable when it lies within the convex hull, with the declared distance tolerance applied to the boundary."
+      "The centre-of-mass projection is stable when it lies within the convex hull, with the declared distance tolerance applied to the boundary.",
+      "A positive vertical gap is not accepted as static support, even if it falls within a geometric proximity tolerance in bundle 5207."
     ]
   },
   "execution": {
