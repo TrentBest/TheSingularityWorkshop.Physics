@@ -60,7 +60,7 @@ public sealed class EnergyBalanceTests
     [Test]
     public void Observe_RejectsOverflowInResidualOrToleranceCalculation()
     {
-        Assert.Throws<OverflowException>(() => EnergyBalance.Observe(double.MaxValue, 0d, 0d, double.MaxValue, 0d, 0d));
+        Assert.Throws<OverflowException>(() => EnergyBalance.Observe(0d, double.MaxValue, 0d, double.MaxValue, 0d, 0d));
         Assert.Throws<OverflowException>(() => EnergyBalance.Observe(double.MaxValue, 0d, 0d, 0d, 0d, 2d));
     }
 }
