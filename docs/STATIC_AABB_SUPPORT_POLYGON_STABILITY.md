@@ -45,6 +45,6 @@ The model assumes static coplanar AABB supports and vertical gravity. Hosts must
 
 ## Validation
 
-Focused tests cover full-footprint support, a narrow central beam, centre of mass outside a ledge, disjoint pads supporting a centre of mass inside their convex hull, overlapping patches without double-counting, boundary tolerance, initial overlap, missing support, positive-gap rejection (including a near-contact surface inside 5207's tie tolerance), invalid tolerance, and duplicate identities. The seven-case Support Stability Lab includes a dedicated near-contact exclusion fixture.
+Focused tests cover full-footprint support, a narrow central beam, centre of mass outside a ledge, disjoint pads supporting a centre of mass inside their convex hull, overlapping patches without double-counting, boundary tolerance, initial overlap, missing support, positive-gap rejection (including a near-contact surface inside 5207's nominal tie band while 5208 requests zero separation), invalid tolerance, and duplicate identities. The seven-case Support Stability Lab includes a dedicated near-contact exclusion fixture.
 
 MicroBundle 5208 exposes the typed provider `physics.support.static-aabb-stability.v1`. The Support Stability Lab replays committed reference fixtures; it does not execute the .NET implementation in the browser.
