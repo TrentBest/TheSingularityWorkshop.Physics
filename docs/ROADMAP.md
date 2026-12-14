@@ -18,7 +18,8 @@ The scale and capacity contract is defined in [Physics Across Scales](PHYSICS_AC
 - [x] Map the full planned domain space, its major couplings, first usable slices, guardrails, and implementation status ([Physics Domain Map](PHYSICS_DOMAIN_MAP.md)).
 - [ ] Define reusable quantity/state conventions, model provenance, boundary conditions, conservation diagnostics, and observation contracts across domains.
 - [ ] Establish a tested minimum vertical slice for thermodynamics, hydrodynamics, materials, reactions, fields, and waves before deepening only one domain.
-- [x] Add a reusable, tolerance-aware system-boundary energy balance diagnostic with signed residual evidence ([Energy Balance](ENERGY_BALANCE.md)); integration into individual domain experiments remains explicit follow-up work.
+- [x] Add a reusable, tolerance-aware system-boundary energy balance diagnostic with signed residual evidence ([Energy Balance](ENERGY_BALANCE.md)).
+- [x] Integrate the shared energy-balance diagnostic at the thermal-body boundary of the electrical-to-thermal coupling experiment; additional domain integrations remain explicit follow-up work.
 - [ ] Use a bounded fire/combustion experiment as a cross-domain integration test after its prerequisite models exist; it is not a substitute for broader domain coverage.
 
 The domain map is architecture, not implementation. `development` now contains bounded, independently tested slices across thermodynamics (including temperature-dependent heat capacity, one equilibrium phase transition, and two-body conduction), hydrodynamics (including rainfall input), materials/property evidence, and selected reaction/combustion accounting. These slices do not yet form a validated, generally coupled physical world; shared quantity/provenance/observation contracts and broader models remain open.
