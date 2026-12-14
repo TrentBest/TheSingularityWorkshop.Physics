@@ -138,9 +138,9 @@ public static class StaticAabbSupportStabilityQuery
             return Empty(StaticAabbSupportStabilityStatus.UnsupportedNoSupport, [], footprintArea);
 
         var byId = snapshot.ToDictionary(item => item.ObstacleId, StringComparer.Ordinal);
-        // 5207 intentionally groups near-equal support heights within its 1 nm
-        // tie tolerance. Static equilibrium cannot inherit that proximity rule:
-        // every patch used by 5208 must actually touch the visitor (zero gap).
+        // 5208 calls 5207 with maximum separation zero, so its 1 nm tie tolerance
+        // cannot admit a positive-gap candidate. Keep this exact-contact filter
+        // at the composition boundary as a fail-closed invariant if that call changes.
         var actualContactIds = support.SupportingObstacleIds
             .Where(id => byId[id].Bounds.Max.Y == visitorBounds.Min.Y)
             .ToArray();
