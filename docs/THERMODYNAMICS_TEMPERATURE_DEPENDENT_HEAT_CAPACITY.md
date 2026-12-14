@@ -125,3 +125,8 @@ The synthetic test curves are explicitly marked illustrative. They verify the ma
 ---
 
 **Trent Best** · The Singularity Workshop
+
+
+## Composed conduction model
+
+The curve can now participate in a bounded two-body conduction interval through [Temperature-Dependent Thermal Conduction](TEMPERATURE_DEPENDENT_THERMAL_CONDUCTION.md). That model applies the signed transfer to each body's integrated enthalpy curve and preserves the curve evidence identity in its result. It remains a lumped reference with caller-supplied properties; it does not add spatial heat transport or automatic material-property matching.
