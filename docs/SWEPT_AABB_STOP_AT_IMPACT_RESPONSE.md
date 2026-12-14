@@ -15,7 +15,7 @@ Inputs are one visitor AABB in world-frame metres, a requested linear displaceme
 | UnsupportedInitialOverlap | Zero | The visitor begins with positive-volume overlap; no depenetration is attempted. |
 | UnsupportedAmbiguousImpact | Zero | Multiple earliest obstacle impacts or an ambiguous corner normal prevent a unique response. |
 
-The implementation never substitutes a guessed normal or depenetration vector. A zero-time impact while moving inward from a touching face therefore achieves zero displacement. A clear path preserves the exact requested vector.
+The implementation never substitutes a guessed normal or depenetration vector. A zero-time impact while moving inward from a touching face therefore achieves zero displacement. Motion parallel to an already-touching face is clear (it does not enter the obstacle); motion away from the face is also clear. A clear path preserves the exact requested vector.
 
 ## Physical and temporal assumptions
 
