@@ -106,7 +106,8 @@
       "Boundary tolerance is applied as a distance in metres.",
       "Initial overlap and missing support remain explicit unsupported outcomes.",
       "A positive vertical gap is rejected because separated surfaces cannot carry a static support reaction.",
-      "A surface separated by less than the 5207 height tie tolerance is still excluded from 5208 static support unless its top face exactly contacts the visitor."
+      "A surface separated by less than the 5207 height tie tolerance is still excluded from 5208 static support unless its top face exactly contacts the visitor.",
+      "A near-contact patch within the 5207 height tie tolerance is excluded from 5208's support polygon unless it has exact zero-gap contact."
     ]
   },
   "education": {
