@@ -12,7 +12,6 @@ public interface IStaticAabbSupportStabilityProvider
         AxisAlignedBounds visitorBounds,
         Vector3d centreOfMassWorldPosition,
         IEnumerable<StaticAabbObstacle> obstacles,
-        double maximumVerticalSeparationMetres = 0d,
         double boundaryToleranceMetres = 1e-9);
 }
 
@@ -50,9 +49,7 @@ public sealed class StaticAabbSupportStabilityMicroBundle : IMicroBundle, IStati
         AxisAlignedBounds visitorBounds,
         Vector3d centreOfMassWorldPosition,
         IEnumerable<StaticAabbObstacle> obstacles,
-        double maximumVerticalSeparationMetres = 0d,
         double boundaryToleranceMetres = 1e-9) =>
         StaticAabbSupportStabilityQuery.Observe(
-            visitorBounds, centreOfMassWorldPosition, obstacles,
-            maximumVerticalSeparationMetres, boundaryToleranceMetres);
+            visitorBounds, centreOfMassWorldPosition, obstacles, boundaryToleranceMetres);
 }
