@@ -87,6 +87,7 @@ jobs:
           node --check site/power.js
           node --check site/power-records.js
           node --check site/collision-lab.js
+          node --check site/movement-response-lab.js
 
       - name: Test navigation FSM routes, transitions, and collision lab fixtures
         run: node --test site/tests/*.test.mjs
@@ -213,6 +214,10 @@ jobs:
         run: |
           test -s site/index.html
           test -s site/collision-lab.html
+          test -s site/movement-response-lab.html
+          test -s site/movement-response-lab.css
+          test -s site/movement-response-lab.js
+          test -s site/data/swept-aabb-movement-response-fixtures.json
           test -s site/collision-lab.css
           test -s site/collision-lab.js
           test -s site/data/swept-aabb-collision-fixtures.json
