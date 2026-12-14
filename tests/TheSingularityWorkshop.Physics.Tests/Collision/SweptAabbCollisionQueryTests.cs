@@ -89,6 +89,18 @@ public sealed class SweptAabbCollisionQueryTests
     }
 
     [Test]
+    public void Query_TouchingFaceMovingTangentiallyIsClear()
+    {
+        var visitor = new AxisAlignedBounds(0, 0, 0, 1, 1, 1);
+        var wall = new StaticAabbObstacle("wall", new AxisAlignedBounds(1, -2, -2, 2, 3, 3));
+
+        var result = SweptAabbCollisionQuery.Query(visitor, new Vector3d(0, 2, 0), [wall]);
+
+        Assert.That(result.Status, Is.EqualTo(SweptAabbQueryStatus.Clear));
+        Assert.That(result.Impacts, Is.Empty);
+    }
+
+    [Test]
     public void Query_TouchingFaceMovingAwayIsClear()
     {
         var visitor = new AxisAlignedBounds(0, 0, 0, 1, 1, 1);
