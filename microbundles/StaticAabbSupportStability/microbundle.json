@@ -71,7 +71,7 @@
       "Support patch area is computed as a rectangle union to avoid double-counting overlaps.",
       "The centre-of-mass projection is stable when it lies within the convex hull, with the declared distance tolerance applied to the boundary.",
       "A positive vertical gap is not accepted as static support, even if it falls within a geometric proximity tolerance in bundle 5207.",
-      "The 5207 observation uses a 1e-9 m nearest-height tie tolerance; 5208 filters selected candidates to exact zero-gap contact before support-area and polygon calculations."
+      "The 5207 observation uses a 1e-9 m nearest-height tie tolerance; 5208 requests zero maximum separation and rechecks exact zero-gap contact before support-area and polygon calculations."
     ]
   },
   "execution": {
@@ -107,7 +107,7 @@
       "Initial overlap and missing support remain explicit unsupported outcomes.",
       "A positive vertical gap is rejected because separated surfaces cannot carry a static support reaction.",
       "A surface separated by less than the 5207 height tie tolerance is still excluded from 5208 static support unless its top face exactly contacts the visitor.",
-      "A near-contact patch within the 5207 height tie tolerance is excluded from 5208's support polygon unless it has exact zero-gap contact."
+      "A near-contact patch inside 5207's nominal 1e-9 m tie band is excluded because 5208 requests zero maximum separation and rechecks exact contact."
     ]
   },
   "education": {
