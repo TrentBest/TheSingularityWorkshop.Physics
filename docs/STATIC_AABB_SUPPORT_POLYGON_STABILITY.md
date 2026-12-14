@@ -11,9 +11,10 @@ This is a static equilibrium feasibility observation. It is not a dynamic balanc
 Inputs are:
 - one visitor AABB in world-frame metres;
 - the body's actual centre-of-mass position in the same frame (the visitor AABB centre is not substituted);
-- uniquely identified static AABB obstacles;
-- a caller-declared maximum vertical separation; and
+- uniquely identified static AABB obstacles; and
 - a distance tolerance in metres for projection-on-boundary classification.
+
+Unlike the 5207 proximity observation, this query requires actual top-face contact (zero geometric gap). A separated surface cannot carry a static support reaction.
 
 World Y is vertical; X/Z form the support plane. The query first reuses bundle 5207 to select the nearest eligible coplanar top faces. It clips each selected support rectangle to the visitor's X/Z footprint.
 
