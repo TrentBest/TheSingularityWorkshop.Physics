@@ -90,7 +90,7 @@ public sealed class SymmetricInertiaTensor
     }
 
     /// <summary>Solves the full tensor equation for body-frame angular acceleration.</summary>
-    /// <param name="angularMomentum">Right-hand side in kg·m²/s² (torque units).</param>
+    /// <param name="angularMomentum">Right-hand side for the inertia linear system; for angular acceleration, supply torque in N·m.</param>
     public Vector3d Solve(Vector3d angularMomentum)
     {
         var rhsX = angularMomentum.X / _scale;
