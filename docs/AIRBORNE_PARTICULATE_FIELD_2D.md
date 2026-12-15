@@ -8,8 +8,12 @@
 
 A `ParticulateEmissionSource2D` supplies a mass emission rate in kilograms per second (kg/s) and an explicit destination cell. During one fixed step:
 
-\\[
-C_{j}^{n+1} = C_j^n + \frac{\sum_{i\in j}m_{i,\mathrm{emitted}}}{V_{\mathrm{cell}}}
+\[
+m_{i,\mathrm{emitted}} = \dot m_i \Delta t
+\]
+
+\[
+C_j^{n+1} = C_j^n + \frac{\sum_{i\in j}m_{i,\mathrm{emitted}}}{V_{\mathrm{cell}}}
 \]
 
 where \(C_j\) is cell mass concentration and \(V_{\mathrm{cell}}\) is the declared cell volume in cubic metres. The stepper sorts sources by ordinal stable ID before accumulation so caller collection order does not define floating-point summation order.
