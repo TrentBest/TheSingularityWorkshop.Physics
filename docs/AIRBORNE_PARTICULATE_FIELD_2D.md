@@ -1,0 +1,90 @@
+# Bounded Airborne Particulate Field 2D
+
+**Status:** implemented primitive and deterministic CPU reference for fixed-cell source accumulation. This is the first source-to-field accounting slice for issue #72, not a plume-transport solver.
+
+## Physical meaning
+
+`AirborneParticulateField2D` stores particulate **mass concentration** in kilograms per cubic metre (kg/m³). It does not store rendered particle count, number density, opacity, or a species-independent visual intensity.
+
+A `ParticulateEmissionSource2D` supplies a mass emission rate in kilograms per second (kg/s) and an explicit destination cell. During one fixed step:
+
+[
+m_{i,\mathrm{emitted}} = \dot m_i \Delta t
+]
+
+[
+C_{j}^{n+1} = C_j^n + \frac{\sum_{i\in j}m_{i,\mathrm{emitted}}}{V_{\mathrm{cell}}}
+]
+
+where (C_j) is cell mass concentration and (V_{\mathrm{cell}}) is the declared cell volume in cubic metres. The stepper sorts sources by ordinal stable ID before accumulation so caller collection order does not define floating-point summation order.
+
+## Declared state and identity
+
+The field definition carries:
+- stable field ID;
+- caller-defined coordinate-frame ID;
+- source configuration revision;
+- 2D origin in metres;
+- width and height in cells;
+- cell width, height, and represented depth in metres;
+- fixed logical step duration in seconds.
+
+The field state carries the completed tick, elapsed physical time, immutable row-major concentrations, mass emitted in the last step, and cumulative emitted mass. Each call to `Advance` commits exactly one declared fixed step and returns a new immutable state. Invalid inputs and arithmetic overflow fail before a new state is returned.
+
+## Deliberate first-model boundary
+
+Implemented:
+- bounded, cell-centred 2D field geometry with explicit represented cell depth;
+- non-negative source mass rates and stable source identities;
+- deterministic source-to-cell mass accumulation;
+- fixed-step tick/time progression;
+- per-cell kg/m³ observations and signed-free mass accounting (all accepted sources emit non-negative mass);
+- defensive snapshots and validation of dimensions, source addresses, rates, and finite arithmetic.
+
+Not implemented:
+- advection or local medium-velocity fields;
+- diffusion or turbulent dispersion;
+- gravitational settling, deposition, resuspension, or removal;
+- particle-number density, size distributions, shape, species chemistry, or material-specific behavior;
+- wind/airflow coupling, buoyancy, humidity, precipitation scavenging, or combustion coupling;
+- open-boundary fluxes, moving grids, adaptive meshes, or a general conservation solver.
+
+Because no transport or removal term exists, emitted mass remains in the field. The source-accounting identity is exact up to floating-point arithmetic:
+
+[
+M_{\mathrm{field}}^{n+1}-M_{\mathrm{field}}^n
+= \sum_i \dot m_i\Delta t
+]
+
+This is a deliberately static source-accumulation baseline. It must not be presented as a dust cloud, plume, pollen drift, ash fall, or any other transported environmental phenomenon.
+
+## Consumer boundary
+
+- **Physics** owns this state and its mass accounting.
+- **Visualize** may map concentrations to a clearly labelled visual approximation, but visual particle count, opacity, and GPU residency cannot alter this field.
+- **Renderer** chooses observer-relative detail and cadence without changing physical state.
+- **Hosts / GUI** supply source configuration and time scheduling; they do not replace the field's declared fixed step.
+
+A consumer must retain the field/model/source revisions, coordinate frame, units, tick, and geometry when recording an observation. A display-only fixture must be labelled as such and must not be confused with this implemented source-accounting result.
+
+## Reproducible reference case
+
+Use a 2 × 1 grid with cell dimensions 2 m × 1 m × 1 m, a fixed step of 0.5 s, and one source in cell (1, 0) emitting 0.4 kg/s.
+
+- Emitted mass in the step: 0.4 kg/s × 0.5 s = 0.2 kg.
+- Cell volume: 2 m³.
+- Cell (1, 0) concentration increase: 0.2 kg / 2 m³ = 0.1 kg/m³.
+- Cell (0, 0) concentration increase: 0 kg/m³.
+- Cumulative emitted mass after the step: 0.2 kg.
+
+The NUnit suite `AirborneParticulateField2DTests` covers this calculation, fixed-step progression, source-order repeatability, immutable snapshots, identity uniqueness, bounds, invalid rates, and invalid geometry.
+
+## Next scientifically meaningful increments
+
+1. Define a distinct medium-velocity field and its frame/time/revision contract; do not infer it from source motion.
+2. Select and validate a transport model (for example, a conservative finite-volume advection step) with explicit boundary fluxes and a stability condition.
+3. Add diffusion only with a declared coefficient, discretization, and refinement/reference tests.
+4. Treat settling/deposition as a separate mass transfer into a separately identified surface inventory, with mass balance across airborne and deposited stores.
+5. Add species/material profiles only when their size, density, shape, and evidence-qualified parameters are represented explicitly.
+
+Each increment must preserve the distinction between source emission, airborne concentration, medium velocity, and deposited surface state.
