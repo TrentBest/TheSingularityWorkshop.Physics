@@ -79,7 +79,7 @@ Squirrel Eiserloh later published **SquirrelNoise5** after analysis found an inp
 
 ## Browser proving ground boundary
 
-The Pages experience is a browser-side parity probe: its JavaScript implementation uses explicit 32-bit operations and is checked against the same golden vectors as the C# implementation. It demonstrates reproducibility, keyed order independence, and a procedural point field. It does **not** execute the C# library in the browser, call the Workshop Renderer, or simulate physical motion. The WebGL scene is an interactive visualization of generated sample data, not a physics solver.
+The Pages experience is a browser-side parity probe: its JavaScript implementation uses explicit 32-bit operations and is checked against the same golden vectors as the C# implementation. Its native WebGL scene has two inspectable modes: a keyed entity point field, and a 32 × 32 bit-influence field in which X is the input position bit, Z is the output bit, and height is the measured flip rate. The latter visualizes all 1,024 input/output bit pairs and makes the zero-influence high-to-low paths physically visible as flat markers. It does **not** execute the C# library in the browser, call the Workshop Renderer, or simulate physical motion; it is an interactive visualization of generated sample data, not a physics solver.
 
 ## Next validation work
 
