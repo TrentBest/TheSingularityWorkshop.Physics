@@ -7,6 +7,10 @@ on:
     paths:
       - "site/**"
       - "tools/ElectricalGridRunRecordGenerator/**"
+      - "tools/AirborneParticulateRunRecordGenerator/**"
+      - "Physics/Hydrodynamics/AirborneParticulateField2D.cs"
+      - "Physics/Hydrodynamics/ParticulateMediumVelocityField2D.cs"
+      - "docs/AIRBORNE_PARTICULATE_FIELD_2D.md"
       - "tools/MaterialPropertyProfileGenerator/**"
       - "docs/materials/fictional-ceramosteel.profile.json"
       - "Physics/Materials/MaterialPropertyProfile.cs"
@@ -29,6 +33,10 @@ on:
     paths:
       - "site/**"
       - "tools/ElectricalGridRunRecordGenerator/**"
+      - "tools/AirborneParticulateRunRecordGenerator/**"
+      - "Physics/Hydrodynamics/AirborneParticulateField2D.cs"
+      - "Physics/Hydrodynamics/ParticulateMediumVelocityField2D.cs"
+      - "docs/AIRBORNE_PARTICULATE_FIELD_2D.md"
       - "tools/MaterialPropertyProfileGenerator/**"
       - "docs/materials/fictional-ceramosteel.profile.json"
       - "Physics/Materials/MaterialPropertyProfile.cs"
@@ -58,6 +66,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    env:
+      PHYSICS_SOURCE_REVISION: ${{ github.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -71,6 +81,30 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: 22
+
+      - name: Generate particulate transport evidence from Physics
+        run: dotnet run --project tools/AirborneParticulateRunRecordGenerator/AirborneParticulateRunRecordGenerator.csproj --configuration Release -- site/data/airborne-particulate-2d.run.json
+
+      - name: Validate particulate Pages evidence and source provenance
+        run: |
+          python3 tools/validate_physics_run_records.py site/data/airborne-particulate-2d.run.json
+          python3 - <<'PY'
+          import json
+          import math
+          import os
+          from pathlib import Path
+
+          record = json.loads(Path('site/data/airborne-particulate-2d.run.json').read_text(encoding='utf-8'))
+          result = record['result']
+          assert record['provenance']['sourceRevision'] == os.environ['PHYSICS_SOURCE_REVISION']
+          assert record['modelId'] == 'physics.airborne-particulate.source-accumulation-and-closed-advection-2d'
+          assert record['status'] == 'computed-from-physics-model'
+          assert result['finalConcentrationsKilogramsPerCubicMeter'] == [0.4375, 0.0625]
+          assert math.isclose(result['finalAirborneMassKilograms'], 1.0, rel_tol=0, abs_tol=1e-12)
+          assert abs(result['massBalanceResidualKilograms']) <= 1e-12
+          assert all(record['validation'].values())
+          print('PASS: Pages will publish the exact Physics-generated particulate state record and source revision.')
+          PY
 
       - name: Check browser application JavaScript syntax
         run: |
@@ -90,6 +124,7 @@ jobs:
           node --check site/movement-response-lab.js
           node --check site/support-observation-lab.js
           node --check site/support-stability-lab.js
+          node --check site/particulate.js
 
       - name: Test navigation FSM routes, transitions, and collision lab fixtures
         run: node --test site/tests/*.test.mjs
@@ -249,6 +284,10 @@ jobs:
           test -s site/cannon.html
           test -s site/cannon.js
           test -s site/data/vertical-cannon.run.json
+          test -s site/particulate.html
+          test -s site/particulate.css
+          test -s site/particulate.js
+          test -s site/data/airborne-particulate-2d.run.json
           test -s site/data/projectile-trajectory.run.json
           test -s site/data/terrain-height-field.run.json
           test -s site/data/acoustic-observation.run.json
@@ -264,6 +303,7 @@ jobs:
           test -s tools/GeologicalRevisionDiffFixtureGenerator/Program.cs
           grep -q 'type="module" src="./app.js"' site/index.html
           grep -q 'href="./collision-lab.html"' site/index.html
+          grep -q 'href="./particulate.html"' site/app.js
           grep -q 'href="./support-observation-lab.html"' site/index.html
           grep -q 'href="./support-stability-lab.html"' site/index.html
           grep -q 'type="module" src="./support-stability-lab.js"' site/support-stability-lab.html
