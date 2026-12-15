@@ -27,7 +27,8 @@ The field definition carries:
 - 2D origin in metres;
 - width and height in cells;
 - cell width, height, and represented depth in metres;
-- fixed logical step duration in seconds.
+- fixed logical step duration in seconds;
+- finite, exclusive world-space upper bounds derived from origin, dimensions, and cell size.
 
 The field state carries the model ID/revision, completed tick, elapsed physical time, immutable row-major concentrations, the deterministically ordered source IDs used in the last step, mass emitted in the last step, and cumulative emitted mass. Each call to `Advance` commits exactly one declared fixed step and returns a new immutable state. Invalid inputs and arithmetic overflow fail before a new state is returned.
 
@@ -77,7 +78,7 @@ Use a 2 × 1 grid with cell dimensions 2 m × 1 m × 1 m, a fixed step of 0.5 s,
 - Cell (0, 0) concentration increase: 0 kg/m³.
 - Cumulative emitted mass after the step: 0.2 kg.
 
-The NUnit suite `AirborneParticulateField2DTests` covers this calculation, fixed-step progression, source-order repeatability, immutable snapshots, identity uniqueness, bounds, invalid rates, and invalid geometry.
+The NUnit suite `AirborneParticulateField2DTests` covers this calculation, fixed-step progression, source-order repeatability, immutable snapshots, identity uniqueness, bounds, invalid rates, invalid geometry, and finite full-grid world-space extents.
 
 ## Next scientifically meaningful increments
 
