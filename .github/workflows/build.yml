@@ -94,6 +94,54 @@ jobs:
           name: hydrodynamics-rainfall-run-record
           path: /tmp/hydrodynamics-rainfall.run.json
 
+      - name: Generate bounded airborne particulate run record from Physics
+        run: dotnet run --project tools/AirborneParticulateRunRecordGenerator/AirborneParticulateRunRecordGenerator.csproj --configuration Release -- /tmp/airborne-particulate-2d.run.json
+
+      - name: Validate particulate source, advection, and mass-balance evidence
+        run: |
+          python3 tools/validate_physics_run_records.py /tmp/airborne-particulate-2d.run.json
+          python3 - <<'PY'
+          import json
+          import math
+          import os
+          from pathlib import Path
+
+          record = json.loads(Path('/tmp/airborne-particulate-2d.run.json').read_text(encoding='utf-8'))
+          definition = record['definition']
+          result = record['result']
+          validation = record['validation']
+          samples = record['samples']
+          assert record['modelId'] == 'physics.airborne-particulate.source-accumulation-and-closed-advection-2d'
+          assert record['modelVersion'] == 1
+          assert record['status'] == 'computed-from-physics-model'
+          assert record['provenance']['sourceRevision'] == os.environ['PHYSICS_SOURCE_REVISION']
+          assert definition['fieldId'] == 'particulate-reference-field'
+          assert definition['coordinateFrameId'] == 'world-local'
+          assert definition['grid']['layout'] == 'row-major'
+          assert (definition['grid']['width'], definition['grid']['height']) == (2, 1)
+          assert definition['source']['massEmissionRateKilogramsPerSecond'] == 4.0
+          assert definition['mediumVelocity']['tick'] == 1
+          assert definition['transport']['boundaryCondition'].startswith('impermeable')
+          assert [sample['stage'] for sample in samples] == ['initial', 'after-source-emission', 'after-closed-boundary-advection']
+          assert [sample['tick'] for sample in samples] == [0, 1, 2]
+          assert math.isclose(result['courantFraction'], 0.125, rel_tol=0, abs_tol=1e-15)
+          assert result['expectedConcentrationsKilogramsPerCubicMeter'] == [0.4375, 0.0625]
+          assert result['finalConcentrationsKilogramsPerCubicMeter'] == [0.4375, 0.0625]
+          assert math.isclose(result['expectedEmittedMassKilograms'], 1.0, rel_tol=0, abs_tol=1e-12)
+          assert math.isclose(result['cumulativeEmittedMassKilograms'], 1.0, rel_tol=0, abs_tol=1e-12)
+          assert math.isclose(result['finalAirborneMassKilograms'], 1.0, rel_tol=0, abs_tol=1e-12)
+          assert abs(result['massBalanceResidualKilograms']) <= 1e-12
+          assert all(validation.values())
+          assert all(math.isfinite(value) and value >= 0 for value in result['finalConcentrationsKilogramsPerCubicMeter'])
+          print(f"Verified {len(samples)} actual Physics states, donor-cell Courant fraction {result['courantFraction']:.6f}, and airborne mass balance {result['finalAirborneMassKilograms']:.12g} kg.")
+          PY
+
+      - name: Upload airborne particulate run record
+        uses: actions/upload-artifact@v7
+        with:
+          name: airborne-particulate-2d-run-record
+          path: /tmp/airborne-particulate-2d.run.json
+
       - name: Export inclined-plane run record from the Physics model
         run: dotnet run --project tools/InclinedPlaneRunRecordGenerator/InclinedPlaneRunRecordGenerator.csproj --configuration Release -- /tmp/inclined-plane.run.json
 
