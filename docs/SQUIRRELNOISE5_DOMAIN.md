@@ -39,7 +39,7 @@ SquirrelNoise5 is **not** a replacement or alias for `Squirrel3`. Existing Squir
 
 ## Initial verification
 
-The focused NUnit tests include fixed vectors evaluated independently from the published C++ operation sequence, negative and boundary positions, deterministic random-access repetition, half-open unit-double bounds, and targeted high-position-bit probes. These tests establish implementation parity for the listed vectors and API behavior. They do **not** establish distribution quality, collision behavior at scale, cryptographic suitability, or comparative speed.
+The focused NUnit tests include fixed vectors evaluated independently from the published C++ operation sequence, negative and boundary positions, deterministic random-access repetition, half-open unit-double bounds, and targeted high-position-bit probes. These tests establish implementation parity for the listed vectors and API behavior. They do **not** establish distribution quality, collision behavior at scale, cryptographic suitability, or comparative speed. The browser proving ground now carries a separate JavaScript translation of this 1D contract and a controlled comparison using the same seed, position range, sample count, output buckets, bit balance, and avalanche probes as Squirrel3. Browser parity is checked against the same fixed reference vectors; the browser comparison is diagnostic only and is not a throughput benchmark or statistical certification.
 
 ## Remaining evaluation
 
