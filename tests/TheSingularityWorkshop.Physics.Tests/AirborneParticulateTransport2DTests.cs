@@ -129,6 +129,28 @@ public sealed class AirborneParticulateTransport2DTests
     }
 
     [Test]
+    public void Transport_LargeFiniteStableFaceVelocityDoesNotOverflowDuringFluxCalculation()
+    {
+        var definition = new ParticulateFieldDefinition2D(
+            "field-large-finite-velocity", "world-local", "sources-r1",
+            0d, 0d, 2, 1, 8e307d, 1d, 1d, 0.25d);
+        var seeded = AirborneParticulateField2D.Create(definition).Advance(new[]
+        {
+            new ParticulateEmissionSource2D("source", 0, 0, 4e307d)
+        });
+
+        var next = seeded.Transport(Velocity(definition, 1,
+            new[] { double.MaxValue, double.MaxValue }));
+
+        Assert.That(next.GetConcentrationKilogramsPerCubicMetre(0, 0), Is.EqualTo(0.0546875d));
+        Assert.That(next.GetConcentrationKilogramsPerCubicMetre(1, 0), Is.EqualTo(0.0703125d));
+        Assert.That(next.SnapshotConcentrationsKilogramsPerCubicMetre().Sum(), Is.EqualTo(0.125d));
+        Assert.That(next.TotalEmittedMassKilograms, Is.EqualTo(1e307d));
+        Assert.That(next.Tick, Is.EqualTo(2));
+        Assert.That(seeded.Tick, Is.EqualTo(1));
+    }
+
+    [Test]
     public void Transport_UniformPositiveYFlowMovesMassTowardIncreasingY()
     {
         var definition = Definition(width: 2, height: 2);
