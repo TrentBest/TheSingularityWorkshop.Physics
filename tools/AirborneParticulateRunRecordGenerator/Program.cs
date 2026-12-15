@@ -78,9 +78,9 @@ var record = new
         {
             width = definition.Width,
             height = definition.Height,
-            cellWidthMeters = definition.CellWidthMeters,
-            cellHeightMeters = definition.CellHeightMeters,
-            cellDepthMeters = definition.CellDepthMeters,
+            cellWidthMeters = definition.CellWidthMetres,
+            cellHeightMeters = definition.CellHeightMetres,
+            cellDepthMeters = definition.CellDepthMetres,
             cellVolumeCubicMeters,
             layout = "row-major",
             originXMeters = definition.OriginXMetres,
