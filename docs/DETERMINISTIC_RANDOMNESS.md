@@ -1,5 +1,7 @@
 # Deterministic Randomness: Stream or Key?
 
+> **Algorithm attribution:** Squirrel3 follows Squirrel Eiserloh's noise-based RNG presented at the 2017 GDC session [Math for Game Programmers: Noise-Based RNG](https://www.gdcvault.com/play/1024365/Math-for-Game-Programmers-Noise). Physics owns the Workshop implementation and its stable API contract. See [Squirrel3 Domain Ownership](SQUIRREL3_DOMAIN.md) for provenance, guarantees, evaluation boundaries, and the later SquirrelNoise5 caveat.
+
 ![Conceptual comparison of sequential random-stream consumption with keyed deterministic sampling. The animated dots are illustrative and are not output from Squirrel3.](images/keyed-randomness-living.svg)
 
 Randomness in a simulation is a source of input, not an excuse for nondeterminism. The right API depends on what needs to remain stable when execution order changes.
