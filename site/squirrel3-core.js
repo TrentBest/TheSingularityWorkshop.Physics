@@ -21,6 +21,55 @@ export function squirrel3Unit(position, seed) {
   return squirrel3Hash(position, seed) * UINT32_SCALE;
 }
 
+// SquirrelNoise5 1D browser parity probe; signed position bits match the C# contract.
+export function squirrelNoise5Hash(position, seed) {
+  let value = position | 0;
+  value = Math.imul(value, 0xD2A80A3F) >>> 0;
+  value = (value + (seed >>> 0)) >>> 0;
+  value = (value ^ (value >>> 9)) >>> 0;
+  value = (value + 0xA884F197) >>> 0;
+  value = (value ^ (value >>> 11)) >>> 0;
+  value = Math.imul(value, 0x6C736F4B) >>> 0;
+  value = (value ^ (value >>> 13)) >>> 0;
+  value = (value + 0xB79F3ABB) >>> 0;
+  value = (value ^ (value >>> 15)) >>> 0;
+  value = Math.imul(value, 0x1B56C4F5) >>> 0;
+  return (value ^ (value >>> 17)) >>> 0;
+}
+
+export function evaluateSquirrelNoise5(seed, sampleCount = 16384) {
+  const bitCounts = new Array(32).fill(0);
+  const bins = new Array(16).fill(0);
+  const distinct = new Set();
+  const influenceCounts = Array.from({ length: 32 }, () => new Array(32).fill(0));
+  for (let position = 0; position < sampleCount; position++) {
+    const value = squirrelNoise5Hash(position, seed);
+    distinct.add(value);
+    bins[value >>> 28]++;
+    for (let bit = 0; bit < 32; bit++) bitCounts[bit] += (value >>> bit) & 1;
+    if (position < 256) {
+      for (let inputBit = 0; inputBit < 32; inputBit++) {
+        const changed = squirrelNoise5Hash((position ^ (1 << inputBit)) | 0, seed);
+        const xor = (value ^ changed) >>> 0;
+        for (let outputBit = 0; outputBit < 32; outputBit++)
+          influenceCounts[inputBit][outputBit] += (xor >>> outputBit) & 1;
+      }
+    }
+  }
+  const expectedBin = sampleCount / bins.length;
+  const chiSquared = bins.reduce((sum, observed) => sum + ((observed - expectedBin) ** 2) / expectedBin, 0);
+  const influenceSampleCount = Math.min(sampleCount, 256);
+  const highPaths = influenceCounts.slice(24, 32).flatMap(row => row.slice(0, 8));
+  return Object.freeze({
+    sampleCount, distinctCount: distinct.size, uniqueRatio: distinct.size / sampleCount,
+    bins: Object.freeze(bins), chiSquared,
+    bitBalance: Object.freeze(bitCounts.map(count => count / sampleCount)),
+    averageAvalancheBits: influenceCounts.flat().reduce((sum, count) => sum + count, 0) / (32 * 32 * influenceSampleCount),
+    highInputLowOutputZeroPaths: highPaths.filter(count => count === 0).length,
+    highInputLowOutputMeanInfluence: highPaths.reduce((sum, count) => sum + count / influenceSampleCount, 0) / highPaths.length
+  });
+}
+
 export function squirrel3Keyed(seed, entityId, logicalTick, purposeId) {
   let value = squirrel3Hash(entityId, (seed ^ ENTITY_DOMAIN) >>> 0);
   value = squirrel3Hash(logicalTick, (value ^ TICK_DOMAIN) >>> 0);
