@@ -19,7 +19,7 @@
 
 **Contributor onboarding:** [Hydrodynamics implementation guide for AI contributors](HydrodynamicsLLM.md) · [Numerical validation playbook](docs/NUMERICAL_VALIDATION.md)
 
-**Squirrel3 deterministic noise:** [Physics-owned domain contract](docs/SQUIRREL3_DOMAIN.md) · [First-person Squirrel3 Proving Ground](site/squirrel3.html) · [Deterministic stream-versus-key guide](docs/DETERMINISTIC_RANDOMNESS.md) — attributed to Squirrel Eiserloh's 2017 GDC *Noise-Based RNG* session.
+**Deterministic noise:** [Squirrel3 Physics-owned contract](docs/SQUIRREL3_DOMAIN.md) · [separate SquirrelNoise5 1D implementation and evidence gates](docs/SQUIRRELNOISE5_DOMAIN.md) · [First-person Squirrel3 Proving Ground](site/squirrel3.html) · [Deterministic stream-versus-key guide](docs/DETERMINISTIC_RANDOMNESS.md). Squirrel3 follows Squirrel Eiserloh's 2017 GDC *Noise-Based RNG* session; SquirrelNoise5 is attributed to his separately published CC BY 3.0 US reference.
 
 **Explore:** [Evidence-led Gallery](docs/GALLERY.md) · [Lenny and raWWar consumer-driven Physics roadmap](docs/CONSUMER_DRIVEN_PHYSICS_ROADMAP.md) · [Operation Sith branch reconciliation](docs/OPERATION_SITH_BRANCH_RECONCILIATION.md)
 
