@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06101c">
+  <meta name="description" content="Enter the Physics Squirrel3 proving ground: deterministic noise, keyed sampling, and order-independent procedural worlds.">
+  <title>Squirrel3 Proving Ground · Physics</title>
+  <link rel="stylesheet" href="./squirrel3.css">
+</head>
+<body>
+  <main class="proving-ground">
+    <canvas id="world" aria-label="Interactive 3D procedural sample field. Move with WASD or arrow keys, look with the mouse, and click a point to inspect its deterministic key."></canvas>
+    <div class="world-vignette" aria-hidden="true"></div>
+    <header class="world-header">
+      <a class="workshop-mark" href="./index.html">✳ THE SINGULARITY WORKSHOP <span>/ PHYSICS</span></a>
+      <div class="world-status"><span class="live-dot"></span><span id="render-status">INITIALIZING WEBGL</span><span class="status-divider">/</span><span>NOISE FIELD 01</span></div>
+    </header>
+
+    <section class="instrument instrument-left" aria-label="Proving ground identity">
+      <p class="eyebrow">PHYSICS / NUMERICS / DETERMINISTIC INPUT</p>
+      <h1>SQUIRREL<span>3</span></h1>
+      <p class="instrument-subtitle">A number becomes a world.</p>
+      <div class="instrument-rule"></div>
+      <p class="instrument-copy">Every point in this field is addressed by identity, not by the order in which you discover it.</p>
+      <div class="contract-chips"><span>32-BIT HASH</span><span>RANDOM ACCESS</span><span>REPLAYABLE</span></div>
+    </section>
+
+    <aside class="instrument inspector" aria-label="Selected sample inspector">
+      <div class="inspector-head"><span class="eyebrow">SPECIMEN INSPECTOR</span><span class="specimen-id" id="selected-id">ENTITY 0001</span></div>
+      <h2 id="selected-title">Keyed sample</h2>
+      <p class="inspector-copy">Left-click a point in the field to inspect its stable identity and output.</p>
+      <dl class="readout">
+        <div><dt>SEED</dt><dd id="selected-seed">00000000</dd></div>
+        <div><dt>ENTITY ID</dt><dd id="selected-entity">0001</dd></div>
+        <div><dt>LOGICAL TICK</dt><dd id="selected-tick">0</dd></div>
+        <div><dt>PURPOSE ID</dt><dd id="selected-purpose">5</dd></div>
+        <div class="readout-result"><dt>UINT32 OUTPUT</dt><dd id="selected-value">—</dd></div>
+        <div><dt>UNIT SAMPLE</dt><dd id="selected-unit">—</dd></div>
+      </dl>
+      <div class="coordinate-readout"><span>WORLD POSITION</span><strong id="selected-position">—</strong></div>
+      <p class="inspector-foot">KEY = SEED · ENTITY · TICK · PURPOSE</p>
+    </aside>
+
+    <section class="instrument console" aria-label="Seed and evaluation controls">
+      <div class="console-top">
+        <label for="seed-input">WORLD SEED <span>UINT32</span></label>
+        <div class="seed-entry"><input id="seed-input" inputmode="numeric" value="12345" aria-label="World seed, unsigned 32-bit integer"><button id="regenerate" type="button">RESEED FIELD ↻</button></div>
+      </div>
+      <div class="console-actions">
+        <button id="schedule-test" type="button">TEST REORDERED SCHEDULE</button>
+        <button id="stream-test" type="button">TRACE SEQUENTIAL STREAM</button>
+        <button id="next-sample" type="button">NEXT SPECIMEN →</button>
+      </div>
+      <p class="console-feedback" id="console-feedback" aria-live="polite">Awaiting experiment. Seed and keys are explicit; no hidden global random state.</p>
+    </section>
+
+    <div class="world-footer"><span id="world-count">768 GENERATED ENTITIES</span><span>WEBGL FIELD / VISUALIZATION ONLY</span><a href="../docs/SQUIRREL3_DOMAIN.md">DOMAIN CONTRACT ↗</a><a href="https://www.gdcvault.com/play/1024365/Math-for-Game-Programmers-Noise" target="_blank" rel="noreferrer">SQUIRREL EISERLOH · GDC 2017 ↗</a></div>
+
+    <section class="entry" id="entry" aria-label="Squirrel3 cinematic introduction">
+      <div class="entry-backdrop"></div>
+      <div class="entry-copy">
+        <p class="eyebrow">THE SINGULARITY WORKSHOP · PHYSICS DOMAIN</p>
+        <p class="entry-beat" id="entry-beat">01 / THE QUESTION</p>
+        <h2 id="entry-title">What if a random number had an address?</h2>
+        <p id="entry-caption">A seed. A position. A stable answer—available before, after, or between every other calculation.</p>
+        <div class="entry-progress"><span id="entry-progress"></span></div>
+        <div class="entry-actions"><button class="primary" id="begin-sequence" type="button">PLAY THE INTRODUCTION</button><button id="skip-entry" type="button">ENTER THE PROVING GROUND →</button></div>
+        <p class="entry-note">SILENT BY DESIGN · NO AUTOPLAY AUDIO · SKIP AT ANY TIME</p>
+      </div>
+    </section>
+
+    <div class="crosshair" aria-hidden="true"><span></span><i></i></div>
+    <div class="control-hint" id="control-hint">WASD / ARROWS MOVE <span>·</span> MOUSE LOOK <span>·</span> LEFT CLICK INSPECT <span>·</span> ESC RELEASES LOOK</div>
+    <button class="capture-button" id="capture-mouse" type="button">CAPTURE LOOK ↗</button>
+    <a class="exit-link" href="./index.html">EXIT TO PHYSICS ATLAS ↗</a>
+    <div class="quality-panel" aria-live="polite"><span>KEYED SCHEDULE</span><strong id="schedule-result">NOT YET TESTED</strong><span>32-BIT SAMPLE PROFILE</span><strong id="quality-result">READY</strong></div>
+  </main>
+  <script type="module" src="./squirrel3-world.js"></script>
+</body>
+</html>
