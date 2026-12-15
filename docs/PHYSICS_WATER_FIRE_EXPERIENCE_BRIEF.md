@@ -67,3 +67,9 @@ A domain-specific paired laboratory is preferred over a generic dashboard. FPS m
 - [ ] Keyboard, reduced-motion, sound-off, and responsive acceptance is recorded.
 
 **Do not mark this destination ready or set a canonical route until all relevant gates have evidence.**
+
+## Future water/body interaction observatory
+
+A separate future Physics increment is tracked in [Physics issue #75](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/75): a thrown-object impact laboratory that demonstrates displacement, fluid/body momentum exchange, and shape/orientation-dependent motion. This is not part of the current Water & Fire implementation and must remain labelled planned until the coupling equations, tests, and source-generated run records exist.
+
+The visual concept deliberately separates two budgets. Physics owns the authoritative coupled state and conservation evidence. Renderer may concentrate ripple detail, crossing wave patterns, spray, and reflections near the player's observed region while reducing peripheral presentation cost. View-dependent rendering must not change the underlying fluid state or pretend that a lower-resolution image is a lower-cost physical simulation. Visualize consumes Physics outputs and coordinates the presentation handoff; StoryBuilder owns the visitor journey and continuity.
