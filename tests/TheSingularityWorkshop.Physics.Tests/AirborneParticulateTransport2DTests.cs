@@ -145,4 +145,22 @@ public sealed class AirborneParticulateTransport2DTests
         Assert.That(next.GetConcentrationKilogramsPerCubicMetre(1, 0), Is.Zero);
         Assert.That(next.SnapshotConcentrationsKilogramsPerCubicMetre().Sum(), Is.EqualTo(1d));
     }
+
+    [Test]
+    public void Transport_CflBoundCombinesOutgoingXAndYFaceFractions()
+    {
+        var definition = Definition(width: 2, height: 2);
+        var seeded = AirborneParticulateField2D.Create(definition).Advance(new[]
+        {
+            new ParticulateEmissionSource2D("source", 0, 0, 2d)
+        });
+
+        // Each outgoing face contributes 0.6, so the combined donor-cell bound is 1.2.
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            seeded.Transport(Velocity(definition, 1,
+                new[] { 1.2d, 1.2d, 1.2d, 1.2d },
+                new[] { 1.2d, 1.2d, 1.2d, 1.2d })));
+        Assert.That(seeded.Tick, Is.EqualTo(1));
+        Assert.That(seeded.GetConcentrationKilogramsPerCubicMetre(0, 0), Is.EqualTo(1d));
+    }
 }
