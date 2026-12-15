@@ -330,6 +330,7 @@ function showQuality(report) {
   const meanDeviation = report.bitBalance.reduce((sum, ratio) => sum + Math.abs(ratio - 0.5), 0) / report.bitBalance.length;
   $("#quality-balance").textContent = `${(meanDeviation * 100).toFixed(3)}% FROM 50/50`;
   $("#quality-avalanche").textContent = `${report.averageAvalancheBits.toFixed(2)} / 32 OUTPUT BITS`;
+  $("#quality-highbit").textContent = `${report.highInputLowOutputZeroPaths} / 64 PATHS · ${(report.highInputLowOutputMeanInfluence * 100).toFixed(2)}% MEAN FLIPS`;
   $("#quality-chi").textContent = report.chiSquared.toFixed(2);
 }
 
