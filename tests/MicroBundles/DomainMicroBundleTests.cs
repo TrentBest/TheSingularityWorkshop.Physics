@@ -1,6 +1,7 @@
 using TheSingularityWorkshop.Physics.MicroBundles.Combustion;
 using TheSingularityWorkshop.Physics.MicroBundles.Hydrodynamics;
 using TheSingularityWorkshop.Physics.Combustion;
+using TheSingularityWorkshop.Physics.Hydrodynamics;
 using Xunit;
 
 namespace TheSingularityWorkshop.Physics.MicroBundles.Tests;
