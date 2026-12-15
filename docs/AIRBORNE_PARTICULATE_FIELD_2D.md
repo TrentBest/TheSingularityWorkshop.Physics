@@ -30,7 +30,7 @@ The field definition carries:
 - fixed logical step duration in seconds;
 - finite, exclusive world-space upper bounds derived from origin, dimensions, and cell size.
 
-The field state carries the model ID/revision, completed tick, elapsed physical time, immutable row-major concentrations, the deterministically ordered source IDs used in the last step, mass emitted in the last step, and cumulative emitted mass. Each call to `Advance` commits exactly one declared fixed step and returns a new immutable state. Invalid inputs and arithmetic overflow fail before a new state is returned.
+The field state carries the model ID/revision, completed tick, elapsed physical time, immutable row-major concentrations, the deterministically ordered source IDs used in the last step, mass emitted in the last step, and cumulative emitted mass. Each call to `Advance` or `Transport` commits exactly one declared fixed step and returns a new immutable state. `Advance` records emitted mass; `Transport` records zero emitted mass and redistributes existing concentration. Invalid inputs and arithmetic overflow fail before a new state is returned.
 
 ## Implemented transport boundary
 
@@ -46,14 +46,13 @@ Implemented:
 - defensive snapshots and validation of dimensions, source addresses, rates, and finite arithmetic.
 
 Not implemented:
-- open/inflow/outflow boundary conditions or boundary mass exchange;
 - diffusion or turbulent dispersion;
 - gravitational settling, deposition, resuspension, or removal;
 - particle-number density, size distributions, shape, species chemistry, or material-specific behavior;
 - wind/airflow coupling, buoyancy, humidity, precipitation scavenging, or combustion coupling;
 - open-boundary fluxes, moving grids, adaptive meshes, or a general conservation solver.
 
-Because the outer boundary is impermeable and no removal term exists, airborne mass remains in the field. The source-accounting identity is exact up to floating-point arithmetic:
+Because the outer boundary is impermeable and no removal term exists, transport alone preserves airborne mass. For an `Advance` step, the source-accounting identity is exact up to floating-point arithmetic:
 
 \[
 M_{\mathrm{field}}^{n+1}-M_{\mathrm{field}}^n
@@ -93,7 +92,7 @@ Use a 2 × 1 grid with cell dimensions 2 m × 1 m × 1 m, a fixed step of 0.5 s,
 - Cell (0, 0) concentration increase: 0 kg/m³.
 - Cumulative emitted mass after the step: 0.2 kg.
 
-The NUnit suite `AirborneParticulateField2DTests` covers this calculation, fixed-step progression, source-order repeatability, immutable snapshots, identity uniqueness, bounds, invalid rates, invalid geometry, and finite full-grid world-space extents.
+The NUnit suites `AirborneParticulateField2DTests` and `AirborneParticulateTransport2DTests` cover this calculation, fixed-step progression, source-order repeatability, immutable snapshots, identity uniqueness, bounds, invalid rates, invalid geometry, finite grid extents, positive X/Y and negative X transport direction, closed-domain conservation, deterministic transport, tick/grid matching, CFL rejection, and non-finite face reconstruction.
 
 ## Next scientifically meaningful increments
 
