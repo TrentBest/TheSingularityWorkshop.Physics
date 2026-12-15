@@ -10,7 +10,7 @@ namespace TheSingularityWorkshop.Physics.Dynamics;
 /// Values are in kg·m² and must be strictly positive. Products of inertia
 /// are intentionally not represented by this first rotational slice.
 /// </remarks>
-public sealed record DiagonalInertia
+public sealed record DiagonalInertia : IRigidBodyInertia
 {
     /// <summary>Gets the principal moment about the body-local X axis, in kg·m².</summary>
     public double Ixx { get; }
