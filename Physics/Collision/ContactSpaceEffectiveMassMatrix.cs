@@ -72,10 +72,10 @@ public sealed class ContactSpaceEffectiveMassMatrix
     public static ContactSpaceEffectiveMassMatrix Create(
         RigidBodyState bodyA,
         double massA,
-        DiagonalInertia inertiaA,
+        IRigidBodyInertia inertiaA,
         RigidBodyState bodyB,
         double massB,
-        DiagonalInertia inertiaB,
+        IRigidBodyInertia inertiaB,
         Vector3d contactPointWorld,
         Vector3d normalFromAToB)
     {
@@ -166,8 +166,8 @@ public sealed class ContactSpaceEffectiveMassMatrix
     }
 
     private static double EffectiveInverseMass(
-        RigidBodyState bodyA, double massA, DiagonalInertia inertiaA, Vector3d offsetA,
-        RigidBodyState bodyB, double massB, DiagonalInertia inertiaB, Vector3d offsetB,
+        RigidBodyState bodyA, double massA, IRigidBodyInertia inertiaA, Vector3d offsetA,
+        RigidBodyState bodyB, double massB, IRigidBodyInertia inertiaB, Vector3d offsetB,
         Vector3d impulseAxis, Vector3d velocityAxis)
     {
         var angularA = offsetA.Cross(impulseAxis);
@@ -180,7 +180,7 @@ public sealed class ContactSpaceEffectiveMassMatrix
     }
 
     private static Vector3d ApplyInverseInertiaWorld(
-        RigidBodyState body, DiagonalInertia inertia, Vector3d angularImpulseWorld)
+        RigidBodyState body, IRigidBodyInertia inertia, Vector3d angularImpulseWorld)
     {
         var orientation = body.Pose.Orientation.Normalized();
         var bodyImpulse = orientation.Conjugate().Rotate(angularImpulseWorld);
@@ -201,7 +201,7 @@ public sealed class ContactSpaceEffectiveMassMatrix
         double.IsFinite(value.X) && double.IsFinite(value.Y) && double.IsFinite(value.Z);
 
     private static void ValidateBody(
-        RigidBodyState body, double mass, DiagonalInertia? inertia,
+        RigidBodyState body, double mass, IRigidBodyInertia? inertia,
         string bodyParameter, string massParameter, string inertiaParameter)
     {
         if (!body.IsValid)
