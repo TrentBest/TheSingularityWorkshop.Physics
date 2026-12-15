@@ -16,7 +16,7 @@
     "id": "physics.hydrodynamics.bathymetric-shallow-water-2d.v1",
     "summary": "Creates and advances a deterministic depth-averaged 2D shallow-water basin over fixed bed elevation, including wet/dry cells and hydrostatic reconstruction.",
     "kind": "solver",
-    "inputs": ["grid width and height", "cell dimensions (m)", "fixed timestep (s)", "initial water depth (m), row-major", "fixed bed elevation (m), row-major", "gravity (m/s²)"],
+    "inputs": ["grid width and height", "cell dimensions (m)", "fixed timestep (s)", "initial water depth (m), row-major", "fixed bed elevation (m), row-major", "gravity (m/s²)", "optional cell-centred rainfall rate field (m/s)", "rainfall source duration (s)"],
     "outputs": ["depth field (m)", "bed elevation (m)", "free-surface elevation (m)", "depth-averaged velocity (m/s)", "water volume (m³)", "step count and simulation time (s)"]
   },
   "model": {
@@ -34,13 +34,13 @@
     "mode": "fixed-step",
     "deterministic": true,
     "ownsSimulationLoop": false,
-    "hostResponsibilities": ["Supply consistent initial depth and bed fields with declared dimensions and units.", "Own basin lifetime, physical step scheduling, pause/resume, and observation cadence.", "Respect CFL rejection; do not silently subdivide or skip physical time.", "Consume returned solver state for presentation without modifying the physical result."]
+    "hostResponsibilities": ["Supply consistent initial depth and bed fields with declared dimensions and units.", "Own basin lifetime, physical step scheduling, pause/resume, and observation cadence.", "Respect CFL rejection; do not silently subdivide or skip physical time.", "Apply rainfall with an explicit source duration and ordering relative to Advance; rainfall adds depth but no horizontal momentum and does not advance solver time.", "Consume returned solver state for presentation without modifying the physical result."]
   },
   "evidence": {
     "status": "implemented",
-    "sourceFiles": ["Physics/Hydrodynamics/BathymetricShallowWaterBasin2D.cs", "Physics/MicroBundles/Hydrodynamics/BathymetricShallowWater2DMicroBundle.cs"],
+    "sourceFiles": ["Physics/Hydrodynamics/BathymetricShallowWaterBasin2D.cs", "Physics/Hydrodynamics/RainfallRateField2D.cs", "Physics/MicroBundles/Hydrodynamics/BathymetricShallowWater2DMicroBundle.cs"],
     "testFiles": ["tests/TheSingularityWorkshop.Physics.Tests/BathymetricShallowWaterBasin2DTests.cs", "tests/MicroBundles/DomainMicroBundleTests.cs"],
-    "validation": ["Adapter creates the existing core solver and delegates one Advance call.", "Core tests cover still-water balance over uneven terrain, dry shoreline preservation, wetting, volume accounting, invalid input, and deterministic behavior.", "Adapter test verifies one physical step and closed-basin water-volume preservation."]
+    "validation": ["Adapter creates the existing core solver, exposes explicit cell-centred rainfall forcing, and delegates one Advance call.", "Core tests cover still-water balance over uneven terrain, dry shoreline preservation, wetting, volume accounting, invalid input, and deterministic behavior.", "Adapter tests verify rainfall adds the expected source volume without advancing physical time, and one physical step preserves closed-basin water volume."]
   },
   "education": {
     "theoryFiles": ["docs/HYDRODYNAMICS_SHALLOW_WATER_2D.md", "HydrodynamicsLLM.md"],
