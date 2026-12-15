@@ -48,7 +48,7 @@ A result is a single observation at one logical tick. Repeated observations may 
 ## 4. Contact and motion semantics
 
 1. Grounding requires exact geometric contact: the selected static obstacle top face has \`Bounds.Max.Y == visitorBounds.Min.Y\`.
-2. The query composes the existing 5207 support observation with a zero maximum separation, preserving 5207's separate caller-bounded proximity capability.
+2. The query composes the existing 5207 support observation with a zero maximum separation, preserving 5207's separate caller-bounded proximity capability. Because 5207 intentionally groups nearest-height candidates within a fixed 1e-9 m tie tolerance, the grounding composition must then independently filter the returned IDs by exact contact (`obstacle.Bounds.Max.Y == visitorBounds.Min.Y`) before reporting support IDs or a grounded classification. A zero maximum separation alone does not remove a positive-gap candidate admitted by the tie tolerance; follow the fail-closed exact-contact filter already used by 5208.
 3. The 5208 static support-polygon rule remains unchanged: only actual contact can carry a static vertical support reaction.
 4. Positive-volume initial overlap is unsupported and must not be converted into grounding.
 5. Let world Y be up and achieved vertical velocity be \(v_y\):
@@ -82,6 +82,7 @@ Focused analytical tests should cover:
 10. Duplicate obstacle IDs, invalid tolerances, non-finite velocity, negative logical tick, and blank identity/revision values → validation failure.
 11. Stable support-ID ordering and identical-input repeatability.
 12. A pair of observations at different ticks demonstrating that the API itself does not retain or infer persistent grounded state.
+13. An exact-contact floor plus a second positive-gap platform whose gap is below 5207's 1e-9 m height-tie tolerance; only the exact-contact obstacle may be reported as support. A positive-gap-only variant remains unsupported.
 
 A checked-in reference record should capture query identity, visitor bounds, achieved velocity, gravity, tolerances, obstacle snapshot identity and geometry, result, and limitations. A Pages exhibit may replay these records, but must not imply a live .NET browser bridge.
 
