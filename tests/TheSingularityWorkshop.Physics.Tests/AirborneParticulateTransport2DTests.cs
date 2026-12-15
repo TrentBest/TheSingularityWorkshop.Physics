@@ -117,14 +117,15 @@ public sealed class AirborneParticulateTransport2DTests
     }
 
     [Test]
-    public void Transport_RejectsNonFiniteReconstructedFaceVelocity()
+    public void Transport_RejectsHugeFiniteFaceVelocityThroughCourantBound()
     {
         var definition = Definition(width: 2);
         var field = Seeded(definition);
 
-        Assert.Throws<ArithmeticException>(() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
             field.Transport(Velocity(definition, 1,
                 new[] { double.MaxValue, double.MaxValue })));
+        Assert.That(field.Tick, Is.EqualTo(1));
     }
 
     [Test]
