@@ -1,5 +1,6 @@
 import {
   createSquirrel3World,
+  createSquirrel3InfluenceWorld,
   squirrel3Hash,
   squirrel3Keyed,
   squirrel3Unit,
@@ -17,6 +18,7 @@ const keysDown = new Set();
 const camera = { x: 0, y: 4, z: 28, yaw: 0, pitch: -0.025 };
 let seed = 12345;
 let points = createSquirrel3World(seed);
+let influenceMode = false;
 let selectedIndex = 0;
 let previousTime = 0;
 let lastQuality = null;
@@ -159,7 +161,7 @@ function uploadPoints() {
   }
   gl.bindBuffer(gl.ARRAY_BUFFER, pointBuffer);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
-  $("#world-count").textContent = `${points.length} GENERATED ENTITIES`;
+  $("#world-count").textContent = influenceMode ? `${points.length} INPUT / OUTPUT BIT PAIRS` : `${points.length} GENERATED ENTITIES`;
 }
 
 function perspective(fov, aspect, near, far) {
@@ -313,15 +315,32 @@ function selectNearest(screenX, screenY) {
 function showSelected() {
   const point = points[selectedIndex];
   if (!point) return;
-  $("#selected-id").textContent = `ENTITY ${String(point.entityId).padStart(4, "0")}`;
-  $("#selected-title").textContent = "Keyed sample";
+  const labels = document.querySelectorAll(".readout dt");
   $("#selected-seed").textContent = seed.toString(16).toUpperCase().padStart(8, "0");
-  $("#selected-entity").textContent = String(point.entityId);
-  $("#selected-tick").textContent = String(point.logicalTick);
-  $("#selected-purpose").textContent = String(point.purposeId);
-  $("#selected-value").textContent = point.hash.toString(10);
-  $("#selected-unit").textContent = (point.hash / 4294967296).toFixed(9);
-  $("#selected-position").textContent = `${point.x.toFixed(2)}, ${point.y.toFixed(2)}, ${point.z.toFixed(2)}`;
+  if (influenceMode) {
+    $("#selected-id").textContent = "INPUT " + String(point.inputBit).padStart(2, "0") + " → OUTPUT " + String(point.outputBit).padStart(2, "0");
+    $("#selected-title").textContent = "Input/output bit influence";
+    labels[1].textContent = "INPUT BIT"; labels[2].textContent = "OUTPUT BIT"; labels[3].textContent = "FLIP COUNT";
+    labels[4].textContent = "FLIPS / SAMPLE"; labels[5].textContent = "FLIP RATE";
+    $("#selected-entity").textContent = String(point.inputBit);
+    $("#selected-tick").textContent = String(point.outputBit);
+    $("#selected-purpose").textContent = String(point.flipCount);
+    $("#selected-value").textContent = point.flipCount + " / " + lastQuality.influenceSampleCount;
+    $("#selected-unit").textContent = (point.flipRate * 100).toFixed(2) + "%";
+    $(".inspector-foot").textContent = "RAW SQUIRREL3 HASH · INPUT BIT → OUTPUT BIT";
+  } else {
+    $("#selected-id").textContent = "ENTITY " + String(point.entityId).padStart(4, "0");
+    $("#selected-title").textContent = "Keyed sample";
+    labels[1].textContent = "ENTITY ID"; labels[2].textContent = "LOGICAL TICK"; labels[3].textContent = "PURPOSE ID";
+    labels[4].textContent = "UINT32 OUTPUT"; labels[5].textContent = "UNIT SAMPLE";
+    $("#selected-entity").textContent = String(point.entityId);
+    $("#selected-tick").textContent = String(point.logicalTick);
+    $("#selected-purpose").textContent = String(point.purposeId);
+    $("#selected-value").textContent = point.hash.toString(10);
+    $("#selected-unit").textContent = (point.hash / 4294967296).toFixed(9);
+    $(".inspector-foot").textContent = "KEY = SEED · ENTITY · TICK · PURPOSE";
+  }
+  $("#selected-position").textContent = point.x.toFixed(2) + ", " + point.y.toFixed(2) + ", " + point.z.toFixed(2);
 }
 
 function showQuality(report) {
@@ -343,11 +362,11 @@ function regenerate() {
   }
   seedInput.removeAttribute("aria-invalid");
   seed = parsed >>> 0;
-  points = createSquirrel3World(seed);
+  lastQuality = evaluateSquirrel3(seed, 16384);
+  points = influenceMode ? createSquirrel3InfluenceWorld(lastQuality) : createSquirrel3World(seed);
   selectedIndex = 0;
   uploadPoints();
   showSelected();
-  lastQuality = evaluateSquirrel3(seed, 16384);
   showQuality(lastQuality);
   $("#schedule-result").textContent = "READY TO TEST";
   feedback.textContent = `FIELD REGENERATED FROM SEED ${seed}. Every entity is addressed by stable identity.`;
@@ -404,6 +423,20 @@ $("#skip-entry").addEventListener("click", () => enterWorld(true));
 $("#regenerate").addEventListener("click", regenerate);
 $("#schedule-test").addEventListener("click", testSchedule);
 $("#stream-test").addEventListener("click", traceStream);
+$("#bitfield-view").addEventListener("click", () => {
+  influenceMode = !influenceMode;
+  lastQuality = evaluateSquirrel3(seed, 16384);
+  points = influenceMode ? createSquirrel3InfluenceWorld(lastQuality) : createSquirrel3World(seed);
+  selectedIndex = 0;
+  camera.x = 0; camera.y = 4; camera.z = 28; camera.yaw = 0; camera.pitch = -0.025;
+  $("#bitfield-view").textContent = influenceMode ? "RETURN TO KEYED WORLD" : "VIEW BIT-INFLUENCE FIELD 3D";
+  $("#field-mode").textContent = influenceMode ? "BIT MATRIX · X INPUT · Z OUTPUT · Y FLIP RATE" : "KEYED ENTITY FIELD";
+  feedback.textContent = influenceMode
+    ? "3D BIT-INFLUENCE FIELD: each marker is one input-bit/output-bit pair. X = input position bit; Z = output bit; height = observed flip rate across the first 256 base positions. Red, flat markers expose zero-influence paths."
+    : "KEYED ENTITY FIELD RESTORED: each point is generated from stable seed/entity/tick/purpose identity.";
+  uploadPoints();
+  showSelected();
+});
 $("#next-sample").addEventListener("click", () => {
   selectedIndex = (selectedIndex + 1) % points.length;
   showSelected();
