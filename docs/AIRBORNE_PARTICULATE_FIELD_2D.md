@@ -38,7 +38,7 @@ Implemented:
 - non-negative source mass rates and stable source identities;
 - deterministic source-to-cell mass accumulation;
 - fixed-step tick/time progression;
-- per-cell kg/m³ observations and signed-free mass accounting (all accepted sources emit non-negative mass);
+- per-cell kg/m³ observations and non-negative emitted-mass accounting;
 - defensive snapshots and validation of dimensions, source addresses, rates, and finite arithmetic.
 
 Not implemented:
