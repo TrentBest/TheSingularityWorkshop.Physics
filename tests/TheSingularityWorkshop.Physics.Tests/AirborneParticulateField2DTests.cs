@@ -33,6 +33,28 @@ public sealed class AirborneParticulateField2DTests
     }
 
     [Test]
+    public void Create_RejectsNonFiniteFullGridBounds()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            AirborneParticulateField2D.Create(Definition(width: 2, cellWidth: double.MaxValue)));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            AirborneParticulateField2D.Create(Definition() with { OriginXMetres = double.MaxValue }));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            AirborneParticulateField2D.Create(Definition(height: 2, cellHeight: double.MaxValue)));
+    }
+
+    [Test]
+    public void Definition_ExposesExclusiveWorldSpaceUpperBounds()
+    {
+        var definition = Definition() with { OriginXMetres = 10d, OriginYMetres = -3d };
+
+        definition.EnsureValid();
+
+        Assert.That(definition.UpperBoundXMetres, Is.EqualTo(14d));
+        Assert.That(definition.UpperBoundYMetres, Is.EqualTo(-2d));
+    }
+
+    [Test]
     public void Advance_AddsEmittedMassToAssignedCellAndAccountsForIt()
     {
         var field = AirborneParticulateField2D.Create(Definition());
