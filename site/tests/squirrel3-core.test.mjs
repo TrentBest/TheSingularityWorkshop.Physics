@@ -9,7 +9,9 @@ import {
   createSquirrel3World,
   verifyKeyedOrderIndependence,
   evaluateSquirrel3,
-  createSquirrel3InfluenceWorld
+  createSquirrel3InfluenceWorld,
+  squirrelNoise5Hash,
+  evaluateSquirrelNoise5
 } from "../squirrel3-core.js";
 
 test("browser parity probe matches the Physics C# golden vectors", () => {
@@ -117,4 +119,45 @@ test("bit-influence matrix maps to a reproducible 3D field of all 1024 bit pairs
   assert.equal(highToLow.y, 1.5);
   assert.equal(highToLow.x, (30 - 15.5) * 4.5);
   assert.equal(highToLow.z, -12);
+});
+
+
+test("browser SquirrelNoise5 parity probe matches the C# reference vectors", () => {
+  const vectors = [
+    [0, 0, 377036288],
+    [1, 0, 3365260061],
+    [-1, 0, 4210126164],
+    [0, 1, 603375697],
+    [123456789, 987654321, 2059660646],
+    [-2147483648, 0, 1738329363],
+    [2147483647, 0, 2814593866],
+    [-1, 0xffffffff, 3198444886],
+    [2147483647, 0xffffffff, 379037034]
+  ];
+  for (const [position, seed, expected] of vectors) {
+    assert.equal(squirrelNoise5Hash(position, seed), expected);
+  }
+});
+
+test("SquirrelNoise5 browser probe preserves signed int32 position boundaries", () => {
+  assert.equal(squirrelNoise5Hash(-1, 0), 4210126164);
+  assert.equal(squirrelNoise5Hash(-2147483648, 0), 1738329363);
+  assert.equal(squirrelNoise5Hash(2147483647, 0), 2814593866);
+  assert.equal(squirrelNoise5Hash(0xffffffff, 0), squirrelNoise5Hash(-1, 0));
+});
+
+test("SquirrelNoise5 diagnostics are reproducible and expose comparable measures", () => {
+  const first = evaluateSquirrelNoise5(12345, 4096);
+  const second = evaluateSquirrelNoise5(12345, 4096);
+  assert.deepEqual(first, second);
+  assert.equal(first.sampleCount, 4096);
+  assert.ok(first.distinctCount > 4000);
+  assert.equal(first.bins.length, 16);
+  assert.equal(first.bitBalance.length, 32);
+  assert.equal(first.bins.reduce((sum, count) => sum + count, 0), first.sampleCount);
+  assert.ok(first.bitBalance.every(value => value >= 0 && value <= 1));
+  assert.ok(Number.isFinite(first.chiSquared));
+  assert.ok(Number.isFinite(first.averageAvalancheBits));
+  assert.ok(first.averageAvalancheBits > 8 && first.averageAvalancheBits < 24);
+  assert.ok(first.highInputLowOutputZeroPaths >= 0 && first.highInputLowOutputZeroPaths <= 64);
 });
