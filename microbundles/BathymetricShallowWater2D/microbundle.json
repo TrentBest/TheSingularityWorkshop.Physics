@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1.0",
+  "bundle": {
+    "id": 5209,
+    "version": "0.1.0-alpha.1",
+    "name": "Bathymetric Shallow-Water Basin 2D",
+    "providerIds": ["physics.hydrodynamics.bathymetric-shallow-water-2d.v1"]
+  },
+  "ontology": {
+    "domain": "physics",
+    "branch": "fluid-mechanics",
+    "subdomain": "free-surface hydrodynamics",
+    "concepts": ["shallow-water equations", "finite-volume fluxes", "hydrostatic reconstruction", "bathymetry", "wet-dry shoreline", "water-volume conservation"]
+  },
+  "capability": {
+    "id": "physics.hydrodynamics.bathymetric-shallow-water-2d.v1",
+    "summary": "Creates and advances a deterministic depth-averaged 2D shallow-water basin over fixed bed elevation, including wet/dry cells and hydrostatic reconstruction.",
+    "kind": "solver",
+    "inputs": ["grid width and height", "cell dimensions (m)", "fixed timestep (s)", "initial water depth (m), row-major", "fixed bed elevation (m), row-major", "gravity (m/s²)"],
+    "outputs": ["depth field (m)", "bed elevation (m)", "free-surface elevation (m)", "depth-averaged velocity (m/s)", "water volume (m³)", "step count and simulation time (s)"]
+  },
+  "model": {
+    "name": "Fixed-bed bathymetric shallow-water basin",
+    "formulation": "Depth-averaged 2D shallow-water finite-volume solver with hydrostatic reconstruction, conservative interface fluxes, closed impermeable walls, and wet/dry handling.",
+    "equations": ["∂h/∂t + ∇·(h u) = 0", "∂(h u)/∂t + ∇·(h u⊗u + 1/2 g h² I) = -g h ∇z_b (hydrostatic shallow-water form)"],
+    "assumptions": ["Hydrostatic vertical pressure distribution.", "Depth-averaged horizontal velocity.", "Fixed cell-centred bed elevation and rectangular row-major grid.", "Closed impermeable basin boundaries.", "Caller advances one configured fixed physical timestep."],
+    "exclusions": ["Three-dimensional Navier–Stokes flow", "Turbulence closure", "Breaking waves and overturning", "Spray and droplet trajectories", "Moving bed, sediment exchange, erosion", "Bottom friction and Coriolis forcing", "Open boundaries, infiltration, evaporation, and fluid-body coupling", "Optics, refraction, rendering, and GPU execution"],
+    "units": ["length/depth/elevation: metre (m)", "time: second (s)", "velocity: metre per second (m/s)", "volume: cubic metre (m³)", "gravity: metre per second squared (m/s²)"],
+    "coordinateFrame": "Grid X/Y axes follow row-major cell indexing; bed and free-surface elevations share the caller's vertical datum.",
+    "timeModel": "Fixed physical timestep in seconds; each Advance commits exactly one solver step. Host/FSM update cadence is not physical time.",
+    "validity": ["At least 2×2 cells; positive finite cell dimensions, timestep, and gravity.", "Initial depths are finite and non-negative; bed elevations are finite.", "The solver rejects a timestep violating its CFL stability bound.", "A still lake over uneven bed, including dry shoreline cells, is a required equilibrium case."]
+  },
+  "execution": {
+    "mode": "fixed-step",
+    "deterministic": true,
+    "ownsSimulationLoop": false,
+    "hostResponsibilities": ["Supply consistent initial depth and bed fields with declared dimensions and units.", "Own basin lifetime, physical step scheduling, pause/resume, and observation cadence.", "Respect CFL rejection; do not silently subdivide or skip physical time.", "Consume returned solver state for presentation without modifying the physical result."]
+  },
+  "evidence": {
+    "status": "implemented",
+    "sourceFiles": ["Physics/Hydrodynamics/BathymetricShallowWaterBasin2D.cs", "Physics/MicroBundles/Hydrodynamics/BathymetricShallowWater2DMicroBundle.cs"],
+    "testFiles": ["tests/TheSingularityWorkshop.Physics.Tests/BathymetricShallowWaterBasin2DTests.cs", "tests/MicroBundles/DomainMicroBundleTests.cs"],
+    "validation": ["Adapter creates the existing core solver and delegates one Advance call.", "Core tests cover still-water balance over uneven terrain, dry shoreline preservation, wetting, volume accounting, invalid input, and deterministic behavior.", "Adapter test verifies one physical step and closed-basin water-volume preservation."]
+  },
+  "education": {
+    "theoryFiles": ["docs/HYDRODYNAMICS_SHALLOW_WATER_2D.md", "HydrodynamicsLLM.md"],
+    "experimentFiles": ["docs/HYDRODYNAMICS_FIRST_WAVE_REFERENCE.md"],
+    "learningObjectives": ["Distinguish bed elevation, water depth, and free-surface elevation.", "Explain why shallow-water equations are depth-averaged rather than full 3D fluid dynamics.", "Interpret wet/dry cells and water-volume conservation."]
+  }
+}
