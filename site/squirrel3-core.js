@@ -77,6 +77,29 @@ export function verifyKeyedOrderIndependence(seed, count = 4096) {
   return Object.freeze({ count, matches, passed: matches === count });
 }
 
+export function createSquirrel3InfluenceWorld(report) {
+  if (!report || !Array.isArray(report.inputBitInfluence) || report.inputBitInfluence.length !== 32) {
+    throw new TypeError("A complete 32×32 Squirrel3 input-bit influence report is required.");
+  }
+
+  return Array.from({ length: 32 * 32 }, (_, index) => {
+    const inputBit = Math.floor(index / 32);
+    const outputBit = index % 32;
+    const flipRate = report.inputBitInfluence[inputBit][outputBit];
+    const flipCount = Math.round(flipRate * report.influenceSampleCount);
+    const color = flipRate === 0
+      ? [0.95, 0.24, 0.22]
+      : Math.abs(flipRate - 0.5) <= 0.08
+        ? [0.18, 0.82, 0.72]
+        : [0.94, 0.65, 0.25];
+    return Object.freeze({
+      entityId: index + 1, logicalTick: inputBit, purposeId: outputBit, hash: flipCount,
+      inputBit, outputBit, flipRate, flipCount,
+      x: (inputBit - 15.5) * 4.5, y: 1.5 + flipRate * 28, z: -12 - outputBit * 4.5,
+      color: Object.freeze(color), size: 4.5
+    });
+  });
+}
 export function evaluateSquirrel3(seed, sampleCount = 65536) {
   const bitCounts = new Array(32).fill(0);
   const bins = new Array(16).fill(0);
