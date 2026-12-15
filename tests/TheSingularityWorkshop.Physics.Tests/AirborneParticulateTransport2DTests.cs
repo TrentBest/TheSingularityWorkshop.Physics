@@ -126,4 +126,23 @@ public sealed class AirborneParticulateTransport2DTests
             field.Transport(Velocity(definition, 1,
                 new[] { double.MaxValue, double.MaxValue })));
     }
+
+    [Test]
+    public void Transport_UniformPositiveYFlowMovesMassTowardIncreasingY()
+    {
+        var definition = Definition(width: 2, height: 2);
+        var seeded = AirborneParticulateField2D.Create(definition).Advance(new[]
+        {
+            new ParticulateEmissionSource2D("source", 0, 0, 2d)
+        });
+
+        var next = seeded.Transport(Velocity(definition, 1,
+            new[] { 0d, 0d, 0d, 0d },
+            new[] { 1d, 1d, 1d, 1d }));
+
+        Assert.That(next.GetConcentrationKilogramsPerCubicMetre(0, 0), Is.EqualTo(0.5d));
+        Assert.That(next.GetConcentrationKilogramsPerCubicMetre(0, 1), Is.EqualTo(0.5d));
+        Assert.That(next.GetConcentrationKilogramsPerCubicMetre(1, 0), Is.Zero);
+        Assert.That(next.SnapshotConcentrationsKilogramsPerCubicMetre().Sum(), Is.EqualTo(1d));
+    }
 }
