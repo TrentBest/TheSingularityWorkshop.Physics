@@ -8,6 +8,8 @@
 
 ## 1. Randomness that can be replayed
 
+The Squirrel3 implementation is attributed to Squirrel Eiserloh's 2017 GDC session *Math for Game Programmers: Noise-Based RNG*. Physics owns the Workshop API and its compatibility contract; see [Squirrel3 domain ownership and evaluation](SQUIRREL3_DOMAIN.md) before changing constants, output width, or key composition.
+
 Simulation randomness must be reproducible, addressable, and explicit about what it does *not* guarantee. The initial random primitive is a 32-bit Squirrel3 hash. The first LUT primitive is a separate bounded uniform one-dimensional table with linear interpolation, documented in [Physics Math LUTs](PHYSICS_MATH_LUTS.md):
 
 - `Squirrel3.Hash(position, seed)` is stateless: the same pair always produces the same 32-bit result.
