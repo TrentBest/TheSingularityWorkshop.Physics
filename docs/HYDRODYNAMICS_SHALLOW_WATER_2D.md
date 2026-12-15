@@ -52,3 +52,13 @@ This is initial wetting-front evidence, not yet a claim of validated wetting fro
 ## Explicit limitations
 
 The terrain-aware model has a basic precipitation depth source, but does not yet implement rainfall momentum, infiltration, runoff routing/loss, friction, obstacles, buildings, boats, moving terrain, erosion, sediment transport, open boundaries, breaking-wave physics, or three-dimensional flow. The terrain field is fixed during a run. Rusanov fluxes are robust but diffusive; grid-refinement and convergence evidence is still required before making stronger accuracy claims. This increment is a coupled numerical foundation, not a complete world or ocean simulator.
+
+## Moving objects, impact, and observation-driven presentation
+
+The current solver does **not** yet couple moving rigid bodies to the water. In particular, it does not calculate object displacement, impact momentum transfer, buoyancy, shape-dependent drag, angular response from fluid forces, or a body's final resting location in the basin. The existing rigid-body state/integrator primitives are separate and do not supply those interactions.
+
+A physically meaningful thrown-object experiment must treat the body and water as coupled systems. The object's trajectory is affected by fluid forces; the fluid receives the corresponding exchange; the object's occupied volume changes the available water volume; and shape/orientation affect the wetted and projected geometry. A falling-body animation layered over a water shader is not evidence of any of those interactions.
+
+The proposed next increment is tracked in [issue #75](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/75). Its first step is a written coupling contract for the limits of a depth-averaged 2D basin, followed by a controlled impact case with explicit displacement, momentum, and energy accounting. Shape comparisons, drag/buoyancy, and more complex free-surface effects must follow only when their equations, parameters, and validation evidence are defined.
+
+**Presentation is a separate budget.** Physics remains authoritative for fluid/body state and conservation. Visualize may consume that state to build derived representations. Renderer may prioritize high-frequency ripples, overlapping wave detail, spray, and reflections around the player's observed region, while reducing distant or peripheral presentation work. Such view-dependent level of detail must not silently coarsen, freeze, or otherwise change the authoritative Physics state. If a lower-cost simulation representation is ever introduced, its approximation error and conservation behavior must be explicit and validated as Physics—not disguised as a rendering optimization.
