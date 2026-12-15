@@ -177,6 +177,39 @@ public sealed class CoupledContactImpulseResolverTests
         });
     }
 
+    [Test]
+    public void Resolve_FullSymmetricInertia_UsesProductsOfInertiaForContactResponse()
+    {
+        var inertiaA = new SymmetricInertiaTensor(2d, 3d, 5d, 0.2d, 0.1d, -0.15d);
+        var inertiaB = new SymmetricInertiaTensor(7d, 11d, 13d, -0.3d, 0.2d, 0.1d);
+        var a = new RigidBodyState("a",
+            new Pose3d(new Vector3d(-0.5d, 0.1d, -0.2d),
+                new Quaterniond(Math.Cos(0.31d), 0d, 0d, Math.Sin(0.31d))),
+            new Vector3d(0.8d, -0.7d, 0.4d), new Vector3d(0.2d, 0.1d, -0.3d), 3, 0.3d);
+        var b = new RigidBodyState("b",
+            new Pose3d(new Vector3d(0.5d, -0.2d, 0.3d),
+                new Quaterniond(Math.Cos(-0.47d), Math.Sin(-0.47d), 0d, 0d)),
+            new Vector3d(-2.216496580927726d, -0.732993161855452d, 0.616496580927726d),
+            new Vector3d(-0.1d, 0.3d, 0.2d), 3, 0.3d);
+        var point = new Vector3d(0.1d, 0.8d, 0.6d);
+        var normal = new Vector3d(1d, 2d, -1d).Normalized();
+        var relative = (b.LinearVelocity + b.AngularVelocity.Cross(point - b.Pose.Position)) -
+            (a.LinearVelocity + a.AngularVelocity.Cross(point - a.Pose.Position));
+        var contact = new ContactObservation("full-tensor", "a", "b", point, normal,
+            relative, -0.01d, true, 3, 0.3d);
+
+        var result = CoupledContactImpulseResolver.Resolve(
+            contact, a, 2d, inertiaA, b, 4d, inertiaB, Friction(0.2d, 0.1d));
+
+        Assert.That(result.Status, Is.EqualTo(CoupledContactSolveStatus.Success));
+        var impulse = result.ImpulseCoordinatesNewtonSeconds;
+        Assert.That(impulse.X, Is.GreaterThan(0d));
+        Assert.That(Math.Sqrt(impulse.Y * impulse.Y + impulse.Z * impulse.Z),
+            Is.EqualTo(0.1d * impulse.X).Within(2e-7));
+        Assert.That(result.BodyA, Is.Not.Null);
+        Assert.That(result.BodyB, Is.Not.Null);
+    }
+
     private static ContactObservation Contact() =>
         new("a-b", "a", "b", Vector3d.Zero,
             new Vector3d(1d, 0d, 0d), new Vector3d(-2d, 1d, 0d),
