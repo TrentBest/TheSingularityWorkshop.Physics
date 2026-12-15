@@ -59,7 +59,7 @@ M_{\mathrm{field}}^{n+1}-M_{\mathrm{field}}^n
 = \sum_i \dot m_i\Delta t
 \]
 
-The Transport operation advances exactly one fixed step, emits no mass, preserves cumulative emitted-mass accounting, and clears the last-step source list. It requires the velocity observation's complete field definition and tick to match the current particulate state. Internal X faces point toward increasing X; internal Y faces point toward increasing Y. Positive face velocity transports mass from the lower-index cell to the higher-index cell. Arithmetic means of adjacent cell-centred normal components define internal face velocities. The outer grid faces are impermeable.
+The Transport operation advances exactly one fixed step, emits no mass, preserves cumulative emitted-mass accounting, and clears the last-step source list. It requires the velocity observation's complete field definition and tick to match the current particulate state. Internal X faces point toward increasing X; internal Y faces point toward increasing Y. Positive face velocity transports mass from the lower-index cell to the higher-index cell. Arithmetic means of adjacent cell-centred normal components define internal face velocities, using a half-sum that avoids overflowing the intermediate addition for large finite inputs. The outer grid faces are impermeable.
 
 For an internal X face, the donor-cell concentration transfer is |u_f| Δt C_donor / Δx; for Y it is |v_f| Δt C_donor / Δy. This is the finite-volume flux F = u_f C_donor A_f integrated over the step and divided by equal cell volume. Each cell's sum of outgoing face Courant fractions must be at most one. Unstable steps are rejected, never clipped. With closed boundaries, internal transfers are equal and opposite, so total airborne mass is conserved up to floating-point arithmetic. Negative or non-finite concentrations fail the step.
 
@@ -92,7 +92,7 @@ Use a 2 × 1 grid with cell dimensions 2 m × 1 m × 1 m, a fixed step of 0.5 s,
 - Cell (0, 0) concentration increase: 0 kg/m³.
 - Cumulative emitted mass after the step: 0.2 kg.
 
-The NUnit suites `AirborneParticulateField2DTests` and `AirborneParticulateTransport2DTests` cover this calculation, fixed-step progression, source-order repeatability, immutable snapshots, identity uniqueness, bounds, invalid rates, invalid geometry, finite grid extents, positive X/Y and negative X transport direction, closed-domain conservation, deterministic transport, tick/grid matching, CFL rejection, and non-finite face reconstruction.
+The NUnit suites `AirborneParticulateField2DTests` and `AirborneParticulateTransport2DTests` cover this calculation, fixed-step progression, source-order repeatability, immutable snapshots, identity uniqueness, bounds, invalid rates, invalid geometry, finite grid extents, positive X/Y and negative X transport direction, closed-domain conservation, deterministic transport, tick/grid matching, CFL rejection (including the combined two-dimensional outgoing bound), and rejection of large finite face flows that violate the bound.
 
 ## Next scientifically meaningful increments
 
