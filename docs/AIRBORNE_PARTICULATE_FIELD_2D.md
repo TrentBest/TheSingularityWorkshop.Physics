@@ -90,10 +90,11 @@ The NUnit suite `AirborneParticulateField2DTests` covers this calculation, fixed
 
 ## Next scientifically meaningful increments
 
-1. Define a distinct medium-velocity field and its frame/time/revision contract; do not infer it from source motion.
-2. Select and validate a transport model (for example, a conservative finite-volume advection step) with explicit boundary fluxes and a stability condition.
-3. Add diffusion only with a declared coefficient, discretization, and refinement/reference tests.
-4. Treat settling/deposition as a separate mass transfer into a separately identified surface inventory, with mass balance across airborne and deposited stores.
-5. Add species/material profiles only when their size, density, shape, and evidence-qualified parameters are represented explicitly.
+1. **Conservative advection:** consume the implemented cell-centred medium-velocity observation and define an explicit reconstruction/interpolation rule for face-normal velocities. State face orientation and flux sign conventions before calculating transport.
+2. **Boundary and stability contract:** make closed/no-flux and open/inflow/outflow boundaries explicit, account for signed boundary mass exchange, and enforce a documented CFL condition (reject an unstable step rather than silently clipping it).
+3. **Conservation and positivity evidence:** test uniform-flow directionality, closed-domain mass conservation, open-boundary accounting, non-negative concentrations, deterministic repeatability, and analytical/reference cases. Keep source emission accounting separate from transport flux accounting.
+4. **Diffusion:** add only with a declared coefficient, discretization, boundary treatment, and refinement/reference tests.
+5. **Settling/deposition:** model as a separate mass transfer into a separately identified surface inventory, with mass balance across airborne and deposited stores.
+6. **Species/material profiles:** add only when size, density, shape, and evidence-qualified parameters are represented explicitly.
 
-Each increment must preserve the distinction between source emission, airborne concentration, medium velocity, and deposited surface state.
+The medium-velocity observation is implemented, but its independent source revision and tick are caller-supplied; consumers must ensure temporal correspondence with the particulate state. No velocity interpolation, face-flux reconstruction, transport, diffusion, settling, or deposition is implemented yet. Every increment must preserve the distinction between source emission, airborne concentration, medium velocity, transport/boundary exchange, and deposited surface state.
