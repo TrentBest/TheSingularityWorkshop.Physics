@@ -1,10 +1,10 @@
 # Deterministic Randomness: Stream or Key?
 
-> **Algorithm attribution:** Squirrel3 follows Squirrel Eiserloh's noise-based RNG presented at the 2017 GDC session [Math for Game Programmers: Noise-Based RNG](https://www.gdcvault.com/play/1024365/Math-for-Game-Programmers-Noise). Physics owns the Workshop implementation and its stable API contract. See [Squirrel3 Domain Ownership](SQUIRREL3_DOMAIN.md) for provenance, guarantees, evaluation boundaries, and the later SquirrelNoise5 caveat.
+> **Algorithm attribution:** Squirrel3 follows Squirrel Eiserloh's noise-based RNG presented at the 2017 GDC session [Math for Game Programmers: Noise-Based RNG](https://www.gdcvault.com/play/1024365/Math-for-Game-Programmers-Noise). Physics owns the Workshop implementation and its stable API contract. See [Squirrel3 Domain Ownership](SQUIRREL3_DOMAIN.md) and the [separately versioned SquirrelNoise5 contract](SQUIRRELNOISE5_DOMAIN.md) for provenance, guarantees, and evaluation boundaries.
 
 ![Conceptual comparison of sequential random-stream consumption with keyed deterministic sampling. The animated dots are illustrative and are not output from Squirrel3.](images/keyed-randomness-living.svg)
 
-Randomness in a simulation is a source of input, not an excuse for nondeterminism. The right API depends on what needs to remain stable when execution order changes.
+Randomness in a simulation is a source of input, not an excuse for nondeterminism. The right API depends on what needs to remain stable when execution order changes. Physics now also contains a separately named SquirrelNoise5 1D hash candidate; it is not a drop-in replacement for any Squirrel3 API.
 
 ## Two different contracts
 
@@ -27,5 +27,7 @@ The image is a **conceptual dataflow illustration**. It does not show measured o
 
 - [Squirrel3Random.cs](../Physics/Math/Squirrel3Random.cs) — seeded sequential stream and helper operations.
 - [Squirrel3Keyed.cs](../Physics/Math/Squirrel3Keyed.cs) — stateless key-based sample derivation.
+- [SquirrelNoise5.cs](../Physics/Math/SquirrelNoise5.cs) — separately versioned signed-position 1D hash; no Squirrel3 values or consumers are changed.
+- [SquirrelNoise5 domain contract](SQUIRRELNOISE5_DOMAIN.md) — upstream attribution, constants, reference vectors, and outstanding evidence gates.
 
 The SVG and this page explain the API contract; the C# implementation and tests remain the authority for exact numeric results.
