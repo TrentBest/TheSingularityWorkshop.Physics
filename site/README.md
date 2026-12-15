@@ -21,6 +21,10 @@ Generate the particulate evidence first with `dotnet run --project tools/Airborn
 
 - **The Conserved Breath:** `particulate.html` replays three source-generated states from the actual `AirborneParticulateField2D` and `ParticulateMediumVelocityField2D` APIs: empty field, source emission, and conservative closed-boundary advection. It exposes cell concentrations, airborne-mass accounting, the donor-cell Courant fraction, and the producing Physics revision. It is a run-record viewer, not a browser solver or an atmospheric plume prediction.
 
+## Planned Water & Fire Observatory
+
+The proposed paired destination is specified in [the Physics Water & Fire experience brief](../docs/PHYSICS_WATER_FIRE_EXPERIENCE_BRIEF.md). The brief distinguishes implemented Physics models from conceptual visuals and the still-planned browser experience. Water is a fixed-bed, depth-averaged 2D solver with wet/dry handling and explicit rainfall source application; fire is a bounded CPU surface-conduction and oxygen-limited reaction step. Neither should be represented as full 3D fluid dynamics or a gas-phase flame solver. The destination remains planned until source-generated evidence, Pages artifact validation, authorized deployment, public-route observation, and accessibility/device acceptance are complete.
+
 ## Evidence contract
 
 The Pages copies of the projectile, terrain, acoustic, and material artifacts must match their canonical records and fresh output from the corresponding Physics generators. The material profile generator instantiates the actual `MaterialDefinition`, `PropertyValueRecord`, and `MaterialPropertyProfile` types. CI checks identity/version alignment, explicit fictional/illustrative classification, provenance, and the preservation of `Unknown` with null bounds.
