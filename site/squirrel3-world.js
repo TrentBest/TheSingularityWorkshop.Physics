@@ -324,6 +324,15 @@ function showSelected() {
   $("#selected-position").textContent = `${point.x.toFixed(2)}, ${point.y.toFixed(2)}, ${point.z.toFixed(2)}`;
 }
 
+function showQuality(report) {
+  $("#quality-result").textContent = `${report.sampleCount.toLocaleString()} SAMPLES · ${report.distinctCount.toLocaleString()} DISTINCT · ${(report.uniqueRatio * 100).toFixed(2)}% UNIQUE`;
+  $("#quality-bins").textContent = report.bins.join(" / ");
+  const meanDeviation = report.bitBalance.reduce((sum, ratio) => sum + Math.abs(ratio - 0.5), 0) / report.bitBalance.length;
+  $("#quality-balance").textContent = `${(meanDeviation * 100).toFixed(3)}% FROM 50/50`;
+  $("#quality-avalanche").textContent = `${report.averageAvalancheBits.toFixed(2)} / 32 OUTPUT BITS`;
+  $("#quality-chi").textContent = report.chiSquared.toFixed(2);
+}
+
 function regenerate() {
   const parsed = Number(seedInput.value);
   if (!Number.isInteger(parsed) || parsed < 0 || parsed > 0xffffffff) {
@@ -338,7 +347,7 @@ function regenerate() {
   uploadPoints();
   showSelected();
   lastQuality = evaluateSquirrel3(seed, 16384);
-  $("#quality-result").textContent = `16K SAMPLES · ${lastQuality.distinctCount.toLocaleString()} DISTINCT`;
+  showQuality(lastQuality);
   $("#schedule-result").textContent = "READY TO TEST";
   feedback.textContent = `FIELD REGENERATED FROM SEED ${seed}. Every entity is addressed by stable identity.`;
 }
@@ -447,6 +456,6 @@ if (gl) {
 }
 showSelected();
 lastQuality = evaluateSquirrel3(seed, 16384);
-$("#quality-result").textContent = `16K SAMPLES · ${lastQuality.distinctCount.toLocaleString()} DISTINCT`;
+showQuality(lastQuality);
 $("#schedule-result").textContent = "NOT YET TESTED";
 requestAnimationFrame(render);
