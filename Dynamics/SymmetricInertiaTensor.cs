@@ -11,7 +11,7 @@ namespace TheSingularityWorkshop.Physics.Dynamics;
 /// with a scaled Cholesky factorization; the factor is reused for angular-acceleration
 /// solves. The tensor is constant in the body frame for the lifetime of this value.
 /// </remarks>
-public sealed class SymmetricInertiaTensor
+public sealed class SymmetricInertiaTensor : IRigidBodyInertia
 {
     private readonly double _scale;
     private readonly double _l11;
