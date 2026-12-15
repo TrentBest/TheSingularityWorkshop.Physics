@@ -83,3 +83,22 @@ test("diagnostic reports measured samples without asserting cryptographic qualit
   assert.ok(Number.isFinite(report.averageAvalancheBits));
   assert.ok(report.averageAvalancheBits > 8 && report.averageAvalancheBits < 24);
 });
+
+test("high input bits 24-31 do not influence low output bits 0-7 in Squirrel3", () => {
+  for (const seed of [0, 12345, 0xffffffff]) {
+    const report = evaluateSquirrel3(seed, 4096);
+    assert.equal(report.influenceSampleCount, 256);
+    assert.equal(report.inputBitInfluence.length, 32);
+    assert.ok(report.inputBitInfluence.every(row => row.length === 32));
+    assert.equal(report.highInputLowOutputZeroPaths, 64);
+    assert.equal(report.highInputLowOutputMeanInfluence, 0);
+  }
+});
+
+test("input-bit influence matrix is reproducible and maps to 32 by 32 bit pairs", () => {
+  const first = evaluateSquirrel3(2026, 1024);
+  const second = evaluateSquirrel3(2026, 1024);
+  assert.deepEqual(first.inputBitInfluence, second.inputBitInfluence);
+  assert.equal(first.inputBitInfluence.flat().length, 1024);
+  assert.ok(first.inputBitInfluence.flat().every(value => value >= 0 && value <= 1));
+});
