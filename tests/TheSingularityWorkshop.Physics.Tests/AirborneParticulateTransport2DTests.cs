@@ -142,9 +142,18 @@ public sealed class AirborneParticulateTransport2DTests
         var next = seeded.Transport(Velocity(definition, 1,
             new[] { double.MaxValue, double.MaxValue }));
 
-        Assert.That(next.GetConcentrationKilogramsPerCubicMetre(0, 0), Is.EqualTo(0.0546875d));
-        Assert.That(next.GetConcentrationKilogramsPerCubicMetre(1, 0), Is.EqualTo(0.0703125d));
-        Assert.That(next.SnapshotConcentrationsKilogramsPerCubicMetre().Sum(), Is.EqualTo(0.125d));
+        // Derive the expected donor fraction from the actual finite IEEE-754 input.
+        // double.MaxValue is slightly below the decimal shorthand 1.8e308, so a hard-coded
+        // 0.5625 Courant fraction would test a different velocity than the one supplied.
+        var donorFraction = (double.MaxValue * definition.DeltaTimeSeconds) /
+            definition.CellWidthMetres;
+        const double initialConcentration = 0.125d;
+        Assert.That(next.GetConcentrationKilogramsPerCubicMetre(0, 0),
+            Is.EqualTo(initialConcentration * (1d - donorFraction)).Within(1e-15d));
+        Assert.That(next.GetConcentrationKilogramsPerCubicMetre(1, 0),
+            Is.EqualTo(initialConcentration * donorFraction).Within(1e-15d));
+        Assert.That(next.SnapshotConcentrationsKilogramsPerCubicMetre().Sum(),
+            Is.EqualTo(initialConcentration).Within(1e-15d));
         Assert.That(next.TotalEmittedMassKilograms, Is.EqualTo(1e307d));
         Assert.That(next.Tick, Is.EqualTo(2));
         Assert.That(seeded.Tick, Is.EqualTo(1));
