@@ -233,7 +233,7 @@ public sealed class AirborneParticulateField2D
         {
             var left = (y * width) + x;
             var right = left + 1;
-            var faceVelocity = (xVelocity[left] + xVelocity[right]) * 0.5d;
+            var faceVelocity = AverageFinite(xVelocity[left], xVelocity[right]);
             if (!double.IsFinite(faceVelocity))
                 throw new ArithmeticException("X face-velocity reconstruction overflowed.");
             if (faceVelocity > 0d)
@@ -247,7 +247,7 @@ public sealed class AirborneParticulateField2D
         {
             var lower = (y * width) + x;
             var upper = lower + width;
-            var faceVelocity = (yVelocity[lower] + yVelocity[upper]) * 0.5d;
+            var faceVelocity = AverageFinite(yVelocity[lower], yVelocity[upper]);
             if (!double.IsFinite(faceVelocity))
                 throw new ArithmeticException("Y face-velocity reconstruction overflowed.");
             if (faceVelocity > 0d)
@@ -312,6 +312,9 @@ public sealed class AirborneParticulateField2D
             TotalEmittedMassKilograms,
             Array.Empty<string>());
     }
+
+    private static double AverageFinite(double first, double second) =>
+        (first * 0.5d) + (second * 0.5d);
 
     /// <summary>
     /// Advances one declared fixed step by adding each source's emitted mass to its assigned cell.
