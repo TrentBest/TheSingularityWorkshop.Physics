@@ -112,8 +112,9 @@ export function evaluateSquirrel3(seed, sampleCount = 65536) {
   const chiSquared = bins.reduce((sum, observed) =>
     sum + ((observed - expectedBin) ** 2) / expectedBin, 0);
 
+  const influenceSampleCount = Math.min(sampleCount, 256);
   const inputBitInfluence = Object.freeze(influenceCounts.map(row =>
-    Object.freeze(row.map(count => count / 256))));
+    Object.freeze(row.map(count => count / influenceSampleCount))));
   const highInputLowOutputPaths = inputBitInfluence
     .slice(24, 32)
     .flatMap(row => row.slice(0, 8));
@@ -127,7 +128,7 @@ export function evaluateSquirrel3(seed, sampleCount = 65536) {
     chiSquared,
     bitBalance: Object.freeze(bitCounts.map(count => count / sampleCount)),
     averageAvalancheBits: avalancheTotal / avalancheCases,
-    influenceSampleCount: 256,
+    influenceSampleCount,
     inputBitInfluence,
     highInputLowOutputZeroPaths,
     highInputLowOutputMeanInfluence: highInputLowOutputPaths.reduce((sum, value) => sum + value, 0) / highInputLowOutputPaths.length
