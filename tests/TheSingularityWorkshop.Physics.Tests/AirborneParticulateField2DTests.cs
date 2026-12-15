@@ -38,7 +38,8 @@ public sealed class AirborneParticulateField2DTests
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             AirborneParticulateField2D.Create(Definition(width: 2, cellWidth: double.MaxValue)));
         Assert.Throws<ArgumentOutOfRangeException>(() =>
-            AirborneParticulateField2D.Create(Definition() with { OriginXMetres = double.MaxValue }));
+            AirborneParticulateField2D.Create(
+                Definition(width: 1, cellWidth: double.MaxValue) with { OriginXMetres = double.MaxValue }));
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             AirborneParticulateField2D.Create(Definition(height: 2, cellHeight: double.MaxValue)));
     }
