@@ -8,15 +8,11 @@
 
 A `ParticulateEmissionSource2D` supplies a mass emission rate in kilograms per second (kg/s) and an explicit destination cell. During one fixed step:
 
-[
-m_{i,\mathrm{emitted}} = \dot m_i \Delta t
-]
-
-[
+\\[
 C_{j}^{n+1} = C_j^n + \frac{\sum_{i\in j}m_{i,\mathrm{emitted}}}{V_{\mathrm{cell}}}
-]
+\]
 
-where (C_j) is cell mass concentration and (V_{\mathrm{cell}}) is the declared cell volume in cubic metres. The stepper sorts sources by ordinal stable ID before accumulation so caller collection order does not define floating-point summation order.
+where \(C_j\) is cell mass concentration and \(V_{\mathrm{cell}}\) is the declared cell volume in cubic metres. The stepper sorts sources by ordinal stable ID before accumulation so caller collection order does not define floating-point summation order.
 
 ## Declared state and identity
 
@@ -51,10 +47,10 @@ Not implemented:
 
 Because no transport or removal term exists, emitted mass remains in the field. The source-accounting identity is exact up to floating-point arithmetic:
 
-[
+\[
 M_{\mathrm{field}}^{n+1}-M_{\mathrm{field}}^n
 = \sum_i \dot m_i\Delta t
-]
+\]
 
 This is a deliberately static source-accumulation baseline. It must not be presented as a dust cloud, plume, pollen drift, ash fall, or any other transported environmental phenomenon.
 
