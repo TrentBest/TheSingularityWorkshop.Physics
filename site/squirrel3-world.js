@@ -5,7 +5,8 @@ import {
   squirrel3Keyed,
   squirrel3Unit,
   verifyKeyedOrderIndependence,
-  evaluateSquirrel3
+  evaluateSquirrel3,
+  evaluateSquirrelNoise5
 } from "./squirrel3-core.js";
 
 const canvas = document.querySelector("#world");
@@ -353,6 +354,22 @@ function showQuality(report) {
   $("#quality-chi").textContent = report.chiSquared.toFixed(2);
 }
 
+function compareAlgorithms() {
+  const sampleCount = 16384;
+  const squirrel3 = evaluateSquirrel3(seed, sampleCount);
+  const noise5 = evaluateSquirrelNoise5(seed, sampleCount);
+  const balanceDeviation = report => report.bitBalance.reduce(
+    (sum, ratio) => sum + Math.abs(ratio - 0.5), 0) / report.bitBalance.length;
+  const lines = [
+    `SQUIRREL3 · ${squirrel3.sampleCount.toLocaleString()} samples · ${(squirrel3.uniqueRatio * 100).toFixed(2)}% unique · ${squirrel3.averageAvalancheBits.toFixed(2)} / 32 mean avalanche · ${squirrel3.highInputLowOutputZeroPaths}/64 high→low paths at zero`,
+    `SQUIRRELNOISE5 · ${noise5.sampleCount.toLocaleString()} samples · ${(noise5.uniqueRatio * 100).toFixed(2)}% unique · ${noise5.averageAvalancheBits.toFixed(2)} / 32 mean avalanche · ${noise5.highInputLowOutputZeroPaths}/64 high→low paths at zero`,
+    `Mean per-bit balance deviation: Squirrel3 ${(balanceDeviation(squirrel3) * 100).toFixed(3)}% · SquirrelNoise5 ${(balanceDeviation(noise5) * 100).toFixed(3)}%`
+  ];
+  $("#comparison-result").textContent = lines[0] + " | " + lines[1];
+  $("#comparison-balance").textContent = lines[2];
+  feedback.textContent = `CONTROLLED COMPARISON · seed ${seed} · ${sampleCount.toLocaleString()} positions · identical diagnostics. These are finite-sample diagnostics, not a quality certification or performance benchmark.`;
+}
+
 function regenerate() {
   const parsed = Number(seedInput.value);
   if (!Number.isInteger(parsed) || parsed < 0 || parsed > 0xffffffff) {
@@ -423,6 +440,7 @@ $("#skip-entry").addEventListener("click", () => enterWorld(true));
 $("#regenerate").addEventListener("click", regenerate);
 $("#schedule-test").addEventListener("click", testSchedule);
 $("#stream-test").addEventListener("click", traceStream);
+$("#compare-algorithms").addEventListener("click", compareAlgorithms);
 $("#bitfield-view").addEventListener("click", () => {
   influenceMode = !influenceMode;
   lastQuality = evaluateSquirrel3(seed, 16384);
