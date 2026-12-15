@@ -49,8 +49,21 @@ public sealed record ParticulateFieldDefinition2D(
         if (!double.IsFinite(volume) || volume <= 0d)
             throw new ArgumentOutOfRangeException(nameof(CellDepthMetres), "Cell volume must be finite and positive.");
 
+        var gridWidthMetres = Width * CellWidthMetres;
+        var gridHeightMetres = Height * CellHeightMetres;
+        if (!double.IsFinite(gridWidthMetres) || !double.IsFinite(OriginXMetres + gridWidthMetres))
+            throw new ArgumentOutOfRangeException(nameof(Width), "The full grid X extent must be finite.");
+        if (!double.IsFinite(gridHeightMetres) || !double.IsFinite(OriginYMetres + gridHeightMetres))
+            throw new ArgumentOutOfRangeException(nameof(Height), "The full grid Y extent must be finite.");
+
         return this;
     }
+
+    /// <summary>Gets the exclusive upper X boundary of the grid in metres.</summary>
+    public double UpperBoundXMetres => OriginXMetres + (Width * CellWidthMetres);
+
+    /// <summary>Gets the exclusive upper Y boundary of the grid in metres.</summary>
+    public double UpperBoundYMetres => OriginYMetres + (Height * CellHeightMetres);
 
     /// <summary>Gets the volume of one cell in cubic metres.</summary>
     public double CellVolumeCubicMetres =>
