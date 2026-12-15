@@ -6,8 +6,9 @@ namespace TheSingularityWorkshop.Physics.Hydrodynamics;
 /// <remarks>
 /// Spatial coordinates and cell dimensions are in metres; physical time is in seconds.
 /// The coordinate-frame identifier is caller-defined and must be stable for the field revision.
-/// This first reference model accumulates emitted particulate mass in fixed cells. It does not
-/// transport, diffuse, settle, deposit, react, or remove particulate mass.
+/// This definition declares the bounded grid and source revision. The field state supports source
+/// accumulation and closed-boundary donor-cell advection; it does not model diffusion, settling,
+/// deposition, reaction, or removal.
 /// </remarks>
 public sealed record ParticulateFieldDefinition2D(
     string FieldId,
