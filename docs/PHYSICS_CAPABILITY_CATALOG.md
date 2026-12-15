@@ -30,6 +30,10 @@ Visual documentation is part of the capability contract: see the [Living Image S
 
 **Inhabited-world collision:** [Inhabited-world collision source audit and first vertical slice](INHABITED_WORLD_COLLISION_SOURCE_AUDIT.md) records the current AABB, broadphase, sphere-contact, and CPU-stepper boundaries. The static axis-aligned visitor-box query is implemented as [`SweptAabbCollisionQuery`](../Physics/Collision/SweptAabbCollisionQuery.cs), followed by separate bounded responses for stop-at-impact (5205) and one-plane tangential continuation (5206), plus geometric top-face support observation (5207) and static support-polygon feasibility (5208). These are independently tested and exposed through typed MicroBundle adapters. Bundle 5207 is proximity-aware geometric support evidence; bundle 5208 requires actual contact and applies only the static vertical-load support-polygon criterion. Neither is a dynamic grounded-state solver. Capsule/mesh/ramp/stair support, depenetration, multi-plane response, moving supports, and production host integration remain unimplemented.
 
+## Airborne particulate source field
+
+[`AirborneParticulateField2D`](../Physics/Hydrodynamics/AirborneParticulateField2D.cs) is an implemented, deterministic 2D fixed-cell source-accumulation reference. It records mass concentration in kg/m³ from caller-supplied source mass rates in kg/s, advances one declared fixed timestep per call, and preserves source identity/revision, coordinate frame, grid geometry, tick, and cumulative emitted-mass accounting. Its focused acceptance suite is [`AirborneParticulateField2DTests`](../tests/TheSingularityWorkshop.Physics.Tests/AirborneParticulateField2DTests.cs). This is not advection, diffusion, settling, deposition, airflow coupling, number density, or a plume solver; see the [bounded field contract and analytical reference case](AIRBORNE_PARTICULATE_FIELD_2D.md). Visualize may present this observation but cannot feed visual particle count or opacity back into Physics.
+
 ## Reading capability status
 
 - **Implemented primitive** — a concrete model or data contract exists in source and has a focused test suite.
