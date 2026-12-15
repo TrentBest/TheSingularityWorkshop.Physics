@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2a">
+  <meta name="description" content="Inspect a source-generated airborne particulate mass field and its conservative closed-boundary transport evidence.">
+  <title>The Conserved Breath · Physics Observatory</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./particulate.css">
+</head>
+<body class="particulate-page">
+  <header class="topbar">
+    <a class="brand" href="./index.html#/home" aria-label="Physics Observatory home"><span class="brand-mark">✳</span><span>THE SINGULARITY WORKSHOP <small>PHYSICS</small></span></a>
+    <nav aria-label="Primary navigation"><a href="./index.html#/home">Atlas</a><a href="./observatory.html">Fieldwalk</a><a href="./collision-lab.html">Collision Lab</a></nav>
+  </header>
+  <main class="particulate-shell">
+    <p class="crumb"><a href="./index.html#/home">ATLAS</a> / ENVIRONMENTAL PHYSICS / AIRBORNE MASS FIELD</p>
+    <section class="particulate-hero">
+      <div>
+        <p class="kicker">PHYSICS OBSERVATORY · SOURCE-GENERATED RUN</p>
+        <h1>The Conserved <em>Breath.</em></h1>
+        <p class="particulate-lede">A field can move without losing what it contains. Follow one declared source as its mass enters a bounded grid, then crosses an internal face under a separately supplied medium-velocity observation.</p>
+        <p class="particulate-warning">This is a continuum mass-concentration reference—not individual particles, a measured atmospheric plume, or a browser-side solver.</p>
+      </div>
+      <div class="particulate-seal" aria-label="Evidence seal: one kilogram conserved">
+        <span>CONTROL VOLUME</span><strong>1.000</strong><small>kg airborne mass</small><i>ZERO-LOSS CLOSED DOMAIN</i>
+      </div>
+    </section>
+
+    <section class="particulate-instrument panel" aria-labelledby="instrument-title">
+      <div class="instrument-heading">
+        <div><p class="kicker">LIVE EVIDENCE REPLAY</p><h2 id="instrument-title">Two cells. One conserved quantity.</h2></div>
+        <span class="tag" id="record-status">LOADING PHYSICS RECORD</span>
+      </div>
+      <div class="stage-strip" aria-label="Run record stages">
+        <span>01 · EMPTY FIELD</span><span>02 · SOURCE EMISSION</span><span>03 · CONSERVATIVE TRANSPORT</span>
+      </div>
+      <div class="field-display">
+        <div class="field-label"><span>ROW-MAJOR FIELD · 2 × 1</span><span id="field-time">T = —</span></div>
+        <div id="field-grid" class="field-grid" aria-live="polite">
+          <div class="field-cell"><span>CELL 00</span><strong>—</strong><small>kg/m³</small></div>
+          <div class="field-cell"><span>CELL 01</span><strong>—</strong><small>kg/m³</small></div>
+        </div>
+        <div class="transfer-annotation" id="transfer-annotation">Loading the source-generated observation…</div>
+      </div>
+      <div class="stage-controls">
+        <button class="button" id="previous-stage" type="button" disabled>← Previous</button>
+        <label for="stage-range">Recorded state <output id="stage-count" for="stage-range">— / —</output></label>
+        <input id="stage-range" type="range" min="0" max="2" step="1" value="0" disabled>
+        <button class="button primary" id="next-stage" type="button" disabled>Next state →</button>
+      </div>
+      <p id="stage-description" class="stage-description" aria-live="polite">Waiting for the generated Physics run record.</p>
+      <div class="mass-ledger">
+        <div><span>Airborne mass</span><strong id="airborne-mass">— kg</strong></div>
+        <div><span>Cumulative emitted</span><strong id="emitted-mass">— kg</strong></div>
+        <div><span>Mass balance residual</span><strong id="mass-residual">— kg</strong></div>
+        <div><span>Donor-cell Courant</span><strong id="courant-value">—</strong></div>
+      </div>
+    </section>
+
+    <section class="particulate-columns">
+      <article class="panel">
+        <p class="kicker">THE PHYSICAL CONTRACT</p>
+        <h2>What the instrument means</h2>
+        <ul class="contract-list">
+          <li><strong>Source:</strong> 4 kg/s injected into cell 00 for 0.25 s = 1 kg.</li>
+          <li><strong>Concentration:</strong> each cell represents 2 m³; the initial concentration is 0.5 kg/m³.</li>
+          <li><strong>Medium:</strong> a separate, caller-supplied 1 m/s X-velocity observation at tick 1.</li>
+          <li><strong>Transport:</strong> donor-cell upwinding; impermeable outer boundaries; unstable outgoing Courant sums are rejected.</li>
+        </ul>
+        <p class="equation-line">C<sub>new</sub> = C<sub>old</sub> − (u Δt / Δx) C<sub>donor</sub></p>
+      </article>
+      <article class="panel">
+        <p class="kicker">PROVENANCE MICROSCOPE</p>
+        <h2>Inspect the producing source</h2>
+        <dl class="provenance-list">
+          <div><dt>Model</dt><dd id="model-id">—</dd></div>
+          <div><dt>Model revision</dt><dd id="model-version">—</dd></div>
+          <div><dt>Field / frame</dt><dd id="field-identity">—</dd></div>
+          <div><dt>Source revision</dt><dd id="source-revision">—</dd></div>
+          <div><dt>Velocity revision</dt><dd id="velocity-revision">—</dd></div>
+          <div><dt>Physics commit</dt><dd id="physics-revision">—</dd></div>
+        </dl>
+        <a class="button" href="./data/airborne-particulate-2d.run.json" download>Download exact run record ↓</a>
+      </article>
+    </section>
+
+    <section class="particulate-limits panel">
+      <p class="kicker">EVIDENCE, NOT ATMOSPHERIC FICTION</p>
+      <h2>What is deliberately not being claimed</h2>
+      <p>This reference does not implement diffusion, turbulent dispersion, gravitational settling, deposition, resuspension, open-boundary exchange, removal, airflow generation, particle-number density, size distributions, or species-specific dust, pollen, and ash behavior. The visual cells show recorded mass concentration only. Visual particle count, opacity, and GPU residency never become physical state.</p>
+      <div class="toolbar">
+        <a class="button primary" href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/docs/AIRBORNE_PARTICULATE_FIELD_2D.md">Read the model contract ↗</a>
+        <a class="button" href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/tests/TheSingularityWorkshop.Physics.Tests/AirborneParticulateTransport2DTests.cs">Inspect transport tests ↗</a>
+      </div>
+    </section>
+    <p id="load-error" class="particulate-error" role="alert" hidden>The generated Physics run record could not be loaded. No simulated or fallback values are being substituted.</p>
+  </main>
+  <footer class="site-footer"><span>THE SINGULARITY WORKSHOP · PHYSICS</span><span>WHAT CHANGES · WHY · WHAT MUST FOLLOW</span></footer>
+  <script type="module" src="./particulate.js"></script>
+</body>
+</html>
