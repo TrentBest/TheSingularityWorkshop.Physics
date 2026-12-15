@@ -76,6 +76,10 @@ test("diagnostic reports measured samples without asserting cryptographic qualit
   assert.ok(report.distinctCount > 4000);
   assert.equal(report.bins.length, 16);
   assert.equal(report.bitBalance.length, 32);
+  assert.equal(report.bins.reduce((sum, count) => sum + count, 0), report.sampleCount);
+  assert.ok(report.bitBalance.every(value => value >= 0 && value <= 1));
+  assert.ok(report.uniqueRatio > 0 && report.uniqueRatio <= 1);
+  assert.ok(Number.isFinite(report.chiSquared));
   assert.ok(Number.isFinite(report.averageAvalancheBits));
   assert.ok(report.averageAvalancheBits > 8 && report.averageAvalancheBits < 24);
 });
