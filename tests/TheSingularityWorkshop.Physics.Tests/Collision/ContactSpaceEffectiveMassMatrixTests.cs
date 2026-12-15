@@ -181,6 +181,11 @@ public sealed class ContactSpaceEffectiveMassMatrixTests
             b, 4d, new SymmetricInertiaTensor(7d, 11d, 13d, -0.3d, 0.2d, 0.1d),
             new Vector3d(0.1d, 0.8d, 0.6d),
             new Vector3d(1d, 2d, -1d));
+        var diagonalOnly = ContactSpaceEffectiveMassMatrix.Create(
+            a, 2d, new DiagonalInertia(2d, 3d, 5d),
+            b, 4d, new DiagonalInertia(7d, 11d, 13d),
+            new Vector3d(0.1d, 0.8d, 0.6d),
+            new Vector3d(1d, 2d, -1d));
 
         var probe = new Vector3d(0.3d, -0.8d, 1.1d);
         var response = matrix.Multiply(probe);
@@ -189,6 +194,10 @@ public sealed class ContactSpaceEffectiveMassMatrixTests
         Assert.Multiple(() =>
         {
             Assert.That(probe.Dot(response), Is.GreaterThan(0d));
+            Assert.That(Math.Abs(matrix.K01 - diagonalOnly.K01) +
+                Math.Abs(matrix.K02 - diagonalOnly.K02) +
+                Math.Abs(matrix.K12 - diagonalOnly.K12), Is.GreaterThan(1e-8),
+                "Products of inertia must influence the contact-space operator.");
             Assert.That(recovered.X, Is.EqualTo(probe.X).Within(1e-10));
             Assert.That(recovered.Y, Is.EqualTo(probe.Y).Within(1e-10));
             Assert.That(recovered.Z, Is.EqualTo(probe.Z).Within(1e-10));
