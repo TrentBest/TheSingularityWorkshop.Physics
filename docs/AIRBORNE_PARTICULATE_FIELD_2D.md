@@ -1,6 +1,6 @@
 # Bounded Airborne Particulate Field 2D
 
-**Status:** implemented primitive and deterministic CPU reference for fixed-cell source accumulation. This is the first source-to-field accounting slice for issue #72, not a plume-transport solver.
+**Status:** implemented deterministic CPU reference for fixed-cell source accumulation and closed-boundary donor-cell advection. This is a bounded 2D transport primitive, not a complete environmental plume solver.
 
 ## Physical meaning
 
@@ -32,32 +32,39 @@ The field definition carries:
 
 The field state carries the model ID/revision, completed tick, elapsed physical time, immutable row-major concentrations, the deterministically ordered source IDs used in the last step, mass emitted in the last step, and cumulative emitted mass. Each call to `Advance` commits exactly one declared fixed step and returns a new immutable state. Invalid inputs and arithmetic overflow fail before a new state is returned.
 
-## Deliberate first-model boundary
+## Implemented transport boundary
 
 Implemented:
 - bounded, cell-centred 2D field geometry with explicit represented cell depth;
 - non-negative source mass rates and stable source identities;
 - deterministic source-to-cell mass accumulation;
 - fixed-step tick/time progression;
+- conservative internal-face advection using arithmetic-mean face-normal velocity reconstruction and donor-cell upwinding;
+- impermeable outer boundaries (zero normal mass flux);
+- per-cell outgoing Courant-sum validation, rejecting values greater than one;
 - per-cell kg/m³ observations and non-negative emitted-mass accounting;
 - defensive snapshots and validation of dimensions, source addresses, rates, and finite arithmetic.
 
 Not implemented:
-- advection or local medium-velocity fields;
+- open/inflow/outflow boundary conditions or boundary mass exchange;
 - diffusion or turbulent dispersion;
 - gravitational settling, deposition, resuspension, or removal;
 - particle-number density, size distributions, shape, species chemistry, or material-specific behavior;
 - wind/airflow coupling, buoyancy, humidity, precipitation scavenging, or combustion coupling;
 - open-boundary fluxes, moving grids, adaptive meshes, or a general conservation solver.
 
-Because no transport or removal term exists, emitted mass remains in the field. The source-accounting identity is exact up to floating-point arithmetic:
+Because the outer boundary is impermeable and no removal term exists, airborne mass remains in the field. The source-accounting identity is exact up to floating-point arithmetic:
 
 \[
 M_{\mathrm{field}}^{n+1}-M_{\mathrm{field}}^n
 = \sum_i \dot m_i\Delta t
 \]
 
-This is a deliberately static source-accumulation baseline. It must not be presented as a dust cloud, plume, pollen drift, ash fall, or any other transported environmental phenomenon.
+The Transport operation advances exactly one fixed step, emits no mass, preserves cumulative emitted-mass accounting, and clears the last-step source list. It requires the velocity observation's complete field definition and tick to match the current particulate state. Internal X faces point toward increasing X; internal Y faces point toward increasing Y. Positive face velocity transports mass from the lower-index cell to the higher-index cell. Arithmetic means of adjacent cell-centred normal components define internal face velocities. The outer grid faces are impermeable.
+
+For an internal X face, the donor-cell concentration transfer is |u_f| Δt C_donor / Δx; for Y it is |v_f| Δt C_donor / Δy. This is the finite-volume flux F = u_f C_donor A_f integrated over the step and divided by equal cell volume. Each cell's sum of outgoing face Courant fractions must be at most one. Unstable steps are rejected, never clipped. With closed boundaries, internal transfers are equal and opposite, so total airborne mass is conserved up to floating-point arithmetic. Negative or non-finite concentrations fail the step.
+
+This is a bounded advection reference, not a dust/ash/pollen prediction: velocity remains caller-supplied and its physical provenance is external. The model does not generate airflow or infer it from particulate sources.
 
 ## Consumer boundary
 
@@ -74,7 +81,7 @@ A consumer must retain the field/model/source revisions, coordinate frame, units
 
 The two component arrays contain exactly one finite value per cell. Creation validates their dimensions against the grid, rejects negative ticks and non-finite elapsed time, and copies the supplied values. Accessors use zero-based cell addresses; snapshot methods return defensive copies.
 
-This is an observation contract, not a transport implementation. Source positions, source rates, and particulate concentration do not infer medium velocity. The type does not advance or mutate a particulate field, interpolate a flow, or model wind, turbulence, or boundary fluxes. Consumers must ensure the velocity source revision and tick are appropriate for the particulate observation they intend to interpret.
+This is an observation contract, not an airflow model. Source positions, source rates, and particulate concentration do not infer medium velocity. AirborneParticulateField2D.Transport consumes the observation only after requiring an exact field-definition and tick match; it reconstructs internal face velocities by arithmetic averaging adjacent cell-centred normal components. Consumers remain responsible for the physical provenance and temporal suitability of the supplied velocity revision.
 
 ## Reproducible reference case
 
@@ -90,11 +97,10 @@ The NUnit suite `AirborneParticulateField2DTests` covers this calculation, fixed
 
 ## Next scientifically meaningful increments
 
-1. **Conservative advection:** consume the implemented cell-centred medium-velocity observation and define an explicit reconstruction/interpolation rule for face-normal velocities. State face orientation and flux sign conventions before calculating transport.
-2. **Boundary and stability contract:** make closed/no-flux and open/inflow/outflow boundaries explicit, account for signed boundary mass exchange, and enforce a documented CFL condition (reject an unstable step rather than silently clipping it).
-3. **Conservation and positivity evidence:** test uniform-flow directionality, closed-domain mass conservation, open-boundary accounting, non-negative concentrations, deterministic repeatability, and analytical/reference cases. Keep source emission accounting separate from transport flux accounting.
-4. **Diffusion:** add only with a declared coefficient, discretization, boundary treatment, and refinement/reference tests.
-5. **Settling/deposition:** model as a separate mass transfer into a separately identified surface inventory, with mass balance across airborne and deposited stores.
-6. **Species/material profiles:** add only when size, density, shape, and evidence-qualified parameters are represented explicitly.
+1. **Open boundaries:** add explicit inflow/outflow boundary states, signed boundary mass exchange, and auditable boundary provenance. Do not silently convert the current closed-wall condition.
+2. **Velocity reconstruction quality:** compare arithmetic cell-centre averaging with higher-order or face-native observations only when an explicit input contract and analytical tests justify it.
+3. **Diffusion:** add only with a declared coefficient, discretization, boundary treatment, positivity/stability conditions, and refinement/reference tests.
+4. **Settling/deposition:** model as a separate mass transfer into a separately identified surface inventory, with mass balance across airborne and deposited stores.
+5. **Species/material profiles:** add only when size, density, shape, and evidence-qualified parameters are represented explicitly.
 
-The medium-velocity observation is implemented, but its independent source revision and tick are caller-supplied; consumers must ensure temporal correspondence with the particulate state. No velocity interpolation, face-flux reconstruction, transport, diffusion, settling, or deposition is implemented yet. Every increment must preserve the distinction between source emission, airborne concentration, medium velocity, transport/boundary exchange, and deposited surface state.
+The current donor-cell CFL bound is the sum of outgoing internal-face Courant fractions for each cell; external faces contribute zero because they are impermeable. The medium-velocity observation's independent source revision and tick are caller supplied; exact tick equality is enforced, but physical correspondence and provenance remain consumer responsibilities. No open-boundary exchange, diffusion, settling, deposition, or species-specific behavior is implemented.
