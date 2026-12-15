@@ -269,7 +269,7 @@ public sealed class AirborneParticulateField2D
         {
             var left = (y * width) + x;
             var right = left + 1;
-            var faceVelocity = (xVelocity[left] + xVelocity[right]) * 0.5d;
+            var faceVelocity = AverageFinite(xVelocity[left], xVelocity[right]);
             var donor = faceVelocity >= 0d ? left : right;
             var transfer = Math.Abs(faceVelocity) * dt / dx *
                 _concentrationsKilogramsPerCubicMetre[donor];
@@ -284,7 +284,7 @@ public sealed class AirborneParticulateField2D
         {
             var lower = (y * width) + x;
             var upper = lower + width;
-            var faceVelocity = (yVelocity[lower] + yVelocity[upper]) * 0.5d;
+            var faceVelocity = AverageFinite(yVelocity[lower], yVelocity[upper]);
             var donor = faceVelocity >= 0d ? lower : upper;
             var transfer = Math.Abs(faceVelocity) * dt / dy *
                 _concentrationsKilogramsPerCubicMetre[donor];
