@@ -1,5 +1,15 @@
 # Physics Pages Experience
 
+## Squirrel3 Proving Ground — first-person RNG instrument
+
+The `site/squirrel3.html` experience is the primary Physics Pages entry point for the Squirrel3 tooling initiative. It opens into a native WebGL point field generated from the browser parity implementation of the Physics Squirrel3 contract. Visitors can move through the field with WASD/arrow keys, capture mouse look, left-click a generated point to inspect its stable identity, change the world seed, trace a sequential stream, and test 20,000 keyed samples under reverse evaluation order.
+
+The scene is a visualization of deterministic generated data—not a physics solver, not an execution of the C# library in the browser, and not a Renderer/Visualize integration. The JavaScript parity probe is checked against the C# golden vectors by `site/tests/squirrel3-core.test.mjs`. Its output-bin, bit-balance, uniqueness, and avalanche readouts are diagnostics, not a cryptographic or statistical certification. The landing atlas promotes this instrument as the primary Physics entry while retaining the Observatory Fieldwalk and conventional evidence paths as secondary destinations.
+
+The narrative follows StoryBuilder's shared Arrival → Purpose → Composition → Proof → Handoff grammar. Physics owns the Squirrel3 algorithm/API, generated point data, controls, and factual evidence; StoryBuilder owns shared narrative continuity and destination handoff; the browser's native WebGL path owns this Pages prototype's rendering. The experience does not claim a shared Renderer or Visualize runtime.
+
+**Acceptance status:** source and tests are committed on `development`; Pages CI, deployment authorization, public-route observation, and browser/device visual acceptance remain separate gates. No deployment is authorized by this change.
+
 **Status:** an earlier static Physics Observatory baseline is deployed through the pinned CiAi Pages workflow. The current `development` candidate (not deployed) expands it with a five-beat, 30-second silent cinematic cutaway and an optional CSS-3D Fieldwalk with five evidence-linked stations. Physics Pages artifact build [#48471319309](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/48471319309) passed on code candidate `2931d0518aa43a662bb67d79df0a120758f6bc38`; deployment was skipped by the explicit authorization gate. Browser/device visual acceptance remains open. The existing public route therefore remains on the earlier deployed baseline until a separately authorized deployment.
 
 ## The visitor experience
