@@ -50,6 +50,7 @@
       <div class="console-actions">
         <button id="schedule-test" type="button">TEST REORDERED SCHEDULE</button>
         <button id="stream-test" type="button">TRACE SEQUENTIAL STREAM</button>
+        <button id="compare-algorithms" type="button">COMPARE SQUIRREL3 / NOISE5</button>
         <button id="next-sample" type="button">NEXT SPECIMEN →</button><button id="bitfield-view" type="button">VIEW BIT-INFLUENCE FIELD 3D</button>
       </div>
       <p class="console-feedback" id="console-feedback" aria-live="polite">Awaiting experiment. Seed and keys are explicit; no hidden global random state.</p>
@@ -74,7 +75,7 @@
     <div class="control-hint" id="control-hint">WASD / ARROWS MOVE <span>·</span> MOUSE LOOK <span>·</span> LEFT CLICK INSPECT <span>·</span> ESC RELEASES LOOK</div>
     <button class="capture-button" id="capture-mouse" type="button">CAPTURE LOOK ↗</button>
     <a class="exit-link" href="./index.html">EXIT TO PHYSICS ATLAS ↗</a>
-    <div class="quality-panel" aria-live="polite"><span>KEYED SCHEDULE</span><strong id="schedule-result">NOT YET TESTED</strong><span>32-BIT SAMPLE PROFILE · DIAGNOSTIC ONLY</span><strong id="quality-result">READY</strong><span>TOP-NIBBLE BUCKETS · 16 BINS</span><strong id="quality-bins">—</strong><span>MEAN BIT-BALANCE DEVIATION</span><strong id="quality-balance">—</strong><span>INPUT-BIT AVALANCHE · 256 × 32</span><strong id="quality-avalanche">—</strong><span>HIGH INPUT 24–31 → LOW OUTPUT 0–7</span><strong id="quality-highbit">—</strong><span>CHI-SQUARED · 15 DF</span><strong id="quality-chi">—</strong></div>
+    <div class="quality-panel" aria-live="polite"><span>CONTROLLED ALGORITHM COMPARISON · SAME SEED / 16,384 POSITIONS</span><strong id="comparison-result">NOT YET RUN · SQUIRREL3 VS SQUIRRELNOISE5</strong><span>MEAN PER-BIT BALANCE DEVIATION</span><strong id="comparison-balance">—</strong><span>KEYED SCHEDULE</span><strong id="schedule-result">NOT YET TESTED</strong><span>32-BIT SAMPLE PROFILE · DIAGNOSTIC ONLY</span><strong id="quality-result">READY</strong><span>TOP-NIBBLE BUCKETS · 16 BINS</span><strong id="quality-bins">—</strong><span>MEAN BIT-BALANCE DEVIATION</span><strong id="quality-balance">—</strong><span>INPUT-BIT AVALANCHE · 256 × 32</span><strong id="quality-avalanche">—</strong><span>HIGH INPUT 24–31 → LOW OUTPUT 0–7</span><strong id="quality-highbit">—</strong><span>CHI-SQUARED · 15 DF</span><strong id="quality-chi">—</strong></div>
   </main>
   <script type="module" src="./squirrel3-world.js"></script>
 </body>
