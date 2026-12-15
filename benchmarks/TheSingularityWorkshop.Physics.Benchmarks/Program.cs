@@ -392,3 +392,52 @@ public class AcousticPressureFieldSamplerBenchmarks
         return field.Samples.Count;
     }
 }
+
+
+[MemoryDiagnoser]
+[BenchmarkCategory("PHY-DETERMINISTIC-NOISE")]
+public class DeterministicNoiseBenchmarks
+{
+    private const uint Seed = 0x00C0FFEEu;
+
+    [Params(4_096, 65_536)]
+    public int SampleCount { get; set; }
+
+    [Benchmark(Baseline = true)]
+    public uint Squirrel3RawHash()
+    {
+        uint checksum = 0;
+        for (var position = 0; position < SampleCount; position++)
+            checksum = unchecked(checksum + Squirrel3.Hash((uint)position, Seed));
+        return checksum;
+    }
+
+    [Benchmark]
+    public uint SquirrelNoise5RawHash()
+    {
+        uint checksum = 0;
+        for (var position = 0; position < SampleCount; position++)
+            checksum = unchecked(checksum + SquirrelNoise5.Hash(position, Seed));
+        return checksum;
+    }
+
+    [Benchmark]
+    public uint Squirrel3SequentialStream()
+    {
+        var stream = new Squirrel3Random(Seed);
+        uint checksum = 0;
+        for (var i = 0; i < SampleCount; i++)
+            checksum = unchecked(checksum + stream.NextUInt());
+        return checksum;
+    }
+
+    [Benchmark]
+    public uint Squirrel3KeyedComposition()
+    {
+        uint checksum = 0;
+        for (var entity = 0; entity < SampleCount; entity++)
+            checksum = unchecked(checksum + Squirrel3Keyed.Hash(
+                Seed, (uint)entity, (uint)(entity / 97), (uint)(entity % 11)));
+        return checksum;
+    }
+}
