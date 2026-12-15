@@ -111,17 +111,17 @@ public sealed record ParticulateEmissionSource2D(
 }
 
 /// <summary>
-/// Immutable, deterministic reference state for a bounded airborne particulate mass field.
+/// Immutable, deterministic reference state for a bounded airborne particulate mass field with source accumulation and closed-boundary advection.
 /// </summary>
 /// <remarks>
 /// Concentration is particulate mass per cell volume (kg/m³), not particle count or number density.
-/// Each fixed step adds the mass emitted by the supplied sources to their explicitly assigned cells.
-/// No transport or removal mechanism is modeled; total emitted mass is therefore equal to the increase
-/// in airborne mass represented by this field. This is a source-accounting baseline, not a plume solver.
+/// Advance adds source mass to explicit cells; Transport redistributes existing mass through
+/// conservative internal donor-cell fluxes with impermeable outer boundaries. No removal mechanism
+/// is modeled, so closed-boundary transport preserves airborne mass. This is not a general plume solver.
 /// </remarks>
 public sealed class AirborneParticulateField2D
 {
-    /// <summary>Stable identity of the bounded source-accumulation reference model.</summary>
+    /// <summary>Stable identity of the bounded source-accumulation and closed-advection model.</summary>
     public const string ModelId = "physics.airborne-particulate.source-accumulation-and-closed-advection-2d";
 
     /// <summary>Version of the model contract and deterministic stepping semantics.</summary>
