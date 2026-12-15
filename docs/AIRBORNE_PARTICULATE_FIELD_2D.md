@@ -29,7 +29,7 @@ The field definition carries:
 - cell width, height, and represented depth in metres;
 - fixed logical step duration in seconds.
 
-The field state carries the completed tick, elapsed physical time, immutable row-major concentrations, mass emitted in the last step, and cumulative emitted mass. Each call to `Advance` commits exactly one declared fixed step and returns a new immutable state. Invalid inputs and arithmetic overflow fail before a new state is returned.
+The field state carries the model ID/revision, completed tick, elapsed physical time, immutable row-major concentrations, the deterministically ordered source IDs used in the last step, mass emitted in the last step, and cumulative emitted mass. Each call to `Advance` commits exactly one declared fixed step and returns a new immutable state. Invalid inputs and arithmetic overflow fail before a new state is returned.
 
 ## Deliberate first-model boundary
 
