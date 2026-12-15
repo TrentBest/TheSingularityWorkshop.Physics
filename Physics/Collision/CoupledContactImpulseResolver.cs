@@ -68,10 +68,10 @@ public static class CoupledContactImpulseResolver
         ContactObservation contact,
         RigidBodyState bodyA,
         double massA,
-        DiagonalInertia inertiaA,
+        IRigidBodyInertia inertiaA,
         RigidBodyState bodyB,
         double massB,
-        DiagonalInertia inertiaB,
+        IRigidBodyInertia inertiaB,
         ContactFrictionDefinition friction,
         double restitution = 0d)
     {
@@ -220,10 +220,10 @@ public static class CoupledContactImpulseResolver
         ContactObservation contact,
         RigidBodyState bodyA,
         double massA,
-        DiagonalInertia inertiaA,
+        IRigidBodyInertia inertiaA,
         RigidBodyState bodyB,
         double massB,
-        DiagonalInertia inertiaB,
+        IRigidBodyInertia inertiaB,
         ContactSpaceEffectiveMassMatrix matrix,
         Vector3d impulseCoordinates,
         CoupledContactFrictionRegime regime,
@@ -275,8 +275,8 @@ public static class CoupledContactImpulseResolver
 
     private static void ValidateInputs(
         ContactObservation contact,
-        RigidBodyState bodyA, double massA, DiagonalInertia inertiaA,
-        RigidBodyState bodyB, double massB, DiagonalInertia inertiaB,
+        RigidBodyState bodyA, double massA, IRigidBodyInertia inertiaA,
+        RigidBodyState bodyB, double massB, IRigidBodyInertia inertiaB,
         double restitution)
     {
         if (!contact.IsValid)
@@ -303,7 +303,7 @@ public static class CoupledContactImpulseResolver
         body.LinearVelocity + body.AngularVelocity.Cross(offset);
 
     private static Vector3d ApplyInverseInertiaWorld(
-        RigidBodyState body, DiagonalInertia inertia, Vector3d angularImpulse)
+        RigidBodyState body, IRigidBodyInertia inertia, Vector3d angularImpulse)
     {
         var orientation = body.Pose.Orientation.Normalized();
         var localImpulse = orientation.Conjugate().Rotate(angularImpulse);
