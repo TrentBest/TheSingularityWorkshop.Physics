@@ -170,6 +170,32 @@ public sealed class ContactSpaceEffectiveMassMatrixTests
     }
 
     [Test]
+    public void Create_FullSymmetricInertia_ProducesPositiveDefiniteContactOperator()
+    {
+        var a = Body("a", new Vector3d(-0.5d, 0.1d, -0.2d),
+            new Quaterniond(Math.Cos(0.31d), 0d, 0d, Math.Sin(0.31d)));
+        var b = Body("b", new Vector3d(0.5d, -0.2d, 0.3d),
+            new Quaterniond(Math.Cos(-0.47d), Math.Sin(-0.47d), 0d, 0d));
+        var matrix = ContactSpaceEffectiveMassMatrix.Create(
+            a, 2d, new SymmetricInertiaTensor(2d, 3d, 5d, 0.2d, 0.1d, -0.15d),
+            b, 4d, new SymmetricInertiaTensor(7d, 11d, 13d, -0.3d, 0.2d, 0.1d),
+            new Vector3d(0.1d, 0.8d, 0.6d),
+            new Vector3d(1d, 2d, -1d));
+
+        var probe = new Vector3d(0.3d, -0.8d, 1.1d);
+        var response = matrix.Multiply(probe);
+        var recovered = matrix.Solve(response);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(probe.Dot(response), Is.GreaterThan(0d));
+            Assert.That(recovered.X, Is.EqualTo(probe.X).Within(1e-10));
+            Assert.That(recovered.Y, Is.EqualTo(probe.Y).Within(1e-10));
+            Assert.That(recovered.Z, Is.EqualTo(probe.Z).Within(1e-10));
+        });
+    }
+
+    [Test]
     public void Vector3d_RejectsNonFiniteContactGeometry()
     {
         var a = Body("a", Vector3d.Zero, Quaterniond.Identity);
@@ -206,7 +232,7 @@ public sealed class ContactSpaceEffectiveMassMatrixTests
     }
 
     private static Vector3d ApplyInverseInertia(
-        RigidBodyState body, DiagonalInertia inertia, Vector3d angularImpulseWorld)
+        RigidBodyState body, IRigidBodyInertia inertia, Vector3d angularImpulseWorld)
     {
         var orientation = body.Pose.Orientation.Normalized();
         var bodyImpulse = orientation.Conjugate().Rotate(angularImpulseWorld);
