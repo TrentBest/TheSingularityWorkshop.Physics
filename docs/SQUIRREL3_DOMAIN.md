@@ -75,7 +75,7 @@ The proving ground exposes golden-vector parity, a seeded point field, keyed sch
 
 The browser diagnostic now retains the full 32 × 32 input-bit-to-output-bit flip matrix for the first 256 base positions. In the Squirrel3 contract, input position bits 24–31 produce **zero flips** in output bits 0–7 across all 64 bit-pair paths; the regression test repeats this check with seeds `0`, `12345`, and `0xFFFFFFFF`. This is a reproducible structural observation of the current Squirrel3 mixing sequence, not a broad statistical certification. The 3D point field remains a separate visualization of `Squirrel3Keyed` entity samples; the matrix is the diagnostic evidence that motivates a high-index comparison.
 
-Squirrel Eiserloh later published **SquirrelNoise5** after analysis found an input-bit influence/repetition weakness in SquirrelNoise3 at extremely high position values. That matters for large-coordinate procedural generation. Physics must not silently replace Squirrel3 or relabel a different algorithm under the same API. The next evaluation step is a separately named SquirrelNoise5 candidate, with attribution, exact reference vectors, quality tests, speed/memory comparisons, and migration compatibility analysis. Existing Squirrel3 values remain stable unless an explicit versioned decision changes that contract.
+Squirrel Eiserloh later published **SquirrelNoise5** after analysis found an input-bit influence/repetition weakness in SquirrelNoise3 at extremely high position values. That matters for large-coordinate procedural generation. Physics must not silently replace Squirrel3 or relabel a different algorithm under the same API. A separately named SquirrelNoise5 1D candidate is now implemented at [SquirrelNoise5.cs](../Physics/Math/SquirrelNoise5.cs), with signed 32-bit position semantics, the upstream five-constant sequence, and focused golden-vector tests. Its exact contract, attribution, license, and remaining evidence gates are recorded in [SquirrelNoise5 domain documentation](SQUIRRELNOISE5_DOMAIN.md). This is an implementation milestone, not a statistical or performance verdict. Existing Squirrel3 values remain stable; no consumer migration is implied.
 
 ## Browser proving ground boundary
 
@@ -85,11 +85,11 @@ The Pages experience is a browser-side parity probe: its JavaScript implementati
 
 Tracked follow-up: [issue #74 — evaluate SquirrelNoise5 and publish reproducible quality/throughput evidence](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/74). This is a separate evaluation, not authorization to replace Squirrel3.
 
-1. Add a separately versioned SquirrelNoise5 implementation and compare high-index behavior without changing Squirrel3.
-2. Expand reference vectors across signed-coordinate interpretations and boundary positions.
-3. Add repeatable statistical reports with fixed seeds, sample counts, bit-balance, bucket distribution, collision rate, and avalanche metrics.
-4. Benchmark hash throughput and wrapper overhead against suitable alternatives on supported runtimes; report hardware/runtime and methodology.
-5. Evaluate keyed domain composition for long-running worlds, large entity populations, and stable purpose-ID governance.
+1. Expand reference-vector coverage and systematic high-index comparisons across fixed seeds; keep Squirrel3 and SquirrelNoise5 identities separate.
+2. Add repeatable statistical reports with fixed seeds, sample counts, bit-balance, bucket distribution, collision rate, and full avalanche metrics.
+3. Benchmark raw hash throughput and equivalent wrapper overhead on supported runtimes; report hardware/runtime and methodology.
+4. Evaluate multidimensional coordinate composition, keyed sampling, and wider-output options as separately named contracts.
+5. Update the proving ground only after browser parity and generated evidence can be tied to the C# implementation.
 6. Keep all published numeric claims tied to source revision, test output, and reproducible fixtures.
 
 ## Workshop consumer boundary
