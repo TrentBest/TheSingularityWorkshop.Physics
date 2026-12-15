@@ -208,6 +208,28 @@ public sealed class CoupledContactImpulseResolverTests
             Is.EqualTo(0.1d * impulse.X).Within(2e-7));
         Assert.That(result.BodyA, Is.Not.Null);
         Assert.That(result.BodyB, Is.Not.Null);
+
+        var finalA = result.BodyA!.Value;
+        var finalB = result.BodyB!.Value;
+        var initialAngularMomentum =
+            TotalAngularMomentum(a, 2d, inertiaA) + TotalAngularMomentum(b, 4d, inertiaB);
+        var finalAngularMomentum =
+            TotalAngularMomentum(finalA, 2d, inertiaA) + TotalAngularMomentum(finalB, 4d, inertiaB);
+        Assert.Multiple(() =>
+        {
+            Assert.That(finalAngularMomentum.X, Is.EqualTo(initialAngularMomentum.X).Within(2e-10));
+            Assert.That(finalAngularMomentum.Y, Is.EqualTo(initialAngularMomentum.Y).Within(2e-10));
+            Assert.That(finalAngularMomentum.Z, Is.EqualTo(initialAngularMomentum.Z).Within(2e-10));
+        });
+    }
+
+    private static Vector3d TotalAngularMomentum(
+        RigidBodyState body, double mass, SymmetricInertiaTensor inertia)
+    {
+        var orientation = body.Pose.Orientation.Normalized();
+        var spin = orientation.Rotate(inertia.Multiply(
+            orientation.Conjugate().Rotate(body.AngularVelocity)));
+        return body.Pose.Position.Cross(body.LinearVelocity * mass) + spin;
     }
 
     private static ContactObservation Contact() =>
