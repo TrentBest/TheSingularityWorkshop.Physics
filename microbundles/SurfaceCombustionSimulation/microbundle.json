@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0",
+  "bundle": {
+    "id": 5210,
+    "version": "0.1.0-alpha.1",
+    "name": "Surface Combustion Simulation Step",
+    "providerIds": ["physics.combustion.surface-simulation-step.v1"]
+  },
+  "ontology": {
+    "domain": "physics",
+    "branch": "thermodynamics",
+    "subdomain": "combustion and heat transfer",
+    "concepts": ["surface combustion", "oxygen-limited reaction", "ignition threshold", "conductive heat transfer", "fuel depletion", "energy accounting"]
+  },
+  "capability": {
+    "id": "physics.combustion.surface-simulation-step.v1",
+    "summary": "Performs one coupled CPU reference interval: explicit conductive heat transport followed by bounded oxygen-limited surface reaction.",
+    "kind": "solver",
+    "inputs": ["surface cell states and stable cell IDs", "per-cell reaction/thermal parameters", "explicit conductive connection graph", "explicit oxygen exchange graph", "external oxygen boundary conditions", "interval duration (s)"],
+    "outputs": ["final surface cell states", "per-cell fuel and oxygen consumption (kg)", "per-cell initial/final temperature (K)", "conductive transfers (J)", "total reaction heat release (J)", "oxygen supply and transport residual (kg)"]
+  },
+  "model": {
+    "name": "Coupled conductive surface-combustion reference step",
+    "formulation": "For one interval, apply explicit conduction over caller-supplied cell connections, then apply the bounded temperature-threshold/max-fuel-rate reaction with explicit oxygen graph exchange and optional ambient oxygen supply. Reaction extent is limited by available fuel, available oxygen, and declared maximum consumption rate; reaction heat is added to each cell's thermal energy.",
+    "assumptions": ["Each cell supplies a stable identity, surface area, fuel/oxygen inventories, thermal energy, and unit normal.", "Per-cell lumped heat capacity and reference temperature are declared by caller.", "Conductive connections and material conductivity evidence are explicit caller inputs.", "Oxygen graph exchange assumes equal oxygen control-volume sizes.", "Reaction uses a temperature threshold and maximum rate, not general chemical kinetics.", "Reaction heat is added after conduction and affects subsequent intervals."],
+    "exclusions": ["Gas-phase flame propagation and combustion", "Convection, radiation, airflow, buoyancy, and smoke transport", "Pyrolysis and temperature-dependent reaction kinetics", "Reaction products in this coupled surface step", "Material-property inference from material IDs", "Mesh/UV/texture mapping, flame geometry, and presentation particles", "GPU execution and renderer dependencies"],
+    "units": ["fuel/oxygen mass: kilogram (kg)", "area: square metre (m²)", "thermal energy and heat transfer: joule (J)", "temperature: kelvin (K)", "thermal capacity: joule per kelvin (J/K)", "duration: second (s)", "fuel consumption rate: kilogram per second (kg/s)"],
+    "coordinateFrame": "Each surface cell carries an explicit unit normal in the caller's declared coordinate frame; the stepper does not infer adjacency from rendered geometry.",
+    "timeModel": "One explicit positive interval in seconds; the host owns interval ordering and lifecycle. No internal simulation loop.",
+    "validity": ["All supplied cell states and parameters must be finite and admissible.", "Cell IDs are unique; every cell has matching parameters.", "Connection endpoints must refer to supplied cells; duplicate undirected edges are rejected.", "The coupled operation rejects invalid numerical results.", "Illustrative parameter values support deterministic experiments only, not empirical fire prediction."]
+  },
+  "execution": {
+    "mode": "fixed-step",
+    "deterministic": true,
+    "ownsSimulationLoop": false,
+    "hostResponsibilities": ["Supply stable physical cell IDs and explicit physical adjacency/topology.", "Supply sourced or clearly labelled illustrative material/reaction parameters.", "Choose interval duration and call order; do not equate render-frame cadence with physical time.", "Map returned state to meshes/textures only in a presentation consumer.", "Keep fire appearance, smoke, and flame particles downstream of authoritative Physics state."]
+  },
+  "evidence": {
+    "status": "implemented",
+    "sourceFiles": ["Physics/Combustion/SurfaceCombustionSimulationStepper.cs", "Physics/Combustion/SurfaceCombustionThermalTransportStepper.cs", "Physics/Combustion/SurfaceCombustionStepper.cs", "Physics/MicroBundles/Combustion/SurfaceCombustionSimulationMicroBundle.cs"],
+    "testFiles": ["tests/TheSingularityWorkshop.Physics.Tests/Combustion/SurfaceCombustionSimulationStepperTests.cs", "tests/MicroBundles/DomainMicroBundleTests.cs"],
+    "validation": ["Core tests verify conduction can raise a neighboring cell above its ignition threshold before reaction evaluation.", "Core tests verify oxygen starvation prevents burning despite ignition.", "Core tests verify heat-transfer accounting is separate from reaction heat.", "Adapter test verifies fuel/oxygen depletion and thermal-energy increase are delegated to the coupled core stepper."]
+  },
+  "education": {
+    "theoryFiles": ["docs/SURFACE_COMBUSTION_MODEL.md", "docs/PHYSICS_MATH_CHEMISTRY_COMBUSTION.md"],
+    "experimentFiles": ["docs/COMBUSTION_ENERGY_RELEASE_AND_EXPLOSIONS.md"],
+    "learningObjectives": ["Explain the difference between ignition eligibility and a reaction rate.", "Trace fuel, oxygen, and thermal-energy accounting through one interval.", "Distinguish conductive transfer from reaction heat release.", "Identify why a surface reaction model is not yet a gas-phase flame solver."]
+  }
+}
