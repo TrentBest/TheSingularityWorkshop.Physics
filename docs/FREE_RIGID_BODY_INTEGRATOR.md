@@ -2,7 +2,7 @@
 
 **Status:** implemented bounded numerical primitive; not a collision or constraint solver.
 
-The free-body integrator is the first state-advancing primitive that consumes the shared spatial and rigid-body state contracts. It exists to give experiments a small, repeatable baseline before contacts, rolling friction, domino tipping, or high-count optimization are added.
+`RigidBodyIntegrator` is the free-motion state advancer. `RigidBodyWrenchIntegrator` composes it with mass, force, torque, and body-frame inertia. The wrench path supports both diagonal principal moments (`DiagonalInertia`) and a full symmetric positive-definite tensor (`SymmetricInertiaTensor`) including products of inertia. This remains a free-body reference path, not a contact or constraint solver.
 
 ## State transition
 
@@ -19,6 +19,16 @@ For a fixed logical timestep \(\Delta t > 0\), constant world-frame linear accel
 The method advances the logical step by one, increments elapsed logical time by \(\Delta t\), preserves stable body identity, and returns a new immutable snapshot. It does not mutate the input.
 
 Angular velocity is interpreted in world coordinates and held constant during this step. The integrator constructs the axis-angle incremental rotation for \(\boldsymbol{\omega}\Delta t\) and composes it on the left of the existing body-local-to-world orientation. Zero angular velocity preserves the existing orientation.
+
+## Rotational wrench extension
+
+For body-frame angular velocity \\(\\boldsymbol{\\omega}\\), inertia tensor \\(I\\), and supplied body torque \\(\\boldsymbol{\\tau}\\), the angular acceleration is evaluated from the Euler rigid-body equation:
+
+\\[ I\\boldsymbol{\\alpha} = \\boldsymbol{\\tau} - \\boldsymbol{\\omega}\\times(I\\boldsymbol{\\omega}) \\]
+
+`SymmetricInertiaTensor` stores the six independent components of a symmetric 3×3 tensor, rejects non-finite or non-positive-definite tensors, and reuses a scaled Cholesky factorization to solve the inertia system. The integrator transforms the world-frame angular velocity into body coordinates, applies the body-frame torque and gyroscopic term, advances angular velocity with explicit Euler, then delegates pose/time advancement to `RigidBodyIntegrator`.
+
+This extension does not make the contact solvers full-tensor-aware: contact effective-mass, angular impulse, and coupled friction response remain diagonal-inertia-only. It also assumes constant body-frame inertia and does not model changing mass distribution, articulated joints, or external torque generation.
 
 ## What this proves
 
