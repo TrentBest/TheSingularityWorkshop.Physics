@@ -83,6 +83,7 @@ export function evaluateSquirrel3(seed, sampleCount = 65536) {
   const distinct = new Set();
   let avalancheTotal = 0;
   let avalancheCases = 0;
+  const influenceCounts = Array.from({ length: 32 }, () => new Array(32).fill(0));
 
   for (let position = 0; position < sampleCount; position++) {
     const value = squirrel3Hash(position, seed);
@@ -95,9 +96,11 @@ export function evaluateSquirrel3(seed, sampleCount = 65536) {
         const changed = squirrel3Hash((position ^ (1 << inputBit)) >>> 0, seed);
         let xor = (baseline ^ changed) >>> 0;
         let distance = 0;
-        while (xor !== 0) {
-          distance += xor & 1;
-          xor >>>= 1;
+        for (let outputBit = 0; outputBit < 32; outputBit++) {
+          if (((xor >>> outputBit) & 1) !== 0) {
+            distance++;
+            influenceCounts[inputBit][outputBit]++;
+          }
         }
         avalancheTotal += distance;
         avalancheCases++;
@@ -109,6 +112,13 @@ export function evaluateSquirrel3(seed, sampleCount = 65536) {
   const chiSquared = bins.reduce((sum, observed) =>
     sum + ((observed - expectedBin) ** 2) / expectedBin, 0);
 
+  const inputBitInfluence = Object.freeze(influenceCounts.map(row =>
+    Object.freeze(row.map(count => count / 256))));
+  const highInputLowOutputPaths = inputBitInfluence
+    .slice(24, 32)
+    .flatMap(row => row.slice(0, 8));
+  const highInputLowOutputZeroPaths = highInputLowOutputPaths.filter(value => value === 0).length;
+
   return Object.freeze({
     sampleCount,
     distinctCount: distinct.size,
@@ -116,6 +126,10 @@ export function evaluateSquirrel3(seed, sampleCount = 65536) {
     bins: Object.freeze(bins),
     chiSquared,
     bitBalance: Object.freeze(bitCounts.map(count => count / sampleCount)),
-    averageAvalancheBits: avalancheTotal / avalancheCases
+    averageAvalancheBits: avalancheTotal / avalancheCases,
+    influenceSampleCount: 256,
+    inputBitInfluence,
+    highInputLowOutputZeroPaths,
+    highInputLowOutputMeanInfluence: highInputLowOutputPaths.reduce((sum, value) => sum + value, 0) / highInputLowOutputPaths.length
   });
 }
