@@ -28,6 +28,7 @@ let viewProjectionLocation = null;
 let pointAttributes = null;
 let lineAttributes = null;
 let pointerCaptured = false;
+let graphicsReady = false;
 let sequenceTimer = null;
 
 const beats = [
@@ -236,7 +237,7 @@ function bindPositionColor(program, attributes, buffer, stride, positionOffset, 
 function render(timestamp) {
   const elapsed = previousTime === 0 ? 0 : Math.min(0.05, (timestamp - previousTime) / 1000);
   previousTime = timestamp;
-  if (gl) {
+  if (gl && graphicsReady) {
     resize();
     const matrix = currentViewProjection();
     gl.clearColor(0.018, 0.045, 0.075, 1);
@@ -436,7 +437,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) keysD
 
 if (gl) {
   try {
-    initializeGraphics();
+    graphicsReady = initializeGraphics();
   } catch (error) {
     $("#render-status").textContent = "WEBGL INITIALIZATION FAILED";
     feedback.textContent = `Rendering unavailable: ${error.message}. Numeric Squirrel3 inspection remains available.`;
