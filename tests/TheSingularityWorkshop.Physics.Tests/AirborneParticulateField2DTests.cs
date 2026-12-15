@@ -27,7 +27,9 @@ public sealed class AirborneParticulateField2DTests
         Assert.That(field.Definition.CoordinateFrameId, Is.EqualTo("world-local"));
         Assert.That(field.Definition.SourceRevision, Is.EqualTo("sources-r1"));
         Assert.That(field.SnapshotConcentrationsKilogramsPerCubicMetre(), Is.EqualTo(new[] { 0d, 0d }));
-        Assert.That(AirborneParticulateField2D.ModelRevision, Is.EqualTo(1));
+        Assert.That(field.ModelIdentifier, Is.EqualTo(AirborneParticulateField2D.ModelId));
+        Assert.That(field.ModelVersion, Is.EqualTo(1));
+        Assert.That(field.SnapshotLastStepSourceIds(), Is.Empty);
     }
 
     [Test]
@@ -46,6 +48,7 @@ public sealed class AirborneParticulateField2DTests
         Assert.That(next.GetConcentrationKilogramsPerCubicMetre(1, 0), Is.EqualTo(0.1d).Within(1e-15));
         Assert.That(next.StepEmittedMassKilograms, Is.EqualTo(0.2d).Within(1e-15));
         Assert.That(next.TotalEmittedMassKilograms, Is.EqualTo(0.2d).Within(1e-15));
+        Assert.That(next.SnapshotLastStepSourceIds(), Is.EqualTo(new[] { "stack-a" }));
         Assert.That(field.TotalEmittedMassKilograms, Is.Zero);
     }
 
@@ -69,6 +72,7 @@ public sealed class AirborneParticulateField2DTests
         Assert.That(second.SnapshotConcentrationsKilogramsPerCubicMetre(),
             Is.EqualTo(first.SnapshotConcentrationsKilogramsPerCubicMetre()));
         Assert.That(second.StepEmittedMassKilograms, Is.EqualTo(first.StepEmittedMassKilograms));
+        Assert.That(second.SnapshotLastStepSourceIds(), Is.EqualTo(new[] { "a-source", "m-source", "z-source" }));
     }
 
     [Test]
