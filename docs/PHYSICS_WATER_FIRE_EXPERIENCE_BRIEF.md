@@ -1,0 +1,69 @@
+# Physics Water & Fire Experience Brief
+
+**Status:** proposed Pages experience; technical source ownership is implemented, the dedicated Water & Fire destination is planned.
+**Owner:** Physics owns all physical models, units, assumptions, and authoritative state. StoryBuilder owns shared narrative continuity and visitor handoff. Visualize/Renderer own downstream representation only.
+**Working branch:** `development`
+**Current development head at brief creation:** `a4ecd0f24f0c54e8fa0c239faaef668c0b956121`
+
+## Identity
+
+- **Repository:** [TheSingularityWorkshop.Physics](https://github.com/TrentBest/TheSingularityWorkshop.Physics)
+- **Purpose:** Provide deterministic, testable physical models and numerical methods whose state and evidence remain independent of presentation.
+- **Intended visitor:** Workshop builders, simulation developers, and curious explorers.
+- **Visitor takeaway:** Water movement is governed by depth, free-surface pressure, bathymetry, momentum, and source terms; surface fire is governed by heat transfer, fuel inventory, oxygen availability, and explicit reaction accounting.
+- **Candidate destination:** `water-fire.html` (planned; do not mark canonical until deployed and independently observed).
+- **Return path:** Workshop atlas.
+
+## Opening cinematic concept
+
+**Premise:** Two neighboring chambers in a Physics observatory: a rain-fed terrain basin and a dark thermal laboratory. The visitor sees that a convincing image is not the simulation; the physical state and its accounting are.
+
+| Beat | Visitor sees / hears | Purpose | Evidence classification |
+|---|---|---|---|
+| Threshold | Rain reaches uneven terrain; water gathers, wets a dry shoreline, and redistributes. | Establish water as a conserved field with explicit sources and boundaries. | Conceptual framing over implemented model behavior |
+| Reveal | A cross-section exposes bed elevation, depth, free-surface height, and cell-to-cell flux. | Explain what the shallow-water solver actually represents. | Implemented model; diagram is illustrative |
+| Demonstration | Visitor compares source application with solver advancement and inspects water-volume accounting. | Show rainfall source splitting, wet/dry handling, hydrostatic still-water balance, and closed-basin conservation. | Implemented; verification must cite exact passing run |
+| Transition | A hot surface transfers energy to a neighboring cell; oxygen availability gates reaction. | Reveal fire as coupled energy and reactant accounting, not a particle effect. | Implemented bounded CPU reference step; fixture parameters may be illustrative |
+| Handoff | Water and combustion instruments open with source, assumptions, tests, and limits visible. | Give control to the visitor and connect to the Workshop. | Planned experience around implemented Physics |
+
+- Skip and replay must be available.
+- No autoplay audio; all meaning must survive sound-off.
+- Respect reduced motion and keyboard access.
+- Any dramatic flames, rain, spray, smoke, or environmental audio are presentation assets, never authoritative simulation state.
+
+## Navigation
+
+A domain-specific paired laboratory is preferred over a generic dashboard. FPS may be used only if it materially improves inspection; otherwise use a guided instrument with direct keyboard-accessible controls. Browser visuals must not claim to execute the .NET solver unless a real runtime bridge is implemented and verified.
+
+## Technical truth and evidence
+
+| Claim | Classification | Implementation / evidence |
+|---|---|---|
+| Fixed-bed, depth-averaged 2D shallow-water basin | Implemented | `Physics/Hydrodynamics/BathymetricShallowWaterBasin2D.cs`; `tests/TheSingularityWorkshop.Physics.Tests/BathymetricShallowWaterBasin2DTests.cs` |
+| Wet/dry shorelines and hydrostatic still-water balance | Implemented and covered by tests | Same basin implementation and tests; [theory and validation](HYDRODYNAMICS_SHALLOW_WATER_2D.md) |
+| Cell-centred rainfall-rate input | Implemented | `Physics/Hydrodynamics/RainfallRateField2D.cs`; `tests/TheSingularityWorkshop.Physics.Tests/RainfallRateField2DTests.cs` |
+| Typed MicroBundle rainfall application | Implemented in development | `Physics/MicroBundles/Hydrodynamics/BathymetricShallowWater2DMicroBundle.cs`; `tests/MicroBundles/DomainMicroBundleTests.cs`; MicroBundle 5209 manifest |
+| Coupled surface conduction and oxygen-limited reaction | Implemented bounded CPU reference step | `Physics/Combustion/SurfaceCombustionSimulationStepper.cs`; `Physics/Combustion/SurfaceCombustionThermalTransportStepper.cs`; combustion tests; MicroBundle 5210 |
+| Material-general combustion prediction | Not implemented | Current threshold/max-rate law is not Arrhenius kinetics; supplied values require evidence labels |
+| Gas-phase flame, convection, radiation, smoke, pyrolysis, and full fire-front propagation | Planned / not implemented in this coupled step | See [surface combustion model](SURFACE_COMBUSTION_MODEL.md) |
+| Full 3D fluid dynamics, turbulence, breaking waves, spray, infiltration, runoff routing, and fluid-body coupling | Not implemented by the current shallow-water solver | See [shallow-water model](HYDRODYNAMICS_SHALLOW_WATER_2D.md) |
+
+## Ownership and integration boundaries
+
+- Physics owns equations, state, units, source terms, conservation checks, and numerical validity.
+- Visualize consumes model outputs and owns visualization semantics; Renderer owns rendering representation and budgets.
+- StoryBuilder owns the narrative grammar, shared continuity, and cross-repository handoff.
+- A hyperlink or visual handoff does not imply a package dependency or runtime integration.
+- Squirrel3 proofs remain outside this brief and are owned by a separate workstream.
+
+## Readiness gates
+
+- [ ] Source-generated water and fire evidence records exist and are validated against Physics source.
+- [ ] The paired laboratory page is implemented with accurate status labels and direct source/test links.
+- [ ] StoryBuilder reviews the opening beats and roster placement.
+- [ ] Physics Pages artifact build passes at the exact source revision.
+- [ ] An authorized deployment succeeds.
+- [ ] The public route is independently observed.
+- [ ] Keyboard, reduced-motion, sound-off, and responsive acceptance is recorded.
+
+**Do not mark this destination ready or set a canonical route until all relevant gates have evidence.**
