@@ -63,7 +63,7 @@ public sealed record ParticulateFieldDefinition2D(
     }
 }
 
-/// <summary>A mass-emission source depositing emitted mass into one field cell for this step.</summary>
+/// <summary>A mass-emission source injecting emitted mass into one field cell for this step.</summary>
 /// <param name="SourceId">Stable source identity.</param>
 /// <param name="CellX">Zero-based destination cell X index.</param>
 /// <param name="CellY">Zero-based destination cell Y index.</param>
@@ -115,23 +115,32 @@ public sealed class AirborneParticulateField2D
     public const int ModelRevision = 1;
 
     private readonly double[] _concentrationsKilogramsPerCubicMetre;
+    private readonly string[] _lastStepSourceIds;
 
     private AirborneParticulateField2D(
         ParticulateFieldDefinition2D definition,
         long tick,
         double[] concentrationsKilogramsPerCubicMetre,
         double stepEmittedMassKilograms,
-        double totalEmittedMassKilograms)
+        double totalEmittedMassKilograms,
+        string[] lastStepSourceIds)
     {
         Definition = definition;
         Tick = tick;
         _concentrationsKilogramsPerCubicMetre = concentrationsKilogramsPerCubicMetre;
         StepEmittedMassKilograms = stepEmittedMassKilograms;
         TotalEmittedMassKilograms = totalEmittedMassKilograms;
+        _lastStepSourceIds = lastStepSourceIds;
     }
 
     /// <summary>Gets the immutable field definition and source revision.</summary>
     public ParticulateFieldDefinition2D Definition { get; }
+
+    /// <summary>Gets the stable model identity.</summary>
+    public string ModelIdentifier => ModelId;
+
+    /// <summary>Gets the model contract revision.</summary>
+    public int ModelVersion => ModelRevision;
 
     /// <summary>Gets the completed fixed-step index, starting at zero.</summary>
     public long Tick { get; }
@@ -155,8 +164,12 @@ public sealed class AirborneParticulateField2D
             0,
             new double[checked(definition.Width * definition.Height)],
             0d,
-            0d);
+            0d,
+            Array.Empty<string>());
     }
+
+    /// <summary>Returns a defensive copy of the stable source IDs applied during the most recent step, in deterministic order.</summary>
+    public string[] SnapshotLastStepSourceIds() => (string[])_lastStepSourceIds.Clone();
 
     /// <summary>Returns a defensive copy of row-major mass concentrations in kg/m³.</summary>
     public double[] SnapshotConcentrationsKilogramsPerCubicMetre() =>
@@ -234,6 +247,7 @@ public sealed class AirborneParticulateField2D
             nextTick,
             nextConcentrations,
             stepMass,
-            totalMass);
+            totalMass,
+            Array.ConvertAll(orderedSources, static source => source.SourceId));
     }
 }
