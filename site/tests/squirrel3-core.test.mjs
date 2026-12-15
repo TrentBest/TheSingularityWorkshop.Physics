@@ -8,7 +8,8 @@ import {
   createSquirrel3Stream,
   createSquirrel3World,
   verifyKeyedOrderIndependence,
-  evaluateSquirrel3
+  evaluateSquirrel3,
+  createSquirrel3InfluenceWorld
 } from "../squirrel3-core.js";
 
 test("browser parity probe matches the Physics C# golden vectors", () => {
@@ -101,4 +102,19 @@ test("input-bit influence matrix is reproducible and maps to 32 by 32 bit pairs"
   assert.deepEqual(first.inputBitInfluence, second.inputBitInfluence);
   assert.equal(first.inputBitInfluence.flat().length, 1024);
   assert.ok(first.inputBitInfluence.flat().every(value => value >= 0 && value <= 1));
+});
+
+test("bit-influence matrix maps to a reproducible 3D field of all 1024 bit pairs", () => {
+  const report = evaluateSquirrel3(12345, 4096);
+  const first = createSquirrel3InfluenceWorld(report);
+  const second = createSquirrel3InfluenceWorld(report);
+  assert.equal(first.length, 1024);
+  assert.deepEqual(first, second);
+  assert.equal(new Set(first.map(point => point.entityId)).size, 1024);
+  const highToLow = first.find(point => point.inputBit === 30 && point.outputBit === 0);
+  assert.equal(highToLow.flipRate, 0);
+  assert.equal(highToLow.flipCount, 0);
+  assert.equal(highToLow.y, 1.5);
+  assert.equal(highToLow.x, (30 - 15.5) * 4.5);
+  assert.equal(highToLow.z, -12);
 });
