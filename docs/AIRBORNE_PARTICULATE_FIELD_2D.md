@@ -68,6 +68,14 @@ This is a deliberately static source-accumulation baseline. It must not be prese
 
 A consumer must retain the field/model/source revisions, coordinate frame, units, tick, and geometry when recording an observation. A display-only fixture must be labelled as such and must not be confused with this implemented source-accounting result.
 
+## Medium-velocity observation contract
+
+`ParticulateMediumVelocityField2D` now defines a separate, immutable cell-centred velocity observation on the particulate field's declared grid. It carries the shared field geometry and coordinate-frame identity, an independent velocity-source revision, a simulation tick, elapsed physical time, and row-major X/Y velocity components in metres per second (m/s).
+
+The two component arrays contain exactly one finite value per cell. Creation validates their dimensions against the grid, rejects negative ticks and non-finite elapsed time, and copies the supplied values. Accessors use zero-based cell addresses; snapshot methods return defensive copies.
+
+This is an observation contract, not a transport implementation. Source positions, source rates, and particulate concentration do not infer medium velocity. The type does not advance or mutate a particulate field, interpolate a flow, or model wind, turbulence, or boundary fluxes. Consumers must ensure the velocity source revision and tick are appropriate for the particulate observation they intend to interpret.
+
 ## Reproducible reference case
 
 Use a 2 × 1 grid with cell dimensions 2 m × 1 m × 1 m, a fixed step of 0.5 s, and one source in cell (1, 0) emitting 0.4 kg/s.
