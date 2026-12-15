@@ -17,7 +17,7 @@ function renderStage() {
   setText("#airborne-mass", `${number(sample.totalAirborneMassKilograms, 6)} kg`);
   const emitted = sample.cumulativeEmittedMassKilograms ?? sample.emittedMassKilograms ?? 0;
   setText("#emitted-mass", `${number(emitted, 6)} kg`);
-  setText("#mass-residual", `${number(record.result.expectedEmittedMassKilograms - sample.totalAirborneMassKilograms, 8)} kg`);
+  setText("#mass-residual", `${number(emitted - sample.totalAirborneMassKilograms, 8)} kg`);
   setText("#courant-value", number(record.result.courantFraction, 6));
   const annotation = stageIndex === 0
     ? "NO SOURCE · NO MASS · INITIAL CONDITION"
