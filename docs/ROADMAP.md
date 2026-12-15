@@ -198,3 +198,14 @@ No package release or publication occurs from this roadmap without explicit auth
 </p>
 
 <p align="center"><em>Build understanding. Make reality inspectable.</em><br/><strong>The Singularity Workshop</strong></p>
+
+## Stage 2.1 — Airborne particulate fields (design / source-inventory gate)
+
+- [ ] Define a versioned source and field observation with stable source/field IDs, model/configuration revision, logical tick/time, coordinate frame, explicit units, bounds, and provenance.
+- [ ] Separate emission rate, airborne concentration/number density, local medium velocity, and deposited surface state.
+- [ ] Choose and document the first bounded representation and transport terms (for example, advection, diffusion, settling, and/or deposition); explicitly exclude unimplemented terms.
+- [ ] Add deterministic fixed-step CPU reference evolution and an analytical or independently checkable source-to-field fixture.
+- [ ] Validate bounds, identity/order, invalid inputs, timestep progression, conservation/accounting where applicable, and identical-input repeatability.
+- [ ] Expose a narrow consumer contract for Visualize #18/#35 without introducing renderer, GPU, GUI, browser, or host dependencies into Physics.
+
+The current source inventory contains no airborne particulate emission, concentration, transport, settling, or deposition model. Existing rainfall forcing, surface-cell thermal conduction, and sparse solid/material voxel storage are adjacent primitives with different physical meanings; they must not be relabelled or silently repurposed. See [Physics issue #72](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/72). This stage is a plan, not an implemented capability.
