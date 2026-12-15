@@ -4,7 +4,7 @@ This directory is the static WebApp-style client for the Physics repository and 
 
 ## Run locally
 
-Serve this directory over HTTP (for example, `python3 -m http.server 8000 --directory site`) and open `http://localhost:8000`. A local HTTP server is required because the client fetches JSON evidence records.
+Generate the particulate evidence first with `dotnet run --project tools/AirborneParticulateRunRecordGenerator/AirborneParticulateRunRecordGenerator.csproj --configuration Release -- site/data/airborne-particulate-2d.run.json`. Then serve this directory over HTTP (for example, `python3 -m http.server 8000 --directory site`) and open `http://localhost:8000`. A local HTTP server is required because the client fetches JSON evidence records.
 
 ## Experiences
 
@@ -18,6 +18,8 @@ Serve this directory over HTTP (for example, `python3 -m http.server 8000 --dire
 - **Material evidence instrument:** a selectable, source-generated `MaterialPropertyProfile` fixture with material/profile versions, conditions, uncertainty, evidence class, provenance, and explicit unknown-state handling. The specimen is fictional and illustrative only; no physical behavior is calculated.
 - **Acoustic evidence:** source-generated free-field and first-order room-reflection metadata, not synthesized audio.
 - **Navigation FSM:** hash-routed screens and transitions are exposed through the System inspector and covered by Node tests.
+
+- **The Conserved Breath:** `particulate.html` replays three source-generated states from the actual `AirborneParticulateField2D` and `ParticulateMediumVelocityField2D` APIs: empty field, source emission, and conservative closed-boundary advection. It exposes cell concentrations, airborne-mass accounting, the donor-cell Courant fraction, and the producing Physics revision. It is a run-record viewer, not a browser solver or an atmospheric plume prediction.
 
 ## Evidence contract
 
