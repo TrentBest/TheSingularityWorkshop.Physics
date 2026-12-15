@@ -6,6 +6,18 @@ on:
       - development
     paths:
       - "site/**"
+      - "docs/SQUIRREL3_DOMAIN.md"
+      - "docs/DETERMINISTIC_RANDOMNESS.md"
+      - "Physics/Math/Squirrel3Random.cs"
+      - "Physics/Math/Squirrel3Keyed.cs"
+      - "tests/TheSingularityWorkshop.Physics.Tests/Math/Squirrel3RandomTests.cs"
+      - "tests/TheSingularityWorkshop.Physics.Tests/Squirrel3KeyedTests.cs"
+      - "docs/SQUIRREL3_DOMAIN.md"
+      - "docs/DETERMINISTIC_RANDOMNESS.md"
+      - "Physics/Math/Squirrel3Random.cs"
+      - "Physics/Math/Squirrel3Keyed.cs"
+      - "tests/TheSingularityWorkshop.Physics.Tests/Math/Squirrel3RandomTests.cs"
+      - "tests/TheSingularityWorkshop.Physics.Tests/Squirrel3KeyedTests.cs"
       - "tools/ElectricalGridRunRecordGenerator/**"
       - "tools/AirborneParticulateRunRecordGenerator/**"
       - "Physics/Hydrodynamics/AirborneParticulateField2D.cs"
@@ -125,6 +137,8 @@ jobs:
           node --check site/support-observation-lab.js
           node --check site/support-stability-lab.js
           node --check site/particulate.js
+          node --check site/squirrel3-core.js
+          node --check site/squirrel3-world.js
 
       - name: Test navigation FSM routes, transitions, and collision lab fixtures
         run: node --test site/tests/*.test.mjs
@@ -250,6 +264,12 @@ jobs:
       - name: Verify static site entry points and data
         run: |
           test -s site/index.html
+          test -s site/squirrel3.html
+          test -s site/squirrel3.css
+          test -s site/squirrel3-core.js
+          test -s site/squirrel3-world.js
+          test -s site/tests/squirrel3-core.test.mjs
+          test -s docs/SQUIRREL3_DOMAIN.md
           test -s site/collision-lab.html
           test -s site/movement-response-lab.html
           test -s site/movement-response-lab.css
@@ -313,6 +333,8 @@ jobs:
           grep -q 'type="module" src="./observatory.js"' site/observatory.html
           grep -q 'type="module" src="./revision-observatory.js"' site/revision-observatory.html
           grep -q 'href="./observatory.html"' site/index.html
+          grep -q 'href="./squirrel3.html"' site/index.html
+          grep -q 'type="module" src="./squirrel3-world.js"' site/squirrel3.html
           grep -q 'type="module" src="./materials-experience.js"' site/index.html
           grep -q 'href="./materials.css"' site/index.html
           echo "PASS: Physics Pages static entry points are present."
