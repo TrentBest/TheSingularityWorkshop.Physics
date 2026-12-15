@@ -45,7 +45,7 @@ The focused NUnit tests include fixed vectors evaluated independently from the p
 
 - [ ] Expand fixed-seed bit-balance, output-bucket, avalanche, and collision diagnostics with recorded sample sizes.
 - [ ] Probe high-index behavior over multiple seeds and systematic position ranges, including the former Squirrel3 weak region.
-- [ ] Benchmark raw Squirrel3 and SquirrelNoise5 hashes on the same runtime/hardware with methodology and sample counts recorded.
+- [ ] Execute the new [deterministic-noise BenchmarkDotNet suite](../benchmarks/TheSingularityWorkshop.Physics.Benchmarks/Program.cs) on the same runtime/hardware and retain its JSON/Markdown output. It compares raw Squirrel3 and SquirrelNoise5 over identical 4,096- and 65,536-position loops, alongside Squirrel3 sequential-stream and keyed-composition costs. The existing [Physics Benchmarks workflow](../.github/workflows/benchmark.yml) captures runner, .NET, CPU, memory, source revision, and timestamp and uploads raw artifacts. SquirrelNoise5 has no stream or keyed wrapper yet, so those wrapper timings are intentionally not fabricated.
 - [ ] Benchmark stream and keyed wrappers only after equivalent, separately named SquirrelNoise5 contracts are designed.
 - [ ] Evaluate multidimensional coordinate composition and collision implications before exposing it as an API.
 - [ ] Update the interactive proving ground only when its browser implementation and reference vectors can be checked against the C# contract.
