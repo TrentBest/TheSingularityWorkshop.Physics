@@ -6,13 +6,12 @@
     "master"
   ],
   "actual_branches": [
-    "adp/development-capability-evidence",
     "development",
     "master"
   ],
-  "branch_count": 3,
-  "status": "NON-COMPLIANT",
-  "evaluated_at": "2026-12-14T20:59:28Z",
-  "workflow_run": "https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/49391355423",
-  "triggering_commit": "a2b480b204c53fad43e89885d4bd37761edd08bc"
+  "branch_count": 2,
+  "status": "COMPLIANT",
+  "evaluated_at": "2026-12-15T04:53:22Z",
+  "workflow_run": "https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/49466533991",
+  "triggering_commit": "becc984f8ecdad6a091be9871dbae7332dbda336"
 }
