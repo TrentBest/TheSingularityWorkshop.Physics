@@ -13,6 +13,9 @@ public interface IBathymetricShallowWater2DProvider
         double timeStepSeconds, IReadOnlyList<double> initialDepthMeters,
         IReadOnlyList<double> bedElevationMeters, double gravityMetersPerSecondSquared = 9.80665d);
 
+    /// <summary>Applies a cell-aligned precipitation source over an explicit duration without advancing basin time.</summary>
+    void ApplyRainfall(BathymetricShallowWaterBasin2D basin, RainfallRateField2D rainfall, double durationSeconds);
+
     /// <summary>Advances one configured physical timestep.</summary>
     void Advance(BathymetricShallowWaterBasin2D basin);
 }
@@ -50,6 +53,13 @@ public sealed class BathymetricShallowWater2DMicroBundle : IMicroBundle, IBathym
         IReadOnlyList<double> bedElevationMeters, double gravityMetersPerSecondSquared = 9.80665d) =>
         new(width, height, cellWidthMeters, cellHeightMeters, timeStepSeconds,
             initialDepthMeters, bedElevationMeters, gravityMetersPerSecondSquared);
+
+    /// <inheritdoc />
+    public void ApplyRainfall(BathymetricShallowWaterBasin2D basin, RainfallRateField2D rainfall, double durationSeconds)
+    {
+        ArgumentNullException.ThrowIfNull(basin);
+        basin.ApplyRainfall(rainfall, durationSeconds);
+    }
 
     /// <inheritdoc />
     public void Advance(BathymetricShallowWaterBasin2D basin)
