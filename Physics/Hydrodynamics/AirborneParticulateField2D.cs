@@ -122,10 +122,10 @@ public sealed record ParticulateEmissionSource2D(
 public sealed class AirborneParticulateField2D
 {
     /// <summary>Stable identity of the bounded source-accumulation reference model.</summary>
-    public const string ModelId = "physics.airborne-particulate.source-accumulation-2d";
+    public const string ModelId = "physics.airborne-particulate.source-accumulation-and-closed-advection-2d";
 
     /// <summary>Version of the model contract and deterministic stepping semantics.</summary>
-    public const int ModelRevision = 2;
+    public const int ModelRevision = 1;
 
     private readonly double[] _concentrationsKilogramsPerCubicMetre;
     private readonly string[] _lastStepSourceIds;
