@@ -73,6 +73,8 @@ Use stable numeric IDs, never runtime object hashes, memory addresses, thread ID
 
 The proving ground exposes golden-vector parity, a seeded point field, keyed schedule reordering, output-bin counts, per-bit balance, and an input-bit avalanche sample. These are transparent diagnostics, not a certification of statistical quality. Record the sample size and seed when comparing results.
 
+The browser diagnostic now retains the full 32 × 32 input-bit-to-output-bit flip matrix for the first 256 base positions. In the Squirrel3 contract, input position bits 24–31 produce **zero flips** in output bits 0–7 across all 64 bit-pair paths; the regression test repeats this check with seeds `0`, `12345`, and `0xFFFFFFFF`. This is a reproducible structural observation of the current Squirrel3 mixing sequence, not a broad statistical certification. The 3D point field remains a separate visualization of `Squirrel3Keyed` entity samples; the matrix is the diagnostic evidence that motivates a high-index comparison.
+
 Squirrel Eiserloh later published **SquirrelNoise5** after analysis found an input-bit influence/repetition weakness in SquirrelNoise3 at extremely high position values. That matters for large-coordinate procedural generation. Physics must not silently replace Squirrel3 or relabel a different algorithm under the same API. The next evaluation step is a separately named SquirrelNoise5 candidate, with attribution, exact reference vectors, quality tests, speed/memory comparisons, and migration compatibility analysis. Existing Squirrel3 values remain stable unless an explicit versioned decision changes that contract.
 
 ## Browser proving ground boundary
