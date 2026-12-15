@@ -125,7 +125,7 @@ public sealed class AirborneParticulateField2D
     public const string ModelId = "physics.airborne-particulate.source-accumulation-2d";
 
     /// <summary>Version of the model contract and deterministic stepping semantics.</summary>
-    public const int ModelRevision = 1;
+    public const int ModelRevision = 2;
 
     private readonly double[] _concentrationsKilogramsPerCubicMetre;
     private readonly string[] _lastStepSourceIds;
@@ -196,6 +196,120 @@ public sealed class AirborneParticulateField2D
         if (cellY < 0 || cellY >= Definition.Height)
             throw new ArgumentOutOfRangeException(nameof(cellY));
         return _concentrationsKilogramsPerCubicMetre[(cellY * Definition.Width) + cellX];
+    }
+
+    /// <summary>
+    /// Advances one declared fixed step by conservatively transporting airborne mass using
+    /// the supplied cell-centred medium-velocity observation.
+    /// </summary>
+    /// <remarks>
+    /// Internal face-normal velocities are arithmetic means of adjacent cell-centred components.
+    /// Positive X/Y face velocity points toward increasing cell index. The outer boundary is
+    /// impermeable (zero normal flux). Donor-cell upwinding is used, and a per-cell outgoing
+    /// Courant sum greater than one is rejected. This operation emits no mass.
+    /// </remarks>
+    public AirborneParticulateField2D Transport(ParticulateMediumVelocityField2D velocity)
+    {
+        ArgumentNullException.ThrowIfNull(velocity);
+        if (velocity.FieldDefinition != Definition)
+            throw new ArgumentException("Velocity grid, coordinate frame, source revision, and timestep must match the particulate field definition.", nameof(velocity));
+        if (velocity.Tick != Tick)
+            throw new ArgumentException("Velocity observation tick must match the particulate field's current tick.", nameof(velocity));
+
+        var width = Definition.Width;
+        var height = Definition.Height;
+        var count = checked(width * height);
+        var dt = Definition.DeltaTimeSeconds;
+        var dx = Definition.CellWidthMetres;
+        var dy = Definition.CellHeightMetres;
+        var xVelocity = velocity.SnapshotXVelocityMetresPerSecond();
+        var yVelocity = velocity.SnapshotYVelocityMetresPerSecond();
+        var outgoing = new double[count];
+
+        // Determine reconstructed internal-face velocities and each cell's outgoing Courant sum.
+        for (var y = 0; y < height; y++)
+        for (var x = 0; x < width - 1; x++)
+        {
+            var left = (y * width) + x;
+            var right = left + 1;
+            var faceVelocity = (xVelocity[left] + xVelocity[right]) * 0.5d;
+            if (!double.IsFinite(faceVelocity))
+                throw new ArithmeticException("X face-velocity reconstruction overflowed.");
+            if (faceVelocity > 0d)
+                outgoing[left] += faceVelocity * dt / dx;
+            else
+                outgoing[right] += -faceVelocity * dt / dx;
+        }
+
+        for (var y = 0; y < height - 1; y++)
+        for (var x = 0; x < width; x++)
+        {
+            var lower = (y * width) + x;
+            var upper = lower + width;
+            var faceVelocity = (yVelocity[lower] + yVelocity[upper]) * 0.5d;
+            if (!double.IsFinite(faceVelocity))
+                throw new ArithmeticException("Y face-velocity reconstruction overflowed.");
+            if (faceVelocity > 0d)
+                outgoing[lower] += faceVelocity * dt / dy;
+            else
+                outgoing[upper] += -faceVelocity * dt / dy;
+        }
+
+        for (var i = 0; i < count; i++)
+        {
+            if (!double.IsFinite(outgoing[i]) || outgoing[i] > 1d)
+                throw new ArgumentOutOfRangeException(nameof(velocity),
+                    $"Velocity observation violates the donor-cell positivity CFL bound at cell index {i}.");
+        }
+
+        var nextConcentrations = (double[])_concentrationsKilogramsPerCubicMetre.Clone();
+        for (var y = 0; y < height; y++)
+        for (var x = 0; x < width - 1; x++)
+        {
+            var left = (y * width) + x;
+            var right = left + 1;
+            var faceVelocity = (xVelocity[left] + xVelocity[right]) * 0.5d;
+            var donor = faceVelocity >= 0d ? left : right;
+            var transfer = Math.Abs(faceVelocity) * dt / dx *
+                _concentrationsKilogramsPerCubicMetre[donor];
+            if (!double.IsFinite(transfer))
+                throw new ArithmeticException("X-face particulate transfer overflowed.");
+            nextConcentrations[left] -= faceVelocity >= 0d ? transfer : -transfer;
+            nextConcentrations[right] += faceVelocity >= 0d ? transfer : -transfer;
+        }
+
+        for (var y = 0; y < height - 1; y++)
+        for (var x = 0; x < width; x++)
+        {
+            var lower = (y * width) + x;
+            var upper = lower + width;
+            var faceVelocity = (yVelocity[lower] + yVelocity[upper]) * 0.5d;
+            var donor = faceVelocity >= 0d ? lower : upper;
+            var transfer = Math.Abs(faceVelocity) * dt / dy *
+                _concentrationsKilogramsPerCubicMetre[donor];
+            if (!double.IsFinite(transfer))
+                throw new ArithmeticException("Y-face particulate transfer overflowed.");
+            nextConcentrations[lower] -= faceVelocity >= 0d ? transfer : -transfer;
+            nextConcentrations[upper] += faceVelocity >= 0d ? transfer : -transfer;
+        }
+
+        for (var i = 0; i < count; i++)
+        {
+            if (!double.IsFinite(nextConcentrations[i]) || nextConcentrations[i] < 0d)
+                throw new ArithmeticException("Transport produced a non-finite or negative concentration; no field state was advanced.");
+        }
+
+        var nextTick = checked(Tick + 1);
+        if (!double.IsFinite(nextTick * dt))
+            throw new ArithmeticException("Elapsed time overflowed; no field state was advanced.");
+
+        return new AirborneParticulateField2D(
+            Definition,
+            nextTick,
+            nextConcentrations,
+            0d,
+            TotalEmittedMassKilograms,
+            Array.Empty<string>());
     }
 
     /// <summary>
