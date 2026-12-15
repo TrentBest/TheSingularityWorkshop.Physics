@@ -79,7 +79,7 @@ function initializeGraphics() {
     void main() {
       vec4 clip = uViewProjection * vec4(aPosition, 1.0);
       gl_Position = clip;
-      gl_PointSize = clamp(aSize * (38.0 / max(1.0, clip.w * 0.035)), 1.5, 9.0);
+      gl_PointSize = clamp(aSize * (28.0 / max(1.0, clip.w)), 1.5, 7.5);
       vColor = aColor;
     }`;
   const pointFragment = `
