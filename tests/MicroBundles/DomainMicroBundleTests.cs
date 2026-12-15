@@ -27,6 +27,26 @@ public sealed class DomainMicroBundleTests
     }
 
     [Fact]
+    public void BathymetricWaterProviderAppliesRainfallWithoutAdvancingPhysicalTime()
+    {
+        var provider = new BathymetricShallowWater2DMicroBundle();
+        var basin = provider.CreateBasin(
+            2, 2, 2d, 3d, 0.005d,
+            [0.2d, 0d, 0.1d, 0d],
+            [0d, 0.2d, 0d, 0.2d]);
+        var initialVolume = basin.WaterVolume;
+        var rainfall = new RainfallRateField2D(2, 2, [0.001d, 0.002d, 0d, 0.004d]);
+
+        provider.ApplyRainfall(basin, rainfall, 10d);
+
+        Assert.Equal(0.21d, basin.SampleDepth(0, 0), 12);
+        Assert.Equal(0.02d, basin.SampleDepth(1, 0), 12);
+        Assert.Equal(initialVolume + 0.42d, basin.WaterVolume, 12);
+        Assert.Equal(0, basin.StepCount);
+        Assert.Equal(0d, basin.SimulationTime);
+    }
+
+    [Fact]
     public void SurfaceCombustionProviderDelegatesFuelOxygenAndHeatAccounting()
     {
         var provider = new SurfaceCombustionSimulationMicroBundle();
