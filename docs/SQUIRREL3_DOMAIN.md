@@ -81,6 +81,8 @@ The Pages experience is a browser-side parity probe: its JavaScript implementati
 
 ## Next validation work
 
+Tracked follow-up: [issue #74 — evaluate SquirrelNoise5 and publish reproducible quality/throughput evidence](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/74). This is a separate evaluation, not authorization to replace Squirrel3.
+
 1. Add a separately versioned SquirrelNoise5 implementation and compare high-index behavior without changing Squirrel3.
 2. Expand reference vectors across signed-coordinate interpretations and boundary positions.
 3. Add repeatable statistical reports with fixed seeds, sample counts, bit-balance, bucket distribution, collision rate, and avalanche metrics.
