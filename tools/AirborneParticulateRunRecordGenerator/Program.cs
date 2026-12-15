@@ -113,7 +113,7 @@ var record = new
             stabilityCondition = "per-cell sum of outgoing face Courant fractions <= 1"
         }
     },
-    samples = new[]
+    samples = new object[]
     {
         new
         {
