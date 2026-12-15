@@ -112,4 +112,49 @@ public static class RigidBodyWrenchIntegrator
             forceWorldNewtons / massKilograms,
             deltaTimeSeconds);
     }
+
+    
+    /// <summary>Advances one fixed step using a full symmetric positive-definite body inertia tensor.</summary>
+    /// <remarks>
+    /// This overload supports products of inertia in the body frame. It uses the
+    /// same explicit Euler angular-momentum update as the diagonal overload and
+    /// retains the free-body/no-contact boundary.
+    /// </remarks>
+    public static RigidBodyState Advance(
+        RigidBodyState state,
+        double massKilograms,
+        SymmetricInertiaTensor inertia,
+        Vector3d forceWorldNewtons,
+        Vector3d torqueBodyNewtonMeters,
+        double deltaTimeSeconds)
+    {
+        ArgumentNullException.ThrowIfNull(inertia);
+        if (!state.IsValid)
+            throw new ArgumentException("A valid rigid-body state is required.", nameof(state));
+        if (!double.IsFinite(massKilograms) || massKilograms <= 0d)
+            throw new ArgumentOutOfRangeException(nameof(massKilograms), "Mass must be finite and positive.");
+        if (!double.IsFinite(deltaTimeSeconds) || deltaTimeSeconds <= 0d)
+            throw new ArgumentOutOfRangeException(nameof(deltaTimeSeconds), "The timestep must be finite and positive.");
+
+        var orientation = state.Pose.Orientation.Normalized();
+        var omegaBody = orientation.Conjugate().Rotate(state.AngularVelocity);
+        var angularMomentumBody = inertia.Multiply(omegaBody);
+        var gyroscopicTorque = omegaBody.Cross(angularMomentumBody);
+        var angularAccelerationBody = inertia.Solve(torqueBodyNewtonMeters - gyroscopicTorque);
+        var nextOmegaBody = omegaBody + (angularAccelerationBody * deltaTimeSeconds);
+        var nextOmegaWorld = orientation.Rotate(nextOmegaBody);
+
+        var stateWithUpdatedAngularVelocity = new RigidBodyState(
+            state.BodyId,
+            state.Pose,
+            state.LinearVelocity,
+            nextOmegaWorld,
+            state.StepIndex,
+            state.ElapsedTime);
+
+        return RigidBodyIntegrator.Advance(
+            stateWithUpdatedAngularVelocity,
+            forceWorldNewtons / massKilograms,
+            deltaTimeSeconds);
+    }
 }
