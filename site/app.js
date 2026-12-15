@@ -53,6 +53,7 @@ function home() {
     <article class="tile"><span class="number">04 / GEOMETRY</span><h3>Shapes & space</h3><p>Explore coordinate frames, spatial relationships, and geometric primitives.</p><span class="status">◌ PRIMITIVES + LESSON RECORDS</span></article>
     <article class="tile"><span class="number">05 / THERMODYNAMICS</span><h3>Heat & energy</h3><p>Trace temperature and energy through bounded thermal models and phase-change examples.</p><span class="status">◌ BOUNDED MODELS</span></article>
     <article class="tile"><span class="number">06 / FLUIDS</span><h3>Water & flow</h3><p>Explore shallow-water fields, rainfall accumulation, and numerical validation evidence.</p><span class="status">◌ BOUNDED MODELS</span></article>
+    <a class="tile" href="./particulate.html"><span class="number">07 / ENVIRONMENTAL PHYSICS</span><h3>The conserved breath</h3><p>Watch a source-generated airborne mass field move across a cell face without losing its mass.</p><span class="status">● CONSERVATIVE TRANSPORT EVIDENCE</span></a>
     <article class="tile"><span class="number">07 / ACOUSTICS</span><h3>Waves & sound</h3><p>Compare direct and reflected paths in declared room geometry.</p><span class="status">◌ ANALYTICAL MODELS</span></article>
     <article class="tile"><span class="number">08 / MATERIALS</span><h3>Structure & matter</h3><p>Inspect versioned material identity, condition-qualified property evidence, provenance, and explicit unknown states.</p><span class="status">● MATERIAL EVIDENCE INSTRUMENT</span></article>
   </div>
