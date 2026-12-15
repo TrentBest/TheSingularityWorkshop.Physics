@@ -14,8 +14,8 @@
 | `ContactAngularImpulseResolver` | Single-contact frictionless normal impulse using contact-point velocity, diagonal principal inertia, angular effective mass, and equal/opposite linear/angular impulse | Diagonal inertia only; no friction or positional correction |
 | `ContactFrictionDefinition` | Separate static/dynamic dimensionless coefficients with material identity, source, evidence class, validity range, and model constraints | No coefficient database; illustrative fixtures are not measured material values |
 | `ContactFrictionImpulseResolver` | Sequential normal-then-tangent single-contact Coulomb response; retained comparison baseline | Split-axis approximation; does not solve normal/tangent coupling simultaneously |
-| `ContactSpaceEffectiveMassMatrix` | Symmetric 3×3 contact-space operator for normal and two tangent axes; includes translational and rotated diagonal-inertia response | Mathematical operator only; no cone policy or multi-contact solver |
-| `CoupledContactImpulseResolver` | Coupled static sticking candidate and bounded projected-gradient dynamic Coulomb-cone solve for one contact; explicit success/no-impulse/non-convergence status | One contact; diagonal principal inertia; no manifold, full tensor, rolling/torsional friction, or articulated constraints |
+| `ContactSpaceEffectiveMassMatrix` | Symmetric 3×3 contact-space operator for normal and two tangent axes; includes translational and rotated body-frame diagonal or full symmetric inertia response | Mathematical operator only; no cone policy or multi-contact solver |
+| `CoupledContactImpulseResolver` | Coupled static sticking candidate and bounded projected-gradient dynamic Coulomb-cone solve for one contact; accepts diagonal or full symmetric positive-definite body-frame inertia; explicit success/no-impulse/non-convergence status | One contact; no manifold, rolling/torsional friction, warm starting, or articulated constraints |
 | `ContactPositionCorrector` | Bounded inverse-mass-weighted translational penetration correction | Stabilization only; preserves velocity/orientation |
 
 Focused tests cover contact observations, sphere/sphere detection, broadphase, normal response, position correction, sequential friction, contact-space matrix response, and coupled single-contact response.
@@ -28,7 +28,7 @@ Focused tests cover contact observations, sphere/sphere detection, broadphase, n
 - `RigidBodyState` carries pose, linear velocity, angular velocity, and logical time; mass and inertia are supplied separately.
 - `DiagonalInertia` and `SymmetricInertiaTensor` provide diagonal and full symmetric positive-definite body-frame inertia representations. `RigidBodyWrenchIntegrator` supports both, including the gyroscopic term and off-diagonal products of inertia in the free-body path.
 - `FlightDynamicsWrenchStepper` composes inertia/wrench integration with the flight force model.
-- Contact response still transforms diagonal principal inertia through the body's orientation. The new full-tensor capability is currently limited to free-body wrench integration; contact effective-mass and impulse solvers do not yet consume `SymmetricInertiaTensor`.
+- `IRigidBodyInertia` now gives contact-space and impulse solvers one body-frame operator contract. Both `DiagonalInertia` and `SymmetricInertiaTensor` implement it, so the one-contact effective-mass and coupled impulse paths can use products of inertia as well as diagonal principal moments.
 
 ## Brush-specific foundations
 
@@ -41,7 +41,7 @@ Focused tests cover contact observations, sphere/sphere detection, broadphase, n
 ## Gaps to close before claiming a general contact/material interaction system
 
 1. **Shape coverage:** contact geometry beyond sphere/sphere, including capsules/cylinders or explicit filament/brush geometry, with stable feature identity and well-defined contact frames.
-2. **Full inertia in contact response:** free-body wrench integration now accepts symmetric positive-definite tensors with products of inertia; contact effective-mass, angular impulse, and coupled friction solvers remain diagonal-inertia-only. Extend contact-space operators and validate them independently before claiming full-tensor contact support.
+2. **Full inertia in contact response:** the contact-space effective-mass matrix and coupled single-contact friction resolver now accept the shared `IRigidBodyInertia` contract, including full symmetric tensors with products of inertia. The separate frictionless angular impulse resolver remains diagonal-inertia-only; multi-contact and articulated response remain unimplemented.
 3. **Multi-contact constraints:** deterministic contact ordering, accumulated impulses or another documented solver, convergence controls, and stack/resting-contact validation.
 4. **Continuous collision:** rotational and curved-path bounds or a documented limitation; current swept AABBs cover linear translation only.
 5. **Brush coupling:** combine bristle deformation with supported contact geometry and friction without hiding assumptions or inventing pressure/transfer laws.
@@ -53,7 +53,7 @@ Focused tests cover contact observations, sphere/sphere detection, broadphase, n
 
 1. Preserve and reuse the existing detector, observation, and response contracts.
 2. Keep the coupled single-contact resolver as a bounded reference implementation and strengthen conditioning, restitution, and independent-reference tests before performance optimization.
-3. Add richer contact geometry and extend full-tensor inertia into contact-space effective mass and impulse response as separately validated capabilities.
+3. Add richer contact geometry and extend the validated full-tensor single-contact response into multi-contact/manifold solving only under a separate convergence, ordering, and failure-atomicity contract.
 4. Only then consider a deterministic multi-contact solver.
 5. Compose bristle mechanics, contact, friction, and material transfer only when each contributing model has an explicit contract and validation evidence.
 
