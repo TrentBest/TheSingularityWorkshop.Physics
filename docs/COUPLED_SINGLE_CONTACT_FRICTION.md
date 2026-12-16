@@ -23,7 +23,7 @@ For off-centre contacts with rotated anisotropic principal inertia, the normal a
 - Deterministic projected-gradient dynamic solve with a fixed iteration bound and explicit residual.
 - Immutable input states; no body snapshots are published when the dynamic solve fails to converge.
 
-Not implemented: contact manifolds, multiple simultaneous contacts, rolling/torsional friction, adhesion, compliant contact, persistent warm starting, position stabilization, articulated constraints, or a general-purpose rigid-body engine. The separate frictionless `ContactAngularImpulseResolver` remains diagonal-inertia-only.
+Not implemented: contact manifolds, multiple simultaneous contacts, rolling/torsional friction, adhesion, compliant contact, persistent warm starting, position stabilization, articulated constraints, or a general-purpose rigid-body engine. The separate frictionless `ContactAngularImpulseResolver` also accepts `IRigidBodyInertia`, including full symmetric tensors with products of inertia.
 
 ## Contact-space formulation
 
@@ -86,6 +86,7 @@ The focused tests currently cover:
 10. A static central restitution fixture reaches the requested normal target, removes the tangent velocity, and does not increase kinetic energy.
 11. A dynamic sliding/restitution fixture respects the restitution lower bound, lies on the dynamic cone boundary, and does not increase kinetic energy.
 12. A forced one-iteration cone-solver test returns non-convergence, a positive residual, and no impulse iterate.\n13. A full symmetric inertia tensor with nonzero products of inertia flows through contact-space effective mass and the coupled single-contact resolver.
+14. The frictionless angular impulse resolver uses products of inertia in its contact response and reproduces the expected body-frame angular impulse.
 
 The original coupled-solver source commit `3756fd10033ea03e1fadd5f530d675ecac0543d4` passed [Physics Build and Tests run #47626191233](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/47626191233). The restitution regression and clarified sliding-target bound passed the full Physics Build and Tests workflow at `290a7e8` in [run #47694893446](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/47694893446). That workflow includes the full Physics test suite with coverage, MicroBundle validation/build/tests, executable experiment reproduction, and package-artifact creation. This is code/test evidence only; it is not a package publication or release.
 
