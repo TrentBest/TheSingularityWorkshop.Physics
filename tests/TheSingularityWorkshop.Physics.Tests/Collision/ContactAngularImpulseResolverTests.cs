@@ -121,6 +121,49 @@ public sealed class ContactAngularImpulseResolverTests
     }
 
     [Test]
+    public void Resolve_RotatedFullSymmetricInertia_MapsContactTorqueThroughBodyFrames()
+    {
+        var orientationA = new Quaterniond(Math.Cos(0.31d), 0d, 0d, Math.Sin(0.31d));
+        var orientationB = new Quaterniond(Math.Cos(-0.47d), Math.Sin(-0.47d), 0d, 0d);
+        var positionA = new Vector3d(-0.5d, 0.1d, -0.2d);
+        var positionB = new Vector3d(0.5d, -0.2d, 0.3d);
+        var a = new RigidBodyState("a",
+            new Pose3d(positionA, orientationA), Vector3d.Zero, Vector3d.Zero, 3, 0.3d);
+        var b = new RigidBodyState("b",
+            new Pose3d(positionB, orientationB), new Vector3d(-2d, 0d, 0d), Vector3d.Zero, 3, 0.3d);
+        var point = new Vector3d(0.1d, 0.8d, 0.6d);
+        var normal = new Vector3d(1d, 0d, 0d);
+        var contact = new ContactObservation("rotated-full-tensor", "a", "b", point,
+            normal, new Vector3d(-2d, 0d, 0d), -0.01d, true, 3, 0.3d);
+        var inertiaA = new SymmetricInertiaTensor(2d, 3d, 5d, 0.2d, 0.1d, -0.15d);
+        var inertiaB = new SymmetricInertiaTensor(7d, 11d, 13d, -0.3d, 0.2d, 0.1d);
+
+        var result = ContactAngularImpulseResolver.Resolve(
+            contact, a, 2d, inertiaA, b, 4d, inertiaB);
+
+        var angularChangeAWorld = result.BodyA.AngularVelocity - a.AngularVelocity;
+        var angularChangeBWorld = result.BodyB.AngularVelocity - b.AngularVelocity;
+        var angularChangeABody = orientationA.Conjugate().Rotate(angularChangeAWorld);
+        var angularChangeBBody = orientationB.Conjugate().Rotate(angularChangeBWorld);
+        var impulseWorld = normal * result.Contact.NormalImpulseNewtonSeconds;
+        var expectedTorqueABody = orientationA.Conjugate().Rotate(
+            (point - positionA).Cross(-impulseWorld));
+        var expectedTorqueBBody = orientationB.Conjugate().Rotate(
+            (point - positionB).Cross(impulseWorld));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Contact.NormalImpulseNewtonSeconds, Is.GreaterThan(0d));
+            Assert.That(Vector3d.Dot(result.Contact.RelativeVelocity, normal),
+                Is.EqualTo(0d).Within(1e-10));
+            Assert.That(inertiaA.Multiply(angularChangeABody),
+                Is.EqualTo(expectedTorqueABody).Within(1e-10));
+            Assert.That(inertiaB.Multiply(angularChangeBBody),
+                Is.EqualTo(expectedTorqueBBody).Within(1e-10));
+        });
+    }
+
+    [Test]
     public void Resolve_SeparatingBodies_DoesNotApplyImpulse()
     {
         var a = Body("a", new Vector3d(-1d, 0d, 0d));
