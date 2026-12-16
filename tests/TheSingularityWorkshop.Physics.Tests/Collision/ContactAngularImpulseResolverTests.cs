@@ -103,20 +103,28 @@ public sealed class ContactAngularImpulseResolverTests
 
         var angularChangeA = result.BodyA.AngularVelocity - a.AngularVelocity;
         var angularChangeB = result.BodyB.AngularVelocity - b.AngularVelocity;
+        var normalImpulse = result.Contact.NormalImpulseNewtonSeconds
+            ?? throw new InvalidOperationException("The resolver must report the applied normal impulse.");
         var expectedTorqueA = (contact.Point - a.Pose.Position).Cross(
-            new Vector3d(-result.Contact.NormalImpulseNewtonSeconds, 0d, 0d));
+            new Vector3d(-normalImpulse, 0d, 0d));
         var expectedTorqueB = (contact.Point - b.Pose.Position).Cross(
-            new Vector3d(result.Contact.NormalImpulseNewtonSeconds, 0d, 0d));
+            new Vector3d(normalImpulse, 0d, 0d));
+        var observedTorqueA = full.Multiply(angularChangeA);
+        var observedTorqueB = full.Multiply(angularChangeB);
 
         Assert.Multiple(() =>
         {
-            Assert.That(result.Contact.NormalImpulseNewtonSeconds, Is.GreaterThan(0d));
+            Assert.That(normalImpulse, Is.GreaterThan(0d));
             Assert.That(result.Contact.RelativeVelocity.X, Is.EqualTo(0d).Within(1e-10));
             Assert.That(angularChangeA.X, Is.Not.EqualTo(0d).Within(1e-10));
             Assert.That(angularChangeA.Y, Is.Not.EqualTo(0d).Within(1e-10));
             Assert.That(result.BodyA.AngularVelocity, Is.Not.EqualTo(diagonalResult.BodyA.AngularVelocity));
-            Assert.That(full.Multiply(angularChangeA), Is.EqualTo(expectedTorqueA).Within(1e-10));
-            Assert.That(full.Multiply(angularChangeB), Is.EqualTo(expectedTorqueB).Within(1e-10));
+            Assert.That(observedTorqueA.X, Is.EqualTo(expectedTorqueA.X).Within(1e-10));
+            Assert.That(observedTorqueA.Y, Is.EqualTo(expectedTorqueA.Y).Within(1e-10));
+            Assert.That(observedTorqueA.Z, Is.EqualTo(expectedTorqueA.Z).Within(1e-10));
+            Assert.That(observedTorqueB.X, Is.EqualTo(expectedTorqueB.X).Within(1e-10));
+            Assert.That(observedTorqueB.Y, Is.EqualTo(expectedTorqueB.Y).Within(1e-10));
+            Assert.That(observedTorqueB.Z, Is.EqualTo(expectedTorqueB.Z).Within(1e-10));
         });
     }
 
