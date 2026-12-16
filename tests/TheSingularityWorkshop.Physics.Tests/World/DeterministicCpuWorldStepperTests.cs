@@ -30,6 +30,33 @@ public sealed class DeterministicCpuWorldStepperTests
     }
 
     [Test]
+    public void Step_FreeAngularVelocity_IntegratesWorldOrientationWithoutContactTorque()
+    {
+        var definition = Definition("spinning", 2d, 0.25d, Vector3d.Zero);
+        var initial = new RigidBodyState(
+            "spinning",
+            new Pose3d(Vector3d.Zero, Quaterniond.Identity),
+            Vector3d.Zero,
+            new Vector3d(0d, 0d, Math.PI / 2d),
+            0,
+            0d);
+
+        var result = DeterministicCpuWorldStepper.Step(
+            new CpuWorldConfiguration("free-spin-v1", 1d),
+            [new CpuWorldBody(definition, initial)]);
+
+        var rotatedXAxis = result.Bodies[0].Pose.Orientation.Rotate(new Vector3d(1d, 0d, 0d));
+        Assert.Multiple(() =>
+        {
+            Assert.That(rotatedXAxis.X, Is.EqualTo(0d).Within(1e-12));
+            Assert.That(rotatedXAxis.Y, Is.EqualTo(1d).Within(1e-12));
+            Assert.That(rotatedXAxis.Z, Is.EqualTo(0d).Within(1e-12));
+            Assert.That(result.Bodies[0].AngularVelocity.Z, Is.EqualTo(Math.PI / 2d).Within(1e-12));
+            Assert.That(result.Contacts, Is.Empty);
+        });
+    }
+
+    [Test]
     public void Step_EqualMassSphereImpact_ResolvesNormalVelocityAndReportsFinalGeometry()
     {
         var result = DeterministicCpuWorldStepper.Step(
