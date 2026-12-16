@@ -74,4 +74,39 @@ public sealed class SquirrelNoise5Tests
         Assert.That(highBitSamples.Select(value => (byte)value).Distinct().Count(),
             Is.GreaterThan(1));
     }
+
+    [Test]
+    public void HighPositionBitInfluence_HasNoUnobservedLowOutputPathsAcrossSeeds()
+    {
+        // This is a finite diagnostic over a fixed, reproducible probe set.
+        // It detects completely absent paths; it is not a distribution certification.
+        var seeds = new[] { 0u, 1u, 0xC0FFEEu, 0x9E3779B9u, uint.MaxValue };
+        const int positionCount = 256;
+
+        foreach (var seed in seeds)
+        {
+            var influenceCounts = new int[8, 8];
+            for (var position = 0; position < positionCount; position++)
+            {
+                var baseline = SquirrelNoise5.Hash(position, seed);
+                for (var inputBit = 24; inputBit < 32; inputBit++)
+                {
+                    var changed = SquirrelNoise5.Hash(position ^ (1 << inputBit), seed);
+                    var difference = baseline ^ changed;
+                    for (var outputBit = 0; outputBit < 8; outputBit++)
+                    {
+                        if (((difference >> outputBit) & 1u) != 0u)
+                            influenceCounts[inputBit - 24, outputBit]++;
+                    }
+                }
+            }
+
+            for (var inputBit = 0; inputBit < 8; inputBit++)
+            for (var outputBit = 0; outputBit < 8; outputBit++)
+            {
+                Assert.That(influenceCounts[inputBit, outputBit], Is.GreaterThan(0),
+                    $"Seed 0x{seed:X8}: input bit {inputBit + 24} had no observed influence on output bit {outputBit} across {positionCount} baseline positions.");
+            }
+        }
+    }
 }
