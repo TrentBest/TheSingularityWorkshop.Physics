@@ -64,7 +64,9 @@ export function evaluateSquirrelNoise5(seed, sampleCount = 16384) {
     sampleCount, distinctCount: distinct.size, uniqueRatio: distinct.size / sampleCount,
     bins: Object.freeze(bins), chiSquared,
     bitBalance: Object.freeze(bitCounts.map(count => count / sampleCount)),
-    averageAvalancheBits: influenceCounts.flat().reduce((sum, count) => sum + count, 0) / (32 * 32 * influenceSampleCount),
+    // Mean number of flipped output bits per one-bit input perturbation (0..32).
+    // Each of 32 input bits is probed for each base position; do not divide by 32 output bits.
+    averageAvalancheBits: influenceCounts.flat().reduce((sum, count) => sum + count, 0) / (32 * influenceSampleCount),
     highInputLowOutputZeroPaths: highPaths.filter(count => count === 0).length,
     highInputLowOutputMeanInfluence: highPaths.reduce((sum, count) => sum + count / influenceSampleCount, 0) / highPaths.length
   });
