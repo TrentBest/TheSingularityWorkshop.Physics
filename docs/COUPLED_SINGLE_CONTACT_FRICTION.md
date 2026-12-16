@@ -90,7 +90,7 @@ The focused tests currently cover:
 
 The original coupled-solver source commit `3756fd10033ea03e1fadd5f530d675ecac0543d4` passed [Physics Build and Tests run #47626191233](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/47626191233). The restitution regression and clarified sliding-target bound passed the full Physics Build and Tests workflow at `290a7e8` in [run #47694893446](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/47694893446). That workflow includes the full Physics test suite with coverage, MicroBundle validation/build/tests, executable experiment reproduction, and package-artifact creation. This is code/test evidence only; it is not a package publication or release.
 
-The separate Sith Policy workflow failed because the repository still has three branches: `development`, `master`, and `adp/development-capability-evidence`. This is a branch-governance failure, not a failure of the Physics Build and Tests run. The extra branch and its draft PR remain untouched for the maintainer to reconcile.
+The coupled full-tensor contact extension passed Build and Tests in [run #2600](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/49499348599). Sith Policy passed in [run #1394](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/49499348676), with exactly `development` and `master` present. A later slice extending full-tensor inertia into the frictionless angular impulse resolver is committed on `development`; its Build and Tests run [#2603](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/49693441030) is queued, so that newest slice is not yet validated.
 
 ## Remaining validation and engineering gates
 
