@@ -111,11 +111,13 @@ public sealed class ContactAngularImpulseResolverTests
             new Vector3d(normalImpulse, 0d, 0d));
         var observedTorqueA = full.Multiply(angularChangeA);
         var observedTorqueB = full.Multiply(angularChangeB);
+        var relativeVelocity = result.Contact.RelativeVelocity
+            ?? throw new InvalidOperationException("The resolver must report relative contact velocity.");
 
         Assert.Multiple(() =>
         {
             Assert.That(normalImpulse, Is.GreaterThan(0d));
-            Assert.That(result.Contact.RelativeVelocity.X, Is.EqualTo(0d).Within(1e-10));
+            Assert.That(relativeVelocity.X, Is.EqualTo(0d).Within(1e-10));
             Assert.That(angularChangeA.X, Is.Not.EqualTo(0d).Within(1e-10));
             Assert.That(angularChangeA.Y, Is.Not.EqualTo(0d).Within(1e-10));
             Assert.That(result.BodyA.AngularVelocity, Is.Not.EqualTo(diagonalResult.BodyA.AngularVelocity));
@@ -148,12 +150,16 @@ public sealed class ContactAngularImpulseResolverTests
 
         var result = ContactAngularImpulseResolver.Resolve(
             contact, a, 2d, inertiaA, b, 4d, inertiaB);
+        var normalImpulse = result.Contact.NormalImpulseNewtonSeconds
+            ?? throw new InvalidOperationException("The resolver must report the applied normal impulse.");
+        var relativeVelocity = result.Contact.RelativeVelocity
+            ?? throw new InvalidOperationException("The resolver must report relative contact velocity.");
 
         var angularChangeAWorld = result.BodyA.AngularVelocity - a.AngularVelocity;
         var angularChangeBWorld = result.BodyB.AngularVelocity - b.AngularVelocity;
         var angularChangeABody = orientationA.Conjugate().Rotate(angularChangeAWorld);
         var angularChangeBBody = orientationB.Conjugate().Rotate(angularChangeBWorld);
-        var impulseWorld = normal * result.Contact.NormalImpulseNewtonSeconds;
+        var impulseWorld = normal * normalImpulse;
         var expectedTorqueABody = orientationA.Conjugate().Rotate(
             (point - positionA).Cross(-impulseWorld));
         var expectedTorqueBBody = orientationB.Conjugate().Rotate(
@@ -161,8 +167,8 @@ public sealed class ContactAngularImpulseResolverTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(result.Contact.NormalImpulseNewtonSeconds, Is.GreaterThan(0d));
-            Assert.That(result.Contact.RelativeVelocity.Dot(normal),
+            Assert.That(normalImpulse, Is.GreaterThan(0d));
+            Assert.That(relativeVelocity.Dot(normal),
                 Is.EqualTo(0d).Within(1e-10));
             Assert.That(inertiaA.Multiply(angularChangeABody),
                 Is.EqualTo(expectedTorqueABody).Within(1e-10));
