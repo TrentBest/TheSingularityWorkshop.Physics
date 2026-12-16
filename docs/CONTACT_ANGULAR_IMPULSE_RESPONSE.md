@@ -1,14 +1,21 @@
 # Inertia-aware single-contact normal impulse
 
-**Status:** first bounded angular contact-response slice. This model is frictionless, resolves one active contact, and assumes constant diagonal principal inertia in each body's local frame. It does not solve coupled contacts or change position.
+**Status:** bounded, frictionless response for one active contact. The resolver supports both diagonal principal inertia and a full symmetric positive-definite body-frame inertia tensor with products of inertia. It does not solve coupled contacts or change position.
 
 ## Contract
 
-`ContactAngularImpulseResolver` reuses `DiagonalInertia` and the body's local-to-world quaternion convention. It computes contact-point velocity as:
+`ContactAngularImpulseResolver` accepts the shared `IRigidBodyInertia` operator. The built-in implementations are:
+
+- `DiagonalInertia`: positive principal moments aligned with the body-local axes.
+- `SymmetricInertiaTensor`: a full symmetric positive-definite tensor with the off-diagonal products of inertia `Ixy`, `Ixz`, and `Iyz`.
+
+The tensor is expressed in the body's local frame. The body's orientation rotates the angular response between body and world coordinates; a full tensor is not silently treated as diagonal.
+
+Contact-point velocity is:
 
 `v_contact = v_origin + omega_world × r_world`
 
-The effective inverse mass along the contact normal includes both translational inverse masses and the rotational terms:
+The effective inverse mass along the contact normal includes translational inverse masses and rotational response:
 
 `k = 1/mA + 1/mB + (rA × n) · I_A_world^-1(rA × n) + (rB × n) · I_B_world^-1(rB × n)`
 
@@ -16,19 +23,21 @@ For a closing contact with non-positive signed separation, the normal impulse ma
 
 `j = -(1 + e) * ((vB_contact - vA_contact) · n) / k`
 
-where restitution `e` is finite and in [0, 1]. Separating contacts and positive tolerance gaps receive no impulse. The impulse vector is applied equal-and-opposite; each angular velocity change is obtained by transforming its world angular impulse into the body's local frame, solving with `DiagonalInertia`, then transforming the result back to world coordinates.
+where restitution `e` is finite and in [0, 1]. Separating contacts and positive tolerance gaps receive no impulse. The impulse vector is applied equal-and-opposite. Each angular impulse is transformed into the body's local frame and solved through its `IRigidBodyInertia` operator before the angular-velocity change is transformed back to world coordinates.
 
 The returned observation carries the achieved relative contact-point velocity and normal impulse. Body pose and logical time are unchanged.
 
 ## Deliberate limits
 
-- Diagonal principal inertia only; no products of inertia.
-- One contact only; no accumulated or iterative multi-contact solution.
+- One active contact only; no accumulated or iterative multi-contact solution.
 - Normal response only; no static or dynamic friction.
 - Contact geometry and point are supplied by an existing detector/observation.
 - No continuous collision detection, positional correction, adhesion, compliance, or brush/paint transfer.
 - Inertia is treated as constant over the instantaneous impulse.
+- Full-tensor support does not imply a general articulated-body or manifold solver.
 
 ## Validation
 
-Focused tests cover an off-centre impact that changes angular velocity and removes closing contact-point normal velocity, a central impact that reduces to the translational result, a separating contact that receives no pulling impulse, and invalid mass/identity/restitution inputs. This is a bounded algebraic contract, not independent empirical validation of any material coefficient.
+Focused tests cover an off-centre impact, a central impact that reduces to the translational result, separating contacts, invalid mass/identity/restitution inputs, and a full symmetric tensor with nonzero products of inertia. The full-tensor regression verifies that the response differs from the diagonal-only tensor with matching diagonal entries and that applying the tensor to each angular-velocity change recovers the corresponding equal-and-opposite contact torque.
+
+This is a bounded algebraic contract, not independent empirical validation of any material coefficient or a general collision-accuracy certification.

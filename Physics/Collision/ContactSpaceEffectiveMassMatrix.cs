@@ -10,7 +10,8 @@ namespace TheSingularityWorkshop.Physics.Collision;
 /// Coordinates are ordered normal, tangent-1, tangent-2. The operator maps an impulse
 /// expressed in that basis to the resulting change in relative contact-point velocity.
 /// It includes translational inverse mass and rotational response from each body's
-/// body-local diagonal principal inertia. It is a mathematical primitive only: it does
+/// body-local `IRigidBodyInertia` operator, including diagonal principal inertia or a
+/// full symmetric positive-definite tensor with products of inertia. It is a mathematical primitive only: it does
 /// not choose a unilateral normal impulse, a friction cone, or a multi-contact solve.
 /// </remarks>
 public sealed class ContactSpaceEffectiveMassMatrix
@@ -62,10 +63,10 @@ public sealed class ContactSpaceEffectiveMassMatrix
     /// </summary>
     /// <param name="bodyA">Body A state.</param>
     /// <param name="massA">Body A mass in kilograms.</param>
-    /// <param name="inertiaA">Body A diagonal principal inertia in kg·m².</param>
+    /// <param name="inertiaA">Body A body-frame inertia operator in kg·m².</param>
     /// <param name="bodyB">Body B state.</param>
     /// <param name="massB">Body B mass in kilograms.</param>
-    /// <param name="inertiaB">Body B diagonal principal inertia in kg·m².</param>
+    /// <param name="inertiaB">Body B body-frame inertia operator in kg·m².</param>
     /// <param name="contactPointWorld">Contact point in world coordinates, in metres.</param>
     /// <param name="normalFromAToB">Unit normal from body A toward body B.</param>
     /// <returns>A symmetric positive-definite contact-space effective inverse-mass matrix.</returns>
