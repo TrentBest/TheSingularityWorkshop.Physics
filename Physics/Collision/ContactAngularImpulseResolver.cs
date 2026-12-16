@@ -29,10 +29,10 @@ public static class ContactAngularImpulseResolver
         ContactObservation contact,
         RigidBodyState bodyA,
         double massA,
-        DiagonalInertia inertiaA,
+        IRigidBodyInertia inertiaA,
         RigidBodyState bodyB,
         double massB,
-        DiagonalInertia inertiaB,
+        IRigidBodyInertia inertiaB,
         double restitution = 0d)
     {
         if (!contact.IsValid)
@@ -125,7 +125,7 @@ public static class ContactAngularImpulseResolver
 
     private static Vector3d ApplyInverseInertiaWorld(
         RigidBodyState body,
-        DiagonalInertia inertia,
+        IRigidBodyInertia inertia,
         Vector3d worldAngularImpulse)
     {
         var orientation = body.Pose.Orientation.Normalized();
@@ -137,7 +137,7 @@ public static class ContactAngularImpulseResolver
     private static void ValidateBody(
         RigidBodyState body,
         double mass,
-        DiagonalInertia? inertia,
+        IRigidBodyInertia? inertia,
         string bodyParameter,
         string massParameter,
         string inertiaParameter)
