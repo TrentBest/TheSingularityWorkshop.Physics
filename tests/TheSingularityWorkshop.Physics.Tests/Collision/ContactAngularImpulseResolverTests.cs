@@ -170,10 +170,14 @@ public sealed class ContactAngularImpulseResolverTests
             Assert.That(normalImpulse, Is.GreaterThan(0d));
             Assert.That(relativeVelocity.Dot(normal),
                 Is.EqualTo(0d).Within(1e-10));
-            Assert.That(inertiaA.Multiply(angularChangeABody),
-                Is.EqualTo(expectedTorqueABody).Within(1e-10));
-            Assert.That(inertiaB.Multiply(angularChangeBBody),
-                Is.EqualTo(expectedTorqueBBody).Within(1e-10));
+            var observedTorqueABody = inertiaA.Multiply(angularChangeABody);
+            var observedTorqueBBody = inertiaB.Multiply(angularChangeBBody);
+            Assert.That(observedTorqueABody.X, Is.EqualTo(expectedTorqueABody.X).Within(1e-10));
+            Assert.That(observedTorqueABody.Y, Is.EqualTo(expectedTorqueABody.Y).Within(1e-10));
+            Assert.That(observedTorqueABody.Z, Is.EqualTo(expectedTorqueABody.Z).Within(1e-10));
+            Assert.That(observedTorqueBBody.X, Is.EqualTo(expectedTorqueBBody.X).Within(1e-10));
+            Assert.That(observedTorqueBBody.Y, Is.EqualTo(expectedTorqueBBody.Y).Within(1e-10));
+            Assert.That(observedTorqueBBody.Z, Is.EqualTo(expectedTorqueBBody.Z).Within(1e-10));
         });
     }
 
