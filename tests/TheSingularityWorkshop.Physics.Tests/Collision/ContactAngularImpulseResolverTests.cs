@@ -154,7 +154,7 @@ public sealed class ContactAngularImpulseResolverTests
         Assert.Multiple(() =>
         {
             Assert.That(result.Contact.NormalImpulseNewtonSeconds, Is.GreaterThan(0d));
-            Assert.That(Vector3d.Dot(result.Contact.RelativeVelocity, normal),
+            Assert.That(result.Contact.RelativeVelocity.Dot(normal),
                 Is.EqualTo(0d).Within(1e-10));
             Assert.That(inertiaA.Multiply(angularChangeABody),
                 Is.EqualTo(expectedTorqueABody).Within(1e-10));

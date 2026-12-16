@@ -38,6 +38,6 @@ The returned observation carries the achieved relative contact-point velocity an
 
 ## Validation
 
-Focused tests cover an off-centre impact, a central impact that reduces to the translational result, separating contacts, invalid mass/identity/restitution inputs, and a full symmetric tensor with nonzero products of inertia. The full-tensor regression verifies that the response differs from the diagonal-only tensor with matching diagonal entries and that applying the tensor to each angular-velocity change recovers the corresponding equal-and-opposite contact torque.
+Focused tests cover an off-centre impact, a central impact that reduces to the translational result, separating contacts, invalid mass/identity/restitution inputs, and a full symmetric tensor with nonzero products of inertia in rotated body frames. The full-tensor regression verifies that the response differs from the diagonal-only tensor with matching diagonal entries and that applying the tensor to each angular-velocity change recovers the corresponding equal-and-opposite contact torque.
 
 This is a bounded algebraic contract, not independent empirical validation of any material coefficient or a general collision-accuracy certification.
