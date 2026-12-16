@@ -111,15 +111,14 @@ public sealed class ContactAngularImpulseResolverTests
             new Vector3d(normalImpulse, 0d, 0d));
         var observedTorqueA = full.Multiply(angularChangeA);
         var observedTorqueB = full.Multiply(angularChangeB);
-        var relativeVelocity = result.Contact.RelativeVelocity
-            ?? throw new InvalidOperationException("The resolver must report relative contact velocity.");
+        var relativeVelocity = result.Contact.RelativeVelocity;
 
         Assert.Multiple(() =>
         {
             Assert.That(normalImpulse, Is.GreaterThan(0d));
             Assert.That(relativeVelocity.X, Is.EqualTo(0d).Within(1e-10));
-            Assert.That(angularChangeA.X, Is.Not.EqualTo(0d).Within(1e-10));
-            Assert.That(angularChangeA.Y, Is.Not.EqualTo(0d).Within(1e-10));
+            Assert.That(Math.Abs(angularChangeA.X), Is.GreaterThan(1e-10));
+            Assert.That(Math.Abs(angularChangeA.Y), Is.GreaterThan(1e-10));
             Assert.That(result.BodyA.AngularVelocity, Is.Not.EqualTo(diagonalResult.BodyA.AngularVelocity));
             Assert.That(observedTorqueA.X, Is.EqualTo(expectedTorqueA.X).Within(1e-10));
             Assert.That(observedTorqueA.Y, Is.EqualTo(expectedTorqueA.Y).Within(1e-10));
@@ -152,8 +151,7 @@ public sealed class ContactAngularImpulseResolverTests
             contact, a, 2d, inertiaA, b, 4d, inertiaB);
         var normalImpulse = result.Contact.NormalImpulseNewtonSeconds
             ?? throw new InvalidOperationException("The resolver must report the applied normal impulse.");
-        var relativeVelocity = result.Contact.RelativeVelocity
-            ?? throw new InvalidOperationException("The resolver must report relative contact velocity.");
+        var relativeVelocity = result.Contact.RelativeVelocity;
 
         var angularChangeAWorld = result.BodyA.AngularVelocity - a.AngularVelocity;
         var angularChangeBWorld = result.BodyB.AngularVelocity - b.AngularVelocity;
