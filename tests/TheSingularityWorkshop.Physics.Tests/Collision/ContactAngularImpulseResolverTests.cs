@@ -86,6 +86,40 @@ public sealed class ContactAngularImpulseResolverTests
         });
     }
 
+
+    [Test]
+    public void Resolve_FullSymmetricInertia_UsesProductsOfInertiaForAngularContactResponse()
+    {
+        var a = Body("a", new Vector3d(1d, 0d, 0d));
+        var b = Body("b", new Vector3d(-1d, 0d, 0d));
+        var contact = Contact();
+        var full = new SymmetricInertiaTensor(2d, 3d, 4d, 0.2d, 0.3d, 0.4d);
+        var diagonal = new DiagonalInertia(2d, 3d, 4d);
+
+        var result = ContactAngularImpulseResolver.Resolve(
+            contact, a, 1d, full, b, 1d, full);
+        var diagonalResult = ContactAngularImpulseResolver.Resolve(
+            contact, a, 1d, diagonal, b, 1d, diagonal);
+
+        var angularChangeA = result.BodyA.AngularVelocity - a.AngularVelocity;
+        var angularChangeB = result.BodyB.AngularVelocity - b.AngularVelocity;
+        var expectedTorqueA = (contact.Point - a.Pose.Position).Cross(
+            new Vector3d(-result.Contact.NormalImpulseNewtonSeconds, 0d, 0d));
+        var expectedTorqueB = (contact.Point - b.Pose.Position).Cross(
+            new Vector3d(result.Contact.NormalImpulseNewtonSeconds, 0d, 0d));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Contact.NormalImpulseNewtonSeconds, Is.GreaterThan(0d));
+            Assert.That(result.Contact.RelativeVelocity.X, Is.EqualTo(0d).Within(1e-10));
+            Assert.That(angularChangeA.X, Is.Not.EqualTo(0d).Within(1e-10));
+            Assert.That(angularChangeA.Y, Is.Not.EqualTo(0d).Within(1e-10));
+            Assert.That(result.BodyA.AngularVelocity, Is.Not.EqualTo(diagonalResult.BodyA.AngularVelocity));
+            Assert.That(full.Multiply(angularChangeA), Is.EqualTo(expectedTorqueA).Within(1e-10));
+            Assert.That(full.Multiply(angularChangeB), Is.EqualTo(expectedTorqueB).Within(1e-10));
+        });
+    }
+
     [Test]
     public void Resolve_SeparatingBodies_DoesNotApplyImpulse()
     {
