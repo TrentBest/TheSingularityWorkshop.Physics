@@ -109,4 +109,77 @@ public sealed class SquirrelNoise5Tests
             }
         }
     }
+    [Test]
+    public void FixedSeedDiagnostics_ReportBalancedSamplesAndFullBitInfluence()
+    {
+        // Reproducible finite-sample diagnostics, not a statistical certification.
+        var seeds = new[] { 0u, 1u, 0xC0FFEEu, 0x9E3779B9u, uint.MaxValue };
+        const int sampleCount = 16_384;
+        const int influenceSampleCount = 256;
+
+        foreach (var seed in seeds)
+        {
+            var distinct = new HashSet<uint>();
+            var bitCounts = new int[32];
+            var bins = new int[16];
+
+            for (var position = 0; position < sampleCount; position++)
+            {
+                var value = SquirrelNoise5.Hash(position, seed);
+                distinct.Add(value);
+                bins[value >> 28]++;
+                for (var bit = 0; bit < 32; bit++)
+                    bitCounts[bit] += (int)((value >> bit) & 1u);
+            }
+
+            var uniqueRatio = distinct.Count / (double)sampleCount;
+            var maximumBitBalanceDeviation = bitCounts
+                .Max(count => Math.Abs(count / (double)sampleCount - 0.5d));
+            var expectedBinCount = sampleCount / 16d;
+            var chiSquared = bins.Sum(count =>
+                Math.Pow(count - expectedBinCount, 2d) / expectedBinCount);
+
+            var influenceCounts = new int[32, 32];
+            for (var position = 0; position < influenceSampleCount; position++)
+            {
+                var baseline = SquirrelNoise5.Hash(position, seed);
+                for (var inputBit = 0; inputBit < 32; inputBit++)
+                {
+                    var changed = SquirrelNoise5.Hash(position ^ (1 << inputBit), seed);
+                    var difference = baseline ^ changed;
+                    for (var outputBit = 0; outputBit < 32; outputBit++)
+                    {
+                        if (((difference >> outputBit) & 1u) != 0u)
+                            influenceCounts[inputBit, outputBit]++;
+                    }
+                }
+            }
+
+            var zeroInfluencePaths = 0;
+            var totalFlips = 0;
+            for (var inputBit = 0; inputBit < 32; inputBit++)
+            for (var outputBit = 0; outputBit < 32; outputBit++)
+            {
+                var flips = influenceCounts[inputBit, outputBit];
+                totalFlips += flips;
+                if (flips == 0)
+                    zeroInfluencePaths++;
+            }
+
+            var meanAvalancheDistance = totalFlips /
+                (double)(32 * influenceSampleCount);
+
+            Assert.That(uniqueRatio, Is.GreaterThan(0.99d),
+                $"Seed 0x{seed:X8}: distinct-output ratio over {sampleCount} sequential positions.");
+            Assert.That(maximumBitBalanceDeviation, Is.LessThan(0.02d),
+                $"Seed 0x{seed:X8}: maximum per-bit deviation from 50/50.");
+            Assert.That(chiSquared, Is.LessThan(40d),
+                $"Seed 0x{seed:X8}: top-nibble bucket chi-square (15 degrees of freedom).");
+            Assert.That(meanAvalancheDistance, Is.InRange(0.47d, 0.53d),
+                $"Seed 0x{seed:X8}: mean output-bit flips per one-bit input perturbation.");
+            Assert.That(zeroInfluencePaths, Is.Zero,
+                $"Seed 0x{seed:X8}: all 1,024 input/output bit paths must be observed at least once.");
+        }
+    }
+
 }
