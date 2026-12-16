@@ -2,7 +2,7 @@
 
 ## Purpose and supported model
 
-`DeterministicCpuWorldStepper` composes the existing bounded mechanics primitives into one authoritative, fixed-step CPU reference path. It currently accepts finite-mass spherical bodies with constant world-frame linear acceleration over one fixed timestep.
+`DeterministicCpuWorldStepper` composes the existing bounded mechanics primitives into one authoritative, fixed-step CPU reference path. It currently accepts finite-mass spherical bodies with constant world-frame linear acceleration over one fixed timestep. Free angular velocity is also integrated into body orientation by the shared rigid-body integrator; this is unconstrained rotational drift, not torque-driven rotational dynamics.
 
 It is a deliberately small interacting-world contract, not a universal rigid-body engine. It has no static/kinematic body kind, arbitrary collision shapes, friction, rolling resistance, angular contact response, persistent contact cache, simultaneous multi-contact solver, joints, CCD, or articulated mechanics.
 
@@ -11,7 +11,7 @@ It is a deliberately small interacting-world contract, not a universal rigid-bod
 For one call to `Step(configuration, bodies)`, the implementation performs:
 
 1. **Validate and canonicalize input.** Require at least one body; unique ordinal string IDs; matching definition/state identities; positive finite mass and sphere radius; finite velocities; and exactly matching input logical step/time across all bodies.
-2. **Advance free motion.** Integrate every body in ordinal body-ID order with `RigidBodyIntegrator.Advance`, using its declared constant acceleration and the one configured fixed timestep.
+2. **Advance free motion.** Integrate every body in ordinal body-ID order with `RigidBodyIntegrator.Advance`, using its declared constant acceleration and the one configured fixed timestep. The integrator advances orientation from the body's existing world-frame angular velocity; the world stepper does not derive angular acceleration or apply contact torque.
 3. **Build conservative swept bounds.** Create a sphere AABB at each input pose, expand each side by half the configured contact tolerance, and linearly sweep it to the integrated endpoint. The sweep encloses the segment between endpoints; it does not model curved trajectories or rotation.
 4. **Generate broadphase candidates.** Assign numeric proxy IDs from the sorted body order (never runtime hash codes), then use `SweepAndPruneBroadphase`. Candidate pairs are stable and sorted.
 5. **Confirm endpoint contacts.** Run `SphereSphereContactDetector` on integrated endpoint states only. A swept candidate that is separated at the endpoint is not a contact.
@@ -24,7 +24,7 @@ The output tick is the common input tick plus one; elapsed time is the common in
 
 ## Numerical and diagnostic contract
 
-- Free motion uses semi-implicit Euler as defined by `RigidBodyIntegrator`.
+- Free translation uses semi-implicit Euler as defined by `RigidBodyIntegrator`. Free orientation advances by the integrator's world-frame angular-velocity rotation. Angular velocity remains constant during this unconstrained step.
 - Contact impulse is a single frictionless normal impulse using the configured coefficient of restitution.
 - Position correction is stabilization, not a force or physical impulse; it can introduce non-conservative positional changes.
 - Momentum residual is:
@@ -81,7 +81,7 @@ The stage-separated no-contact results and full confidence/error statistics are 
 - **Linear swept bounds:** bounds enclose only start/end linear translation for the integrated state.
 - **Single isolated contacts only:** any body in two or more active contacts rejects the step. No piles, chains, stacks, or simultaneous contact islands.
 - **Sphere-only geometry:** no planes, ramps, rails, capsules, meshes, or arbitrary shapes.
-- **Translational response only:** no friction, rolling, torque, angular inertia, angular contact impulse, or rotational penetration correction.
+- **Frictionless translational contact response:** contact impulses do not apply torque or change angular velocity; the stepper does not use angular inertia in contact response. Free orientation still advances from the input angular velocity, as covered by `Step_FreeAngularVelocity_IntegratesWorldOrientationWithoutContactTorque`.
 - **No persistence:** contacts are rediscovered each step; no warm starting, sleeping, or persistent manifolds.
 - **No static or prescribed kinematic body type:** every accepted body has positive finite mass and is integrated as a dynamic body.
 
