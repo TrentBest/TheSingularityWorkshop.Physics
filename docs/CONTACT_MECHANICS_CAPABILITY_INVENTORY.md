@@ -59,7 +59,7 @@ Focused tests cover contact observations, sphere/sphere detection, broadphase, n
 
 ## Validation snapshot
 
-The coupled solver's exact source commit `3756fd10033ea03e1fadd5f530d675ecac0543d4` passed Physics Build and Tests in [Actions run #47626191233](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/47626191233). The same commit's Sith Policy workflow failed because the branch inventory contains three branches rather than exactly `development` and `master`; that policy issue is tracked separately and no branch is deleted here.
+The full symmetric inertia extension through the coupled single-contact resolver passed Physics Build and Tests in [run #2600](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/49499348599), with all 105 workflow steps successful. Sith Policy also passed in [run #1394](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/49499348676); the branch inventory was exactly `development` and `master`. The subsequent frictionless full-tensor resolver and regression test are committed on `development`; their Build and Tests run [#2603](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/49693441030) is queued and must succeed before that newer slice is called validated.
 
 ## Non-goals of this inventory
 
