@@ -5,10 +5,11 @@ namespace TheSingularityWorkshop.Physics.Collision;
 
 /// <summary>Applies an inertia-aware, frictionless normal impulse at one active contact point.</summary>
 /// <remarks>
-/// This single-contact response includes the angular contribution of a body's diagonal
-/// principal inertia. Contact-point velocity includes both linear and angular motion.
-/// Inertia is constant and diagonal in each body's local principal frame; products of
-/// inertia, friction, positional correction, and coupled contacts are not modeled.
+/// This single-contact response includes the angular contribution of a body-frame
+/// symmetric positive-definite inertia operator. Contact-point velocity includes both
+/// linear and angular motion. Diagonal principal moments and full symmetric tensors with
+/// products of inertia are supported; friction, positional correction, and coupled
+/// contacts are not modeled.
 /// The operation is instantaneous and does not advance logical time.
 /// </remarks>
 public static class ContactAngularImpulseResolver
@@ -20,7 +21,7 @@ public static class ContactAngularImpulseResolver
         RigidBodyState BodyB);
 
     /// <summary>
-    /// Resolves one active contact using linear mass and body-local diagonal inertia.
+    /// Resolves one active contact using linear mass and a body-local inertia operator.
     /// The contact normal points from body A toward body B. The impulse is equal and
     /// opposite, and its moment arms are measured from each body origin to the
     /// supplied world-frame contact point.
