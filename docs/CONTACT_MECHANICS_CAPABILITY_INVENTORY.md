@@ -11,7 +11,7 @@
 | `SphereSphereContactDetector` | Sphere/sphere narrowphase; signed separation, world contact point, A-to-B unit normal, relative linear velocity, explicit tolerance | Sphere geometry only; coincident centers return no observation |
 | `ContactObservation` | Immutable, validated contact evidence with body IDs, geometry, and logical time | Observation only; no detection, friction, support, or state mutation |
 | `ContactImpulseResolver` | Single-contact frictionless translational normal impulse; restitution in [0, 1] | Ignores angular inertia and friction; retained as a simpler translational resolver |
-| `ContactAngularImpulseResolver` | Single-contact frictionless normal impulse using contact-point velocity, diagonal principal inertia, angular effective mass, and equal/opposite linear/angular impulse | Diagonal inertia only; no friction or positional correction |
+| `ContactAngularImpulseResolver` | Single-contact frictionless normal impulse using contact-point velocity, diagonal or full symmetric body-frame inertia, angular effective mass, and equal/opposite linear/angular impulse | No friction or positional correction |
 | `ContactFrictionDefinition` | Separate static/dynamic dimensionless coefficients with material identity, source, evidence class, validity range, and model constraints | No coefficient database; illustrative fixtures are not measured material values |
 | `ContactFrictionImpulseResolver` | Sequential normal-then-tangent single-contact Coulomb response; retained comparison baseline | Split-axis approximation; does not solve normal/tangent coupling simultaneously |
 | `ContactSpaceEffectiveMassMatrix` | Symmetric 3×3 contact-space operator for normal and two tangent axes; includes translational and rotated body-frame diagonal or full symmetric inertia response | Mathematical operator only; no cone policy or multi-contact solver |
@@ -41,7 +41,7 @@ Focused tests cover contact observations, sphere/sphere detection, broadphase, n
 ## Gaps to close before claiming a general contact/material interaction system
 
 1. **Shape coverage:** contact geometry beyond sphere/sphere, including capsules/cylinders or explicit filament/brush geometry, with stable feature identity and well-defined contact frames.
-2. **Full inertia in contact response:** the contact-space effective-mass matrix and coupled single-contact friction resolver now accept the shared `IRigidBodyInertia` contract, including full symmetric tensors with products of inertia. The separate frictionless angular impulse resolver remains diagonal-inertia-only; multi-contact and articulated response remain unimplemented.
+2. **Full inertia in contact response:** all three single-contact angular response paths—the contact-space effective-mass matrix, coupled friction resolver, and frictionless angular impulse resolver—accept `IRigidBodyInertia`, including full symmetric tensors with products of inertia. Multi-contact and articulated response remain unimplemented.
 3. **Multi-contact constraints:** deterministic contact ordering, accumulated impulses or another documented solver, convergence controls, and stack/resting-contact validation.
 4. **Continuous collision:** rotational and curved-path bounds or a documented limitation; current swept AABBs cover linear translation only.
 5. **Brush coupling:** combine bristle deformation with supported contact geometry and friction without hiding assumptions or inventing pressure/transfer laws.
