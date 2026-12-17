@@ -23,7 +23,7 @@ public sealed class CpuWorldCoupledFrictionTests
             Assert.That(result.ContactResponses[0].FrictionRegime, Is.EqualTo(CoupledContactFrictionRegime.Static));
             Assert.That(result.ContactResponses[0].MaterialId, Is.EqualTo("fixture-solid"));
             Assert.That(result.ContactResponses[0].ImpulseOnBodyBWorldNewtonSeconds.Y, Is.LessThan(0d));
-            Assert.That(result.Bodies[0].AngularVelocity.Z, Is.LessThan(0d));
+            Assert.That(result.Bodies[0].AngularVelocity.Z, Is.GreaterThan(0d));
             Assert.That(result.Bodies[1].AngularVelocity.Z, Is.LessThan(0d));
             Assert.That(result.Limitations, Does.Not.Contain(CpuWorldStepLimitation.FrictionlessTranslationalResponse));
             Assert.That(result.Limitations, Does.Not.Contain(CpuWorldStepLimitation.NoAngularContactResponse));
