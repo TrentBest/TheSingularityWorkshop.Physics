@@ -151,6 +151,22 @@ public sealed class CpuWorldStepDiagnostics
     public double KineticEnergyAfterJoules { get; }
     /// <summary>Gets after-step minus before-step translational kinetic energy in joules.</summary>
     public double KineticEnergyChangeJoules => KineticEnergyAfterJoules - KineticEnergyBeforeJoules;
+    /// <summary>Gets rotational kinetic energy before the step when a contact inertia model is active.</summary>
+    public double? RotationalKineticEnergyBeforeJoules { get; }
+    /// <summary>Gets rotational kinetic energy after the step when a contact inertia model is active.</summary>
+    public double? RotationalKineticEnergyAfterJoules { get; }
+    /// <summary>Gets after-step minus before-step rotational kinetic energy in joules.</summary>
+    public double? RotationalKineticEnergyChangeJoules =>
+        RotationalKineticEnergyBeforeJoules is null || RotationalKineticEnergyAfterJoules is null
+            ? null : RotationalKineticEnergyAfterJoules.Value - RotationalKineticEnergyBeforeJoules.Value;
+    /// <summary>Gets the declared world-frame origin used for angular-momentum accounting.</summary>
+    public Vector3d AngularMomentumReferenceOriginWorldMetres { get; }
+    /// <summary>Gets the angular-momentum balance residual in kg·m²/s when coupled friction is enabled.</summary>
+    public Vector3d? AngularMomentumResidualKilogramMetreSquaredPerSecond { get; }
+    /// <summary>Gets external angular impulse from constant acceleration about the declared origin.</summary>
+    public Vector3d? ExternalAngularImpulseKilogramMetreSquaredPerSecond { get; }
+    /// <summary>Gets the orbital angular-momentum change caused by positional stabilization.</summary>
+    public Vector3d? PositionCorrectionAngularMomentumChangeKilogramMetreSquaredPerSecond { get; }
 
     internal CpuWorldStepDiagnostics(
         int broadphaseCandidateCount,
@@ -159,7 +175,13 @@ public sealed class CpuWorldStepDiagnostics
         double totalPositionCorrectionMetres,
         Vector3d momentumResidualKilogramMetresPerSecond,
         double kineticEnergyBeforeJoules,
-        double kineticEnergyAfterJoules)
+        double kineticEnergyAfterJoules,
+        double? rotationalKineticEnergyBeforeJoules = null,
+        double? rotationalKineticEnergyAfterJoules = null,
+        Vector3d? angularMomentumResidual = null,
+        Vector3d? externalAngularImpulse = null,
+        Vector3d? positionCorrectionAngularMomentumChange = null,
+        Vector3d angularMomentumReferenceOriginWorldMetres = default)
     {
         BroadphaseCandidateCount = broadphaseCandidateCount;
         EndpointContactCount = endpointContactCount;
@@ -168,6 +190,12 @@ public sealed class CpuWorldStepDiagnostics
         MomentumResidualKilogramMetresPerSecond = momentumResidualKilogramMetresPerSecond;
         KineticEnergyBeforeJoules = kineticEnergyBeforeJoules;
         KineticEnergyAfterJoules = kineticEnergyAfterJoules;
+        RotationalKineticEnergyBeforeJoules = rotationalKineticEnergyBeforeJoules;
+        RotationalKineticEnergyAfterJoules = rotationalKineticEnergyAfterJoules;
+        AngularMomentumResidualKilogramMetreSquaredPerSecond = angularMomentumResidual;
+        ExternalAngularImpulseKilogramMetreSquaredPerSecond = externalAngularImpulse;
+        PositionCorrectionAngularMomentumChangeKilogramMetreSquaredPerSecond = positionCorrectionAngularMomentumChange;
+        AngularMomentumReferenceOriginWorldMetres = angularMomentumReferenceOriginWorldMetres;
     }
 }
 
@@ -342,6 +370,7 @@ public static class DeterministicCpuWorldStepper
         var finalStates = new Dictionary<string, RigidBodyState>(integrated, StringComparer.Ordinal);
         var resolvedImpulses = new Dictionary<string, ContactObservation>(StringComparer.Ordinal);
         var contactResponses = new List<CpuWorldContactResponse>(activeContacts.Count);
+        var positionCorrectionAngularMomentumChange = Vector3d.Zero;
         var totalCorrection = 0d;
         foreach (var contact in activeContacts)
         {
@@ -407,6 +436,12 @@ public static class DeterministicCpuWorldStepper
                 configuration.PenetrationSlopMetres, configuration.CorrectionFraction, configuration.MaximumCorrectionMetres);
             finalStates[contact.BodyAId] = corrected.BodyA;
             finalStates[contact.BodyBId] = corrected.BodyB;
+            if (contactMaterialPolicy is not null)
+            {
+                positionCorrectionAngularMomentumChange +=
+                    (corrected.BodyA.Pose.Position - achievedA.Pose.Position).Cross(achievedA.LinearVelocity * definitionA.MassKilograms) +
+                    (corrected.BodyB.Pose.Position - achievedB.Pose.Position).Cross(achievedB.LinearVelocity * definitionB.MassKilograms);
+            }
             totalCorrection += corrected.AppliedCorrectionMetres;
             if (!double.IsFinite(totalCorrection))
                 throw new ArithmeticException("Total positional correction exceeded the finite numeric range.");
@@ -464,6 +499,11 @@ public static class DeterministicCpuWorldStepper
         var kineticEnergyBefore = 0d;
         var kineticEnergyAfter = 0d;
         var momentumAfter = Vector3d.Zero;
+        var rotationalEnergyBefore = 0d;
+        var rotationalEnergyAfter = 0d;
+        var angularMomentumBefore = Vector3d.Zero;
+        var angularMomentumAfter = Vector3d.Zero;
+        var declaredExternalAngularImpulse = Vector3d.Zero;
         foreach (var body in ordered)
         {
             var definition = body.Definition;
@@ -478,14 +518,38 @@ public static class DeterministicCpuWorldStepper
             momentumAfter += final.LinearVelocity * definition.MassKilograms;
             kineticEnergyAfter += 0.5d * definition.MassKilograms
                 * final.LinearVelocity.MagnitudeSquared;
+            if (contactMaterialPolicy is not null)
+            {
+                var inertia = CpuWorldSphereInertia.HomogeneousSolidSphere(
+                    definition.MassKilograms, definition.SphereRadiusMetres);
+                var initialSpin = inertia.Multiply(initial.AngularVelocity);
+                var finalSpin = inertia.Multiply(final.AngularVelocity);
+                rotationalEnergyBefore += 0.5d * initial.AngularVelocity.Dot(initialSpin);
+                rotationalEnergyAfter += 0.5d * final.AngularVelocity.Dot(finalSpin);
+                angularMomentumBefore += (initial.Pose.Position - Vector3d.Zero)
+                    .Cross(initial.LinearVelocity * definition.MassKilograms) + initialSpin;
+                angularMomentumAfter += (final.Pose.Position - Vector3d.Zero)
+                    .Cross(final.LinearVelocity * definition.MassKilograms) + finalSpin;
+                declaredExternalAngularImpulse += initial.Pose.Position.Cross(
+                    definition.ConstantAccelerationMetresPerSecondSquared
+                    * (definition.MassKilograms * configuration.DeltaTimeSeconds));
+            }
         }
 
-        if (!double.IsFinite(kineticEnergyBefore) || !double.IsFinite(kineticEnergyAfter))
+        if (!double.IsFinite(kineticEnergyBefore) || !double.IsFinite(kineticEnergyAfter) ||
+            !double.IsFinite(rotationalEnergyBefore) || !double.IsFinite(rotationalEnergyAfter))
             throw new ArithmeticException("Kinetic-energy accounting exceeded the finite numeric range.");
         var diagnostics = new CpuWorldStepDiagnostics(
             candidates.Count, activeContacts.Count, activeContacts.Count, totalCorrection,
             momentumAfter - (momentumBefore + declaredExternalImpulse),
-            kineticEnergyBefore, kineticEnergyAfter);
+            kineticEnergyBefore, kineticEnergyAfter,
+            contactMaterialPolicy is null ? null : rotationalEnergyBefore,
+            contactMaterialPolicy is null ? null : rotationalEnergyAfter,
+            contactMaterialPolicy is null ? null : angularMomentumAfter -
+                (angularMomentumBefore + declaredExternalAngularImpulse + positionCorrectionAngularMomentumChange),
+            contactMaterialPolicy is null ? null : declaredExternalAngularImpulse,
+            contactMaterialPolicy is null ? null : positionCorrectionAngularMomentumChange,
+            Vector3d.Zero);
 
         return new CpuWorldStepResult(
             configuration.ModelId, nextStep, nextTime,
