@@ -24,7 +24,9 @@ public sealed class CpuWorldCoupledFrictionTests
             Assert.That(result.ContactResponses[0].MaterialId, Is.EqualTo("fixture-solid"));
             Assert.That(result.ContactResponses[0].ImpulseOnBodyBWorldNewtonSeconds.Y, Is.LessThan(0d));
             Assert.That(result.Bodies[0].AngularVelocity.Z, Is.GreaterThan(0d));
-            Assert.That(result.Bodies[1].AngularVelocity.Z, Is.LessThan(0d));
+            Assert.That(result.Bodies[1].AngularVelocity.Z, Is.GreaterThan(0d));
+            Assert.That(result.Diagnostics.RotationalKineticEnergyAfterJoules, Is.GreaterThan(0d));
+            Assert.That(result.Diagnostics.AngularMomentumResidualKilogramMetreSquaredPerSecond!.Value.Magnitude, Is.LessThan(1e-10));
             Assert.That(result.Limitations, Does.Not.Contain(CpuWorldStepLimitation.FrictionlessTranslationalResponse));
             Assert.That(result.Limitations, Does.Not.Contain(CpuWorldStepLimitation.NoAngularContactResponse));
         });
@@ -44,6 +46,27 @@ public sealed class CpuWorldCoupledFrictionTests
             Assert.That(result.ContactResponses[0].AngularImpulseOnBodyBNewtonMetreSeconds.Magnitude, Is.EqualTo(0d).Within(1e-12));
             Assert.That(result.Bodies[0].AngularVelocity, Is.EqualTo(Vector3d.Zero));
             Assert.That(result.Bodies[1].AngularVelocity, Is.EqualTo(Vector3d.Zero));
+        });
+    }
+
+    [Test]
+    public void Step_ExplicitMaterialAndLargeTangentialSlip_UsesDynamicConeAndDoesNotAddKineticEnergy()
+    {
+        var bodies = Pair(new Vector3d(1d, 0d, 0d), new Vector3d(-1d, 10d, 0d));
+        var result = DeterministicCpuWorldStepper.Step(Configuration(), bodies, Policy());
+        var response = result.ContactResponses.Single();
+        var tangentImpulse = Math.Sqrt(
+            response.ImpulseCoordinatesNewtonSeconds.Y * response.ImpulseCoordinatesNewtonSeconds.Y +
+            response.ImpulseCoordinatesNewtonSeconds.Z * response.ImpulseCoordinatesNewtonSeconds.Z);
+        var energyBefore = result.Diagnostics.KineticEnergyBeforeJoules + result.Diagnostics.RotationalKineticEnergyBeforeJoules!.Value;
+        var energyAfter = result.Diagnostics.KineticEnergyAfterJoules + result.Diagnostics.RotationalKineticEnergyAfterJoules!.Value;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(response.FrictionRegime, Is.EqualTo(CoupledContactFrictionRegime.Dynamic));
+            Assert.That(tangentImpulse, Is.LessThanOrEqualTo(0.4d * response.ImpulseCoordinatesNewtonSeconds.X + 1e-8));
+            Assert.That(energyAfter, Is.LessThanOrEqualTo(energyBefore + 1e-9));
+            Assert.That(result.Diagnostics.AngularMomentumResidualKilogramMetreSquaredPerSecond!.Value.Magnitude, Is.LessThan(1e-8));
         });
     }
 
