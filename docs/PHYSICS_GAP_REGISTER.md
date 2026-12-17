@@ -118,3 +118,21 @@ The development tree now includes bundle 5206, physics.kinematics.swept-aabb-sli
 The `development` source inventory confirms there is no Physics-owned airborne particulate field or transport solver yet. `RainfallRateField2D` is precipitation input (water-equivalent depth rate), not an airborne concentration field. `SurfaceCombustionThermalTransportStepper` transfers heat over explicit surface-cell connections, not airborne matter. Sparse voxel/material volumes encode solid occupancy/material provenance, not a moving medium. No current source establishes particulate emission, number density/concentration, advection, diffusion, settling, or deposition.
 
 [Issue #72](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/72) is the implementation program. Its first gate is a versioned, deterministic source/field contract with stable identities, model revision, logical tick/time, coordinate frame, explicit units, bounds, provenance, and separate semantics for emission, airborne concentration, medium velocity, and deposited surface state. The initial model must state exactly which transport terms it implements. Until then, any natural-phenomena visual cloud is a fixture or conceptual placeholder, not a Physics result.
+
+
+## Coupled friction in deterministic sphere world — partial integration
+
+The opt-in `DeterministicCpuWorldStepper.Step(configuration, bodies, policy)`
+path now composes the existing provenance-aware coupled Coulomb solver for
+isolated sphere contacts. It requires explicit per-pair material evidence,
+uses the homogeneous-solid-sphere inertia assumption, rejects missing material
+profiles and non-converged solves before result publication, and exposes typed
+world contact impulse/angular impulse diagnostics. The original frictionless
+overload remains unchanged.
+
+Issue [#76](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/76)
+remains open: rotational kinetic-energy and angular-momentum world accounting,
+world-level dynamic-sliding and non-convergence tests, generated reference JSON,
+and correctness-gated benchmark evidence are still outstanding. Do not promote
+the composition to a complete rigid-body capability or hand it to StoryBuilder
+as an executable friction demonstration until those gates pass.
