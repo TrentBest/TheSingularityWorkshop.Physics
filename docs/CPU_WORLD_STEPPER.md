@@ -75,6 +75,27 @@ Independent-contact complete-world scaling:
 
 The stage-separated no-contact results and full confidence/error statistics are retained in the same CI artifact. Compare like-for-like runner/runtime provenance, and retain body count and contact-pair count with every future result.
 
+## Explicit contact-material and sphere-inertia groundwork
+
+The opt-in friction integration has a separate policy foundation in
+`CpuWorldContactMaterialPolicy`. Assignments identify an unordered pair of stable
+body IDs and carry a caller-supplied `ContactFrictionDefinition`; the policy does
+not infer a coefficient or invent a material-combination rule. Pair identity is
+canonicalized with ordinal string ordering, so input enumeration order does not
+change the lookup key. A future friction-enabled world-step overload must reject
+an active contact for which the caller supplied no assignment.
+
+`CpuWorldSphereInertia.HomogeneousSolidSphere` provides the explicit isotropic
+body-frame inertia assumption (I = 2/5\,mr^2). It validates finite positive
+mass, radius, and resulting moment. This helper is specifically for homogeneous
+solid spheres; it is not a model for hollow shells or arbitrary mass distributions.
+
+**Important status:** these types are groundwork only. The current
+`DeterministicCpuWorldStepper.Step(configuration, bodies)` still uses the
+frictionless `ContactImpulseResolver`, does not consume the material policy, and
+does not yet publish angular-contact diagnostics or rotational energy accounting.
+The limitations below therefore continue to describe the executable world step.
+
 ## Explicit limitations
 
 - **Discrete endpoint narrowphase:** fast bodies can cross and separate within one step without an endpoint contact. Swept AABB candidates do not provide continuous collision detection.
