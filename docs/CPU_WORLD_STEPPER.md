@@ -108,12 +108,19 @@ tests currently cover static sticking with tangential spin, torque-free pure
 normal impact, missing-material rejection, and permutation determinism. The
 standalone coupled resolver retains its own dynamic-cone and full-tensor tests.
 
-**Remaining acceptance work:** world-level rotational kinetic-energy accounting,
-angular-momentum accounting about a declared origin, a world-level dynamic-sliding
-fixture, atomic non-convergence injection, generated reference JSON, and the
-correctness-gated benchmark are not yet complete. Existing diagnostics still
-report translational kinetic energy only. Do not describe issue #76 as complete
-until those gates and exact-head CI evidence pass.
+**Accounting now included in the opt-in path:** rotational kinetic energy is
+reported separately from translational energy. Angular momentum is evaluated
+about the declared world origin (0,0,0), including spin angular momentum,
+the external angular impulse from the declared constant-acceleration model,
+and the explicitly reported orbital angular-momentum change caused by
+positional stabilization. The resulting angular-momentum residual is exposed
+separately. The legacy frictionless overload leaves rotational/angular
+accounting fields null because it does not declare a contact inertia model.
+
+**Remaining acceptance work:** exact-head CI evidence, stronger analytical
+checks of angular-momentum and energy accounting, atomic non-convergence
+injection, generated reference JSON, and the correctness-gated benchmark remain.
+Do not describe issue #76 as complete until those gates pass.
 
 ## Explicit limitations
 
