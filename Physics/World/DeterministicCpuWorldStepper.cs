@@ -72,6 +72,8 @@ public sealed record CpuWorldConfiguration
     public double CorrectionFraction { get; }
     /// <summary>Gets the maximum total separation correction in metres.</summary>
     public double MaximumCorrectionMetres { get; }
+    /// <summary>Gets the positive iteration cap for opt-in coupled dynamic-friction solves.</summary>
+    public int MaximumCoupledContactIterations { get; }
 
     /// <summary>Creates a validated immutable CPU world-step configuration.</summary>
     public CpuWorldConfiguration(
@@ -81,7 +83,8 @@ public sealed record CpuWorldConfiguration
         double contactToleranceMetres = 0d,
         double penetrationSlopMetres = 0.001d,
         double correctionFraction = 0.8d,
-        double maximumCorrectionMetres = 0.2d)
+        double maximumCorrectionMetres = 0.2d,
+        int maximumCoupledContactIterations = 100_000)
     {
         if (string.IsNullOrWhiteSpace(modelId))
             throw new ArgumentException("A stable model/configuration identity is required.", nameof(modelId));
@@ -97,6 +100,8 @@ public sealed record CpuWorldConfiguration
             throw new ArgumentOutOfRangeException(nameof(correctionFraction));
         if (!double.IsFinite(maximumCorrectionMetres) || maximumCorrectionMetres <= 0d)
             throw new ArgumentOutOfRangeException(nameof(maximumCorrectionMetres));
+        if (maximumCoupledContactIterations <= 0)
+            throw new ArgumentOutOfRangeException(nameof(maximumCoupledContactIterations));
 
         ModelId = modelId;
         DeltaTimeSeconds = deltaTimeSeconds;
@@ -105,6 +110,7 @@ public sealed record CpuWorldConfiguration
         PenetrationSlopMetres = penetrationSlopMetres;
         CorrectionFraction = correctionFraction;
         MaximumCorrectionMetres = maximumCorrectionMetres;
+        MaximumCoupledContactIterations = maximumCoupledContactIterations;
     }
 }
 
@@ -399,7 +405,8 @@ public static class DeterministicCpuWorldStepper
                 var inertiaB = CpuWorldSphereInertia.HomogeneousSolidSphere(definitionB.MassKilograms, definitionB.SphereRadiusMetres);
                 var coupled = CoupledContactImpulseResolver.Resolve(
                     contact, finalStates[contact.BodyAId], definitionA.MassKilograms, inertiaA,
-                    finalStates[contact.BodyBId], definitionB.MassKilograms, inertiaB, friction, configuration.Restitution);
+                    finalStates[contact.BodyBId], definitionB.MassKilograms, inertiaB, friction,
+                    configuration.Restitution, configuration.MaximumCoupledContactIterations);
                 if (coupled.Status == CoupledContactSolveStatus.NonConverged)
                     throw new InvalidOperationException($"Coupled friction solve did not converge for '{contact.ContactId}' (residual {coupled.Residual:R}).");
                 if (coupled.Status == CoupledContactSolveStatus.NoImpulse)
