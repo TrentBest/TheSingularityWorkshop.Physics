@@ -258,8 +258,9 @@ identity, coefficient, iteration, and residual evidence.
 
 **Limits:** sphere-only endpoint narrowphase, linear swept bounds, one active
 contact per body, no persistence, no static/kinematic bodies, and no simultaneous
-contact islands. The world diagnostics still report translational kinetic energy
-only; rotational kinetic-energy and world angular-momentum accounting are not yet
-implemented. The default overload remains frictionless. See
+contact islands. The opt-in path reports translational and rotational kinetic energy separately,
+plus angular-momentum balance about the declared world origin with external
+angular impulse and positional-stabilization contributions. The default
+frictionless overload leaves inertia-dependent fields absent. The default overload remains frictionless. See
 [CPU world stepper](CPU_WORLD_STEPPER.md) and
 [issue #76](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/76).
