@@ -84,7 +84,7 @@ isolated-contact composition, not a general rigid-body or multi-contact engine.
 The opt-in path also reports rotational kinetic energy and angular-momentum
 balance about the declared world origin, with external angular impulse and
 positional-stabilization angular-momentum change exposed separately. The legacy
-frictionless overload leaves those inertia-dependent fields absent. A world-level
-dynamic-sliding fixture, non-convergence injection, generated reference record,
-stronger analytical accounting checks, and correctness-gated benchmark remain
-outstanding.
+frictionless overload leaves those inertia-dependent fields absent. A world-level dynamic-sliding fixture and atomic non-convergence rejection test
+are now present. The iteration cap is caller-configurable and validated as
+positive. Generated reference record, stronger analytical accounting checks,
+and correctness-gated benchmark evidence remain outstanding.
