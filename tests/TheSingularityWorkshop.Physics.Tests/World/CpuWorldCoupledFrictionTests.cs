@@ -71,6 +71,16 @@ public sealed class CpuWorldCoupledFrictionTests
     }
 
     [Test]
+    public void Step_NonConvergedDynamicSolve_RejectsAtomicStep()
+    {
+        var bodies = Pair(new Vector3d(1d, 0d, 0d), new Vector3d(-1d, 10d, 0d));
+        var configuration = Configuration(maximumCoupledIterations: 1);
+
+        Assert.Throws<InvalidOperationException>(() =>
+            DeterministicCpuWorldStepper.Step(configuration, bodies, Policy()));
+    }
+
+    [Test]
     public void Step_FrictionEnabledWithoutActiveContactMaterial_RejectsWholeStep()
     {
         var bodies = Pair(new Vector3d(1d, 0d, 0d), new Vector3d(-1d, 1d, 0d));
@@ -95,9 +105,10 @@ public sealed class CpuWorldCoupledFrictionTests
         });
     }
 
-    private static CpuWorldConfiguration Configuration() =>
+    private static CpuWorldConfiguration Configuration(int maximumCoupledIterations = 100_000) =>
         new("coupled-sphere-world-v1", 0.01d, restitution: 0d,
-            penetrationSlopMetres: 0d, correctionFraction: 0.8d, maximumCorrectionMetres: 0.2d);
+            penetrationSlopMetres: 0d, correctionFraction: 0.8d, maximumCorrectionMetres: 0.2d,
+            maximumCoupledContactIterations: maximumCoupledIterations);
 
     private static CpuWorldBody[] Pair(Vector3d velocityA, Vector3d velocityB) =>
     [
