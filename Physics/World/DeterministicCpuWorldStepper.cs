@@ -186,23 +186,24 @@ public sealed class CpuWorldStepResult
     public IReadOnlyList<ContactObservation> Contacts { get; }
     /// <summary>Gets the explicit limitations that apply to this stepper slice.</summary>
     public IReadOnlyList<CpuWorldStepLimitation> Limitations { get; }
+    /// <summary>Gets typed friction and angular-impulse evidence for coupled contacts.</summary>
+    public IReadOnlyList<CpuWorldContactResponse> ContactResponses { get; }
+    /// <summary>Gets whether explicit coupled Coulomb friction was enabled.</summary>
+    public bool UsesCoupledFriction { get; }
     /// <summary>Gets per-step broadphase, contact, momentum, energy, and correction accounting.</summary>
     public CpuWorldStepDiagnostics Diagnostics { get; }
 
-    internal CpuWorldStepResult(
-        string modelId,
-        long stepIndex,
-        double elapsedTimeSeconds,
-        IEnumerable<RigidBodyState> bodies,
-        IEnumerable<ContactObservation> contacts,
-        CpuWorldStepDiagnostics diagnostics)
+    internal CpuWorldStepResult(string modelId, long stepIndex, double elapsedTimeSeconds,
+        IEnumerable<RigidBodyState> bodies, IEnumerable<ContactObservation> contacts,
+        CpuWorldStepDiagnostics diagnostics, IEnumerable<CpuWorldContactResponse> contactResponses, bool usesCoupledFriction)
     {
-        ModelId = modelId;
-        StepIndex = stepIndex;
-        ElapsedTimeSeconds = elapsedTimeSeconds;
+        ModelId = modelId; StepIndex = stepIndex; ElapsedTimeSeconds = elapsedTimeSeconds;
         Bodies = new ReadOnlyCollection<RigidBodyState>(bodies.ToArray());
         Contacts = new ReadOnlyCollection<ContactObservation>(contacts.ToArray());
-        Limitations = Array.AsReadOnly(Enum.GetValues<CpuWorldStepLimitation>());
+        ContactResponses = new ReadOnlyCollection<CpuWorldContactResponse>(contactResponses.ToArray());
+        UsesCoupledFriction = usesCoupledFriction;
+        Limitations = Array.AsReadOnly(Enum.GetValues<CpuWorldStepLimitation>()
+            .Where(x => !usesCoupledFriction || (x != CpuWorldStepLimitation.FrictionlessTranslationalResponse && x != CpuWorldStepLimitation.NoAngularContactResponse)).ToArray());
         Diagnostics = diagnostics;
     }
 }
@@ -221,10 +222,18 @@ public sealed class CpuWorldStepResult
 /// </remarks>
 public static class DeterministicCpuWorldStepper
 {
-    /// <summary>Advances a sphere-only world by exactly one fixed logical timestep.</summary>
-    public static CpuWorldStepResult Step(
-        CpuWorldConfiguration configuration,
-        IEnumerable<CpuWorldBody> bodies)
+    /// <summary>Advances a sphere-only world with the original frictionless contact policy.</summary>
+    public static CpuWorldStepResult Step(CpuWorldConfiguration configuration, IEnumerable<CpuWorldBody> bodies) =>
+        StepCore(configuration, bodies, null);
+
+    /// <summary>Advances a sphere-only world using explicit pair-assigned Coulomb friction.</summary>
+    public static CpuWorldStepResult Step(CpuWorldConfiguration configuration, IEnumerable<CpuWorldBody> bodies, CpuWorldContactMaterialPolicy contactMaterialPolicy)
+    {
+        ArgumentNullException.ThrowIfNull(contactMaterialPolicy);
+        return StepCore(configuration, bodies, contactMaterialPolicy);
+    }
+
+    private static CpuWorldStepResult StepCore(CpuWorldConfiguration configuration, IEnumerable<CpuWorldBody> bodies, CpuWorldContactMaterialPolicy? contactMaterialPolicy)
     {
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentNullException.ThrowIfNull(bodies);
@@ -332,32 +341,74 @@ public static class DeterministicCpuWorldStepper
 
         var finalStates = new Dictionary<string, RigidBodyState>(integrated, StringComparer.Ordinal);
         var resolvedImpulses = new Dictionary<string, ContactObservation>(StringComparer.Ordinal);
+        var contactResponses = new List<CpuWorldContactResponse>(activeContacts.Count);
         var totalCorrection = 0d;
         foreach (var contact in activeContacts)
         {
             var definitionA = definitions[contact.BodyAId];
             var definitionB = definitions[contact.BodyBId];
-            var response = ContactImpulseResolver.Resolve(
-                contact,
-                finalStates[contact.BodyAId], definitionA.MassKilograms,
-                finalStates[contact.BodyBId], definitionB.MassKilograms,
-                configuration.Restitution);
+            ContactObservation achievedContact;
+            RigidBodyState achievedA;
+            RigidBodyState achievedB;
+            if (contactMaterialPolicy is null)
+            {
+                var normal = ContactImpulseResolver.Resolve(
+                    contact, finalStates[contact.BodyAId], definitionA.MassKilograms,
+                    finalStates[contact.BodyBId], definitionB.MassKilograms, configuration.Restitution);
+                achievedContact = normal.Contact;
+                achievedA = normal.BodyA;
+                achievedB = normal.BodyB;
+            }
+            else
+            {
+                if (!contactMaterialPolicy.TryGetFriction(contact.BodyAId, contact.BodyBId, out var friction) || friction is null)
+                    throw new InvalidOperationException($"Missing explicit friction assignment for contact '{contact.ContactId}'.");
+                var inertiaA = CpuWorldSphereInertia.HomogeneousSolidSphere(definitionA.MassKilograms, definitionA.SphereRadiusMetres);
+                var inertiaB = CpuWorldSphereInertia.HomogeneousSolidSphere(definitionB.MassKilograms, definitionB.SphereRadiusMetres);
+                var coupled = CoupledContactImpulseResolver.Resolve(
+                    contact, finalStates[contact.BodyAId], definitionA.MassKilograms, inertiaA,
+                    finalStates[contact.BodyBId], definitionB.MassKilograms, inertiaB, friction, configuration.Restitution);
+                if (coupled.Status == CoupledContactSolveStatus.NonConverged)
+                    throw new InvalidOperationException($"Coupled friction solve did not converge for '{contact.ContactId}' (residual {coupled.Residual:R}).");
+                if (coupled.Status == CoupledContactSolveStatus.NoImpulse)
+                {
+                    achievedContact = contact;
+                    achievedA = finalStates[contact.BodyAId];
+                    achievedB = finalStates[contact.BodyBId];
+                }
+                else
+                {
+                    achievedContact = coupled.Contact!.Value;
+                    achievedA = coupled.BodyA!.Value;
+                    achievedB = coupled.BodyB!.Value;
+                }
+
+                var n = contact.NormalFromAToB;
+                var rv = contact.RelativeVelocity;
+                var tangent = rv - n * rv.Dot(n);
+                var t1 = tangent.Magnitude > 1e-12 ? tangent.Normalized() : OrthogonalUnit(n);
+                var t2 = n.Cross(t1);
+                var j = n * coupled.ImpulseCoordinatesNewtonSeconds.X
+                    + t1 * coupled.ImpulseCoordinatesNewtonSeconds.Y
+                    + t2 * coupled.ImpulseCoordinatesNewtonSeconds.Z;
+                contactResponses.Add(new CpuWorldContactResponse(
+                    contact.ContactId, coupled.MaterialId, coupled.FrictionRegime,
+                    coupled.ImpulseCoordinatesNewtonSeconds, j,
+                    (contact.Point - achievedA.Pose.Position).Cross(-j),
+                    (contact.Point - achievedB.Pose.Position).Cross(j),
+                    coupled.Iterations, coupled.Residual,
+                    friction.StaticCoefficient.Value, friction.DynamicCoefficient.Value));
+            }
 
             var corrected = ContactPositionCorrector.Correct(
-                response.Contact,
-                response.BodyA, definitionA.MassKilograms,
-                response.BodyB, definitionB.MassKilograms,
-                configuration.PenetrationSlopMetres,
-                configuration.CorrectionFraction,
-                configuration.MaximumCorrectionMetres);
-
+                achievedContact, achievedA, definitionA.MassKilograms, achievedB, definitionB.MassKilograms,
+                configuration.PenetrationSlopMetres, configuration.CorrectionFraction, configuration.MaximumCorrectionMetres);
             finalStates[contact.BodyAId] = corrected.BodyA;
             finalStates[contact.BodyBId] = corrected.BodyB;
             totalCorrection += corrected.AppliedCorrectionMetres;
             if (!double.IsFinite(totalCorrection))
                 throw new ArithmeticException("Total positional correction exceeded the finite numeric range.");
-
-            resolvedImpulses.Add(contact.ContactId, response.Contact);
+            resolvedImpulses.Add(contact.ContactId, achievedContact);
         }
 
         // Positional stabilization can move a body into a previously separated
@@ -439,7 +490,13 @@ public static class DeterministicCpuWorldStepper
             ordered.Select(body => finalStates[body.Definition.BodyId]),
             finalContacts.OrderBy(contact => contact.BodyAId, StringComparer.Ordinal)
                 .ThenBy(contact => contact.BodyBId, StringComparer.Ordinal),
-            diagnostics);
+            diagnostics, contactResponses.OrderBy(response => response.ContactId, StringComparer.Ordinal), contactMaterialPolicy is not null);
+    }
+
+    private static Vector3d OrthogonalUnit(Vector3d normal)
+    {
+        var seed = Math.Abs(normal.X) < 0.8d ? new Vector3d(1d, 0d, 0d) : new Vector3d(0d, 1d, 0d);
+        return (seed - normal * seed.Dot(normal)).Normalized();
     }
 
     private static string ContactId(string bodyA, string bodyB) => $"{bodyA.Length}:{bodyA}{bodyB.Length}:{bodyB}";
