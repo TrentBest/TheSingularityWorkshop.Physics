@@ -167,7 +167,7 @@ public sealed class SquirrelNoise5Tests
             }
 
             var meanAvalancheDistance = totalFlips /
-                (double)(32 * influenceSampleCount);
+                (double)(32 * 32 * influenceSampleCount);
 
             Assert.That(uniqueRatio, Is.GreaterThan(0.99d),
                 $"Seed 0x{seed:X8}: distinct-output ratio over {sampleCount} sequential positions.");
