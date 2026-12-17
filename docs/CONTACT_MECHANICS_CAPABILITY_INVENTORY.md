@@ -64,3 +64,24 @@ The full symmetric inertia extension through the coupled single-contact resolver
 ## Non-goals of this inventory
 
 This inventory does not select friction coefficients, assert that a general contact/friction model exists, infer rheology from mixture composition, or replace the brush-transfer calibration protocol. Documentation does not promote a capability beyond the source, tests, and reproducible evidence.
+
+
+## Deterministic sphere-world composition — opt-in coupled friction
+
+The original `DeterministicCpuWorldStepper.Step(configuration, bodies)` remains
+frictionless. A separate overload accepts an immutable explicit body-pair
+`CpuWorldContactMaterialPolicy`; it does not infer a material-combination rule.
+Every active contact must have a provenance-bearing static/dynamic coefficient
+pair or the entire step is rejected. The overload composes the existing coupled
+single-contact solver after the world stepper's multi-contact rejection gate,
+uses the explicitly named homogeneous-solid-sphere inertia assumption, and
+publishes typed contact impulse, angular impulse, material, regime, and residual
+evidence. Non-converged solves reject the step before any result is returned.
+
+World-level tests cover tangential-slip spin, pure-normal torque-free impact,
+missing-material rejection, and permuted-input determinism. This is an opt-in
+isolated-contact composition, not a general rigid-body or multi-contact engine.
+Rotational kinetic-energy and angular-momentum world diagnostics, a world-level
+dynamic-sliding fixture, non-convergence injection, generated reference record,
+and correctness-gated benchmark remain outstanding. The current world diagnostics
+still account for translational kinetic energy only.
