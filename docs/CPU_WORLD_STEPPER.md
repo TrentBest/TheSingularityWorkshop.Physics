@@ -118,8 +118,11 @@ separately. The legacy frictionless overload leaves rotational/angular
 accounting fields null because it does not declare a contact inertia model.
 
 **Remaining acceptance work:** exact-head CI evidence, stronger analytical
-checks of angular-momentum and energy accounting, atomic non-convergence
-injection, generated reference JSON, and the correctness-gated benchmark remain.
+checks of angular-momentum and energy accounting, generated reference JSON,
+and the correctness-gated benchmark remain. The maximum coupled-solver iteration
+count is now an explicit positive world-configuration value; a one-iteration
+forced non-convergence test verifies that the opt-in step rejects rather than
+publishing partial body states.
 Do not describe issue #76 as complete until those gates pass.
 
 ## Explicit limitations
