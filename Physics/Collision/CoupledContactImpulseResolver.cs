@@ -73,9 +73,12 @@ public static class CoupledContactImpulseResolver
         double massB,
         IRigidBodyInertia inertiaB,
         ContactFrictionDefinition friction,
-        double restitution = 0d)
+        double restitution = 0d,
+        int maximumIterations = MaximumIterations)
     {
         ArgumentNullException.ThrowIfNull(friction);
+        if (maximumIterations <= 0)
+            throw new ArgumentOutOfRangeException(nameof(maximumIterations));
         ValidateInputs(contact, bodyA, massA, inertiaA, bodyB, massB, inertiaB, restitution);
 
         if (!contact.IsActive || contact.SignedSeparation > 0d)
@@ -128,7 +131,7 @@ public static class CoupledContactImpulseResolver
         }
         else
         {
-            var solved = SolveDynamicCone(matrix, q, dynamicCoefficient, MaximumIterations);
+            var solved = SolveDynamicCone(matrix, q, dynamicCoefficient, maximumIterations);
             if (!solved.Converged)
             {
                 return new Result(
