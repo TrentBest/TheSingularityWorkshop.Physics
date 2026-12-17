@@ -81,7 +81,10 @@ evidence. Non-converged solves reject the step before any result is returned.
 World-level tests cover tangential-slip spin, pure-normal torque-free impact,
 missing-material rejection, and permuted-input determinism. This is an opt-in
 isolated-contact composition, not a general rigid-body or multi-contact engine.
-Rotational kinetic-energy and angular-momentum world diagnostics, a world-level
+The opt-in path also reports rotational kinetic energy and angular-momentum
+balance about the declared world origin, with external angular impulse and
+positional-stabilization angular-momentum change exposed separately. The legacy
+frictionless overload leaves those inertia-dependent fields absent. A world-level
 dynamic-sliding fixture, non-convergence injection, generated reference record,
-and correctness-gated benchmark remain outstanding. The current world diagnostics
-still account for translational kinetic energy only.
+stronger analytical accounting checks, and correctness-gated benchmark remain
+outstanding.
