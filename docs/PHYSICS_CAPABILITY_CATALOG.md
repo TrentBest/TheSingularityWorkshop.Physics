@@ -243,3 +243,23 @@ SweptAabbTangentialSlideResponse composes the swept query with one bounded respo
 Physics does not yet expose an authoritative airborne particulate source or field model. The current nearby primitives are not substitutes: `RainfallRateField2D` represents precipitation forcing in water-equivalent metres per second and explicitly excludes wind drift and hydrodynamic response; `SurfaceCombustionThermalTransportStepper` performs explicit graph-connected lumped heat conduction between identified surface cells; sparse voxel/material volumes represent solid occupancy and material identity. None models airborne emission, concentration/number density, advection, diffusion, settling, or deposition.
 
 The bounded next capability is tracked in [issue #72](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/72). Until source, focused tests, analytical/reproducible run evidence, and a consumer contract exist, dust/pollen/ash fields remain a design target. Visualize may present clearly labelled fixtures, but GPU particle count, opacity, or visual quality must never be treated as physical concentration or authoritative state.
+
+
+## Deterministic sphere CPU world — opt-in coupled Coulomb contact
+
+The world stepper retains its original frictionless overload and offers an explicit
+material-policy overload for isolated sphere contacts. Each active pair requires
+a caller-supplied provenance-bearing static/dynamic friction profile; missing
+evidence and non-converged coupled solves reject the step atomically. The opt-in
+path applies the coupled contact solver using homogeneous-solid-sphere inertia
+(I = 2/5 mr²), preserves free-orientation drift, applies positional stabilization,
+and returns typed contact impulse, angular impulse, friction regime, material
+identity, coefficient, iteration, and residual evidence.
+
+**Limits:** sphere-only endpoint narrowphase, linear swept bounds, one active
+contact per body, no persistence, no static/kinematic bodies, and no simultaneous
+contact islands. The world diagnostics still report translational kinetic energy
+only; rotational kinetic-energy and world angular-momentum accounting are not yet
+implemented. The default overload remains frictionless. See
+[CPU world stepper](CPU_WORLD_STEPPER.md) and
+[issue #76](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/76).
