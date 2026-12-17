@@ -383,11 +383,13 @@ public static class DeterministicCpuWorldStepper
                     achievedB = coupled.BodyB!.Value;
                 }
 
-                var n = contact.NormalFromAToB;
-                var rv = contact.RelativeVelocity;
-                var tangent = rv - n * rv.Dot(n);
-                var t1 = tangent.Magnitude > 1e-12 ? tangent.Normalized() : OrthogonalUnit(n);
-                var t2 = n.Cross(t1);
+                var contactBasis = ContactSpaceEffectiveMassMatrix.Create(
+                    finalStates[contact.BodyAId], definitionA.MassKilograms, inertiaA,
+                    finalStates[contact.BodyBId], definitionB.MassKilograms, inertiaB,
+                    contact.Point, contact.NormalFromAToB);
+                var n = contactBasis.Normal;
+                var t1 = contactBasis.Tangent1;
+                var t2 = contactBasis.Tangent2;
                 var j = n * coupled.ImpulseCoordinatesNewtonSeconds.X
                     + t1 * coupled.ImpulseCoordinatesNewtonSeconds.Y
                     + t2 * coupled.ImpulseCoordinatesNewtonSeconds.Z;
@@ -491,12 +493,6 @@ public static class DeterministicCpuWorldStepper
             finalContacts.OrderBy(contact => contact.BodyAId, StringComparer.Ordinal)
                 .ThenBy(contact => contact.BodyBId, StringComparer.Ordinal),
             diagnostics, contactResponses.OrderBy(response => response.ContactId, StringComparer.Ordinal), contactMaterialPolicy is not null);
-    }
-
-    private static Vector3d OrthogonalUnit(Vector3d normal)
-    {
-        var seed = Math.Abs(normal.X) < 0.8d ? new Vector3d(1d, 0d, 0d) : new Vector3d(0d, 1d, 0d);
-        return (seed - normal * seed.Dot(normal)).Normalized();
     }
 
     private static string ContactId(string bodyA, string bodyB) => $"{bodyA.Length}:{bodyA}{bodyB.Length}:{bodyB}";
