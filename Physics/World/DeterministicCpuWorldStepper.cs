@@ -115,9 +115,9 @@ public enum CpuWorldStepLimitation
     DiscreteEndpointNarrowphase,
     /// <summary>Broadphase bounds enclose only linear start-to-end translation.</summary>
     LinearSweptBoundsOnly,
-    /// <summary>Contact response applies only frictionless linear normal impulses.</summary>
+    /// <summary>The default overload applies only frictionless linear normal impulses.</summary>
     FrictionlessTranslationalResponse,
-    /// <summary>Contact response does not apply angular impulses or rotational correction.</summary>
+    /// <summary>The default overload does not apply angular impulses or rotational contact response.</summary>
     NoAngularContactResponse,
     /// <summary>Contacts are recomputed per step and are not persisted between steps.</summary>
     NoPersistentContacts,
@@ -129,9 +129,12 @@ public enum CpuWorldStepLimitation
 /// <summary>Numerical accounting emitted for one completed CPU world step.</summary>
 /// <remarks>
 /// Momentum residual compares achieved total linear momentum with input momentum plus
-/// the declared constant-acceleration impulse. Kinetic-energy change is reported, not
-/// treated as a conservation residual: external acceleration work and restitution
-/// dissipation are model-dependent, and potential energy is outside this slice.
+/// the declared constant-acceleration impulse. In the opt-in coupled-friction path,
+/// rotational kinetic energy and angular momentum are also reported using the explicit
+/// homogeneous-solid-sphere inertia model and world origin. Angular momentum balance
+/// includes the declared external angular impulse and the separate positional-stabilization
+/// contribution. Kinetic-energy changes are observations, not conservation residuals;
+/// external acceleration work, restitution, and frictional dissipation are model-dependent.
 /// </remarks>
 public sealed class CpuWorldStepDiagnostics
 {
