@@ -130,9 +130,12 @@ profiles and non-converged solves before result publication, and exposes typed
 world contact impulse/angular impulse diagnostics. The original frictionless
 overload remains unchanged.
 
-Issue [#76](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/76)
-remains open: rotational kinetic-energy and angular-momentum world accounting,
-world-level dynamic-sliding and non-convergence tests, generated reference JSON,
+The opt-in path now reports rotational kinetic energy and angular-momentum
+balance about the declared world origin, including explicit external-impulse
+and positional-stabilization terms. Issue
+[#76](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/76)
+remains open: a world-level dynamic-sliding fixture, injectable non-convergence
+atomicity test, generated reference JSON, stronger analytical accounting checks,
 and correctness-gated benchmark evidence are still outstanding. Do not promote
 the composition to a complete rigid-body capability or hand it to StoryBuilder
 as an executable friction demonstration until those gates pass.
