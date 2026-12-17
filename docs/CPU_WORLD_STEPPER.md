@@ -90,11 +90,30 @@ body-frame inertia assumption (I = 2/5\,mr^2). It validates finite positive
 mass, radius, and resulting moment. This helper is specifically for homogeneous
 solid spheres; it is not a model for hollow shells or arbitrary mass distributions.
 
-**Important status:** these types are groundwork only. The current
-`DeterministicCpuWorldStepper.Step(configuration, bodies)` still uses the
-frictionless `ContactImpulseResolver`, does not consume the material policy, and
-does not yet publish angular-contact diagnostics or rotational energy accounting.
-The limitations below therefore continue to describe the executable world step.
+**Current opt-in integration:** the original
+`Step(configuration, bodies)` overload remains frictionless and source-compatible.
+The overload accepting `CpuWorldContactMaterialPolicy` requires an explicit
+provenance-bearing friction profile for every active unordered body pair, applies
+`CoupledContactImpulseResolver` only after the multiple-contact rejection gate,
+and rejects missing material evidence or non-converged solves before publishing a
+result. It uses the explicitly named homogeneous-solid-sphere inertia
+I = 2/5 mr², applies bounded positional correction to the coupled snapshots, and
+publishes `CpuWorldContactResponse` records with material identity, friction
+regime, contact-space and world impulse, angular impulses about both sphere
+centres, iteration count, residual, and coefficient values.
+
+The opt-in overload removes the frictionless/no-angular-contact limitations from
+its reported limitation set; the original overload retains them. The world-level
+tests currently cover static sticking with tangential spin, torque-free pure
+normal impact, missing-material rejection, and permutation determinism. The
+standalone coupled resolver retains its own dynamic-cone and full-tensor tests.
+
+**Remaining acceptance work:** world-level rotational kinetic-energy accounting,
+angular-momentum accounting about a declared origin, a world-level dynamic-sliding
+fixture, atomic non-convergence injection, generated reference JSON, and the
+correctness-gated benchmark are not yet complete. Existing diagnostics still
+report translational kinetic energy only. Do not describe issue #76 as complete
+until those gates and exact-head CI evidence pass.
 
 ## Explicit limitations
 
