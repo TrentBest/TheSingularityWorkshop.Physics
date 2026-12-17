@@ -121,7 +121,7 @@ until those gates and exact-head CI evidence pass.
 - **Linear swept bounds:** bounds enclose only start/end linear translation for the integrated state.
 - **Single isolated contacts only:** any body in two or more active contacts rejects the step. No piles, chains, stacks, or simultaneous contact islands.
 - **Sphere-only geometry:** no planes, ramps, rails, capsules, meshes, or arbitrary shapes.
-- **Frictionless translational contact response:** contact impulses do not apply torque or change angular velocity; the stepper does not use angular inertia in contact response. Free orientation still advances from the input angular velocity, as covered by `Step_FreeAngularVelocity_IntegratesWorldOrientationWithoutContactTorque`.
+- **Default overload remains frictionless:** `Step(configuration, bodies)` applies only translational normal impulses. The explicit material-policy overload applies coupled angular/tangential response for isolated sphere contacts; it does not add rolling resistance or general rigid-body contact.
 - **No persistence:** contacts are rediscovered each step; no warm starting, sleeping, or persistent manifolds.
 - **No static or prescribed kinematic body type:** every accepted body has positive finite mass and is integrated as a dynamic body.
 
