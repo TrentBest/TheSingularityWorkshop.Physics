@@ -182,6 +182,7 @@ jobs:
           node --check site/movement-response-lab.js
           node --check site/support-observation-lab.js
           node --check site/support-stability-lab.js
+          node --check site/worlds-in-motion.js
           node --check site/particulate.js
           node --check site/squirrel3-core.js
           node --check site/squirrel3-world.js
