@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using TheSingularityWorkshop.Physics.Collision;
 using TheSingularityWorkshop.Physics.Dynamics;
 using TheSingularityWorkshop.Physics.Materials;
@@ -63,15 +64,19 @@ var record = new
 var json = JsonSerializer.Serialize(record, new JsonSerializerOptions { WriteIndented = true }) + Environment.NewLine;
 var path = Path.GetFullPath(args[0]);
 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-if (File.Exists(path) && args.Length == 2 && args[1] == "--check")
+if (args.Length == 2 && args[1] == "--check")
 {
-    if (File.ReadAllText(path) != json)
+    if (!File.Exists(path))
+    {
+        Console.Error.WriteLine($"Committed coupled-friction world run record is missing: {path}");
+        return 1;
+    }
+
+    var committed = JsonNode.Parse(File.ReadAllText(path));
+    var generated = JsonNode.Parse(json);
+    if (!JsonNode.DeepEquals(committed, generated))
     {
         Console.Error.WriteLine("Coupled-friction world run record differs from current Physics output.");
-        Console.Error.WriteLine("Committed record:");
-        Console.Error.WriteLine(File.ReadAllText(path));
-        Console.Error.WriteLine("Fresh Physics output:");
-        Console.Error.WriteLine(json);
         return 1;
     }
 
