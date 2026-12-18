@@ -454,7 +454,7 @@ public class DeterministicCpuWorldCoupledFrictionScalingBenchmarks
     private TheSingularityWorkshop.Physics.World.CpuWorldConfiguration _configuration = null!;
     private TheSingularityWorkshop.Physics.World.CpuWorldBody[] _bodies = null!;
     private TheSingularityWorkshop.Physics.World.CpuWorldContactMaterialPolicy _policy = null!;
-    private TheSingularityWorkshop.Physics.Collision.FrictionRegime _expectedRegime;
+    private TheSingularityWorkshop.Physics.Collision.CoupledContactFrictionRegime _expectedRegime;
 
     [Params(1, 4, 16, 64)]
     public int ContactPairCount { get; set; }
@@ -468,8 +468,8 @@ public class DeterministicCpuWorldCoupledFrictionScalingBenchmarks
         const double deltaTime = 0.01d;
         var isStatic = FrictionCase == "static-sticking";
         _expectedRegime = isStatic
-            ? TheSingularityWorkshop.Physics.Collision.FrictionRegime.Static
-            : TheSingularityWorkshop.Physics.Collision.FrictionRegime.Dynamic;
+            ? TheSingularityWorkshop.Physics.Collision.CoupledContactFrictionRegime.Static
+            : TheSingularityWorkshop.Physics.Collision.CoupledContactFrictionRegime.Dynamic;
         _configuration = new TheSingularityWorkshop.Physics.World.CpuWorldConfiguration(
             "benchmark-coupled-friction-sparse-v1", deltaTime,
             restitution: 0d, penetrationSlopMetres: 0d,
