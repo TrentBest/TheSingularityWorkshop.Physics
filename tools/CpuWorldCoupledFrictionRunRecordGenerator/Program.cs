@@ -140,23 +140,23 @@ static object RunScenario(string scenarioId, Vector3d velocityA, Vector3d veloci
         }),
         contactResponses = result.ContactResponses.Select(response => new
         {
-            response.ContactId,
-            response.MaterialId,
+            contactId = response.ContactId,
+            materialId = response.MaterialId,
             frictionRegime = response.FrictionRegime.ToString(),
             impulseCoordinatesNewtonSeconds = Vec(response.ImpulseCoordinatesNewtonSeconds),
             impulseOnBodyBWorldNewtonSeconds = Vec(response.ImpulseOnBodyBWorldNewtonSeconds),
             angularImpulseOnBodyANewtonMetreSeconds = Vec(response.AngularImpulseOnBodyANewtonMetreSeconds),
             angularImpulseOnBodyBNewtonMetreSeconds = Vec(response.AngularImpulseOnBodyBNewtonMetreSeconds),
-            response.Iterations,
-            response.Residual,
-            response.StaticCoefficient,
-            response.DynamicCoefficient
+            iterations = response.Iterations,
+            residual = response.Residual,
+            staticCoefficient = response.StaticCoefficient,
+            dynamicCoefficient = response.DynamicCoefficient
         }),
         diagnostics = new
         {
-            result.Diagnostics.BroadphaseCandidateCount,
-            result.Diagnostics.EndpointContactCount,
-            result.Diagnostics.ResolvedContactCount,
+            broadphaseCandidateCount = result.Diagnostics.BroadphaseCandidateCount,
+            endpointContactCount = result.Diagnostics.EndpointContactCount,
+            resolvedContactCount = result.Diagnostics.ResolvedContactCount,
             totalPositionCorrectionMetres = result.Diagnostics.TotalPositionCorrectionMetres,
             momentumResidualKilogramMetresPerSecond = Vec(result.Diagnostics.MomentumResidualKilogramMetresPerSecond),
             kineticEnergyBeforeJoules = result.Diagnostics.KineticEnergyBeforeJoules,
