@@ -29,10 +29,10 @@ The proposed paired destination is specified in [the Physics Water & Fire experi
  
 ## Evidence contract
 
-The Pages copies of the projectile, terrain, acoustic, and material artifacts must match their canonical records and fresh output from the corresponding Physics generators. The material profile generator instantiates the actual `MaterialDefinition`, `PropertyValueRecord`, and `MaterialPropertyProfile` types. CI checks identity/version alignment, explicit fictional/illustrative classification, provenance, and the preservation of `Unknown` with null bounds.
+The Pages copies of the projectile, terrain, acoustic, and material artifacts must match their canonical records and fresh output from the corresponding Physics generators. The material profile generator instantiates the actual `MaterialDefinition`, `PropertyValueRecord`, and `MaterialPropertyProfile` types. CI checks identity/version alignment, explicit fictional/illustrative classification, provenance, and the preservation of `Unknown` with null bounds. The Pages workflow also parses every HTML entry point and verifies that local `href`, `src`, and `poster` targets and ordinary fragment anchors resolve inside the artifact; this catches links that escape the GitHub Pages repository path.
 
 The client does not invent run IDs, source revisions, conditions, or property values. Unknown values remain explicit. No browser-side solver or material behavior inference is implemented.
 
 ## Deployment
 
-`.github/workflows/physics-pages.yml` builds and validates the artifact on relevant development pushes and pull requests. Deployment remains gated behind an explicit workflow dispatch on `development` with `deploy=true`, invoking the pinned CiAi reusable workflow. This implementation update does not authorize or trigger deployment.
+`.github/workflows/physics-pages.yml` builds and validates the artifact on relevant development pushes and pull requests. The latest recorded run [#49965004197](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/49965004197) passed artifact assembly/upload, but its deployment job was skipped because it was a push. Deployment remains gated behind an explicit workflow dispatch on `development` with `deploy=true`, invoking the pinned CiAi reusable workflow. The current link-validation and Squirrel3 documentation-link corrections are awaiting their own CI run; this implementation update does not authorize or trigger deployment.
