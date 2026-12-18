@@ -54,6 +54,7 @@ on:
       - "microbundles/BathymetricShallowWater2D/**"
       - "microbundles/SurfaceCombustionSimulation/**"
       - "README.MicroBundles.md"
+      - "tools/validate_physics_pages_site.py"
       - ".github/workflows/physics-pages.yml"
   pull_request:
     branches:
@@ -107,6 +108,7 @@ on:
       - "microbundles/BathymetricShallowWater2D/**"
       - "microbundles/SurfaceCombustionSimulation/**"
       - "README.MicroBundles.md"
+      - "tools/validate_physics_pages_site.py"
       - ".github/workflows/physics-pages.yml"
   workflow_dispatch:
     inputs:
@@ -382,6 +384,9 @@ jobs:
           grep -q 'type="module" src="./materials-experience.js"' site/index.html
           grep -q 'href="./materials.css"' site/index.html
           echo "PASS: Physics Pages static entry points are present."
+
+      - name: Validate all local Pages links and embedded assets
+        run: python3 tools/validate_physics_pages_site.py site
 
       - name: Stamp Jazz Hands onto every published HTML page
         shell: bash
