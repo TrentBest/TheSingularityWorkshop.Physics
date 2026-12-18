@@ -441,3 +441,128 @@ public class DeterministicNoiseBenchmarks
         return checksum;
     }
 }
+
+
+/// <summary>
+/// Measures the opt-in coupled Coulomb-friction world path over sparse, disjoint
+/// contact sets. Every benchmark case is correctness-gated before timing.
+/// </summary>
+[MemoryDiagnoser]
+[BenchmarkCategory("PHY-CPU-WORLD-COUPLED-FRICTION")]
+public class DeterministicCpuWorldCoupledFrictionScalingBenchmarks
+{
+    private TheSingularityWorkshop.Physics.World.CpuWorldConfiguration _configuration = null!;
+    private TheSingularityWorkshop.Physics.World.CpuWorldBody[] _bodies = null!;
+    private TheSingularityWorkshop.Physics.World.CpuWorldContactMaterialPolicy _policy = null!;
+    private TheSingularityWorkshop.Physics.Collision.FrictionRegime _expectedRegime;
+
+    [Params(1, 4, 16, 64)]
+    public int ContactPairCount { get; set; }
+
+    [Params("static-sticking", "dynamic-sliding")]
+    public string FrictionCase { get; set; } = "static-sticking";
+
+    [GlobalSetup]
+    public void Setup()
+    {
+        const double deltaTime = 0.01d;
+        var isStatic = FrictionCase == "static-sticking";
+        _expectedRegime = isStatic
+            ? TheSingularityWorkshop.Physics.Collision.FrictionRegime.Static
+            : TheSingularityWorkshop.Physics.Collision.FrictionRegime.Dynamic;
+        _configuration = new TheSingularityWorkshop.Physics.World.CpuWorldConfiguration(
+            "benchmark-coupled-friction-sparse-v1", deltaTime,
+            restitution: 0d, penetrationSlopMetres: 0d,
+            correctionFraction: 0.8d, maximumCorrectionMetres: 0.2d,
+            maximumCoupledContactIterations: 100_000);
+        _bodies = new TheSingularityWorkshop.Physics.World.CpuWorldBody[ContactPairCount * 2];
+        var assignments = new List<TheSingularityWorkshop.Physics.World.CpuWorldContactMaterialAssignment>(ContactPairCount);
+
+        for (var pair = 0; pair < ContactPairCount; pair++)
+        {
+            var centre = pair * 4d;
+            var leftId = $"body-{pair:D3}-a";
+            var rightId = $"body-{pair:D3}-b";
+            var rightInitialY = isStatic ? -0.01d : 0d;
+            var rightTangentialVelocity = isStatic ? 1d : 10d;
+            var leftState = new TheSingularityWorkshop.Physics.Dynamics.RigidBodyState(
+                leftId,
+                new TheSingularityWorkshop.Physics.Spatial.Pose3d(
+                    new TheSingularityWorkshop.Physics.Spatial.Vector3d(centre - 0.5d, 0d, 0d),
+                    TheSingularityWorkshop.Physics.Spatial.Quaterniond.Identity),
+                new TheSingularityWorkshop.Physics.Spatial.Vector3d(1d, 0d, 0d),
+                TheSingularityWorkshop.Physics.Spatial.Vector3d.Zero, 0, 0d);
+            var rightState = new TheSingularityWorkshop.Physics.Dynamics.RigidBodyState(
+                rightId,
+                new TheSingularityWorkshop.Physics.Spatial.Pose3d(
+                    new TheSingularityWorkshop.Physics.Spatial.Vector3d(centre + 0.5d, rightInitialY, 0d),
+                    TheSingularityWorkshop.Physics.Spatial.Quaterniond.Identity),
+                new TheSingularityWorkshop.Physics.Spatial.Vector3d(-1d, rightTangentialVelocity, 0d),
+                TheSingularityWorkshop.Physics.Spatial.Vector3d.Zero, 0, 0d);
+            var leftDefinition = new TheSingularityWorkshop.Physics.World.CpuWorldBodyDefinition(
+                leftId, 1d, 0.5d, TheSingularityWorkshop.Physics.Spatial.Vector3d.Zero);
+            var rightDefinition = new TheSingularityWorkshop.Physics.World.CpuWorldBodyDefinition(
+                rightId, 1d, 0.5d, TheSingularityWorkshop.Physics.Spatial.Vector3d.Zero);
+            _bodies[pair * 2] = new TheSingularityWorkshop.Physics.World.CpuWorldBody(leftDefinition, leftState);
+            _bodies[pair * 2 + 1] = new TheSingularityWorkshop.Physics.World.CpuWorldBody(rightDefinition, rightState);
+            assignments.Add(new TheSingularityWorkshop.Physics.World.CpuWorldContactMaterialAssignment(
+                leftId, rightId, CreateIllustrativeFriction()));
+        }
+
+        _policy = new TheSingularityWorkshop.Physics.World.CpuWorldContactMaterialPolicy(assignments);
+
+        // Correctness gate: the measured case must resolve exactly the declared
+        // number of isolated contacts in the expected friction regime, conserve
+        // internal linear/angular momentum within tolerance, and not add total
+        // translational-plus-rotational kinetic energy.
+        var reference = TheSingularityWorkshop.Physics.World.DeterministicCpuWorldStepper.Step(
+            _configuration, _bodies, _policy);
+        var totalEnergyBefore = reference.Diagnostics.KineticEnergyBeforeJoules +
+            reference.Diagnostics.RotationalKineticEnergyBeforeJoules!.Value;
+        var totalEnergyAfter = reference.Diagnostics.KineticEnergyAfterJoules +
+            reference.Diagnostics.RotationalKineticEnergyAfterJoules!.Value;
+        if (reference.Diagnostics.EndpointContactCount != ContactPairCount ||
+            reference.Diagnostics.ResolvedContactCount != ContactPairCount ||
+            reference.ContactResponses.Count != ContactPairCount ||
+            reference.ContactResponses.Any(response => response.FrictionRegime != _expectedRegime) ||
+            reference.Diagnostics.MomentumResidualKilogramMetresPerSecond.Magnitude > 1e-10d ||
+            reference.Diagnostics.AngularMomentumResidualKilogramMetreSquaredPerSecond!.Value.Magnitude > 1e-9d ||
+            totalEnergyAfter > totalEnergyBefore + 1e-10d)
+        {
+            throw new InvalidOperationException(
+                $"Invalid coupled-friction benchmark fixture: expected {ContactPairCount} isolated " +
+                $"{_expectedRegime} contacts; observed {reference.Diagnostics.ResolvedContactCount}; " +
+                $"linear residual {reference.Diagnostics.MomentumResidualKilogramMetresPerSecond.Magnitude:R} kg m/s; " +
+                $"angular residual {reference.Diagnostics.AngularMomentumResidualKilogramMetreSquaredPerSecond!.Value.Magnitude:R} kg m²/s.");
+        }
+    }
+
+    [Benchmark]
+    public double FullWorldStepWithCoupledFriction()
+    {
+        var result = TheSingularityWorkshop.Physics.World.DeterministicCpuWorldStepper.Step(
+            _configuration, _bodies, _policy);
+        return result.Diagnostics.KineticEnergyAfterJoules +
+            result.Diagnostics.RotationalKineticEnergyAfterJoules!.Value +
+            result.ContactResponses.Sum(response => response.Residual);
+    }
+
+    private static TheSingularityWorkshop.Physics.Collision.ContactFrictionDefinition CreateIllustrativeFriction()
+    {
+        const string materialId = "benchmark-illustrative-solid";
+        const string sourceId = "cpu-world-coupled-friction-benchmark";
+        const string conditions = "Illustrative benchmark fixture; not empirical material data.";
+        var staticCoefficient = new TheSingularityWorkshop.Physics.Materials.MaterialPropertyDefinition(
+            materialId,
+            TheSingularityWorkshop.Physics.Collision.ContactFrictionDefinition.StaticCoefficientPropertyId,
+            0.8d, "1", TheSingularityWorkshop.Physics.Materials.PropertyEvidenceStatus.Illustrative,
+            sourceId, "1", "benchmark-fixture", "1", 0d, 2d, conditions);
+        var dynamicCoefficient = new TheSingularityWorkshop.Physics.Materials.MaterialPropertyDefinition(
+            materialId,
+            TheSingularityWorkshop.Physics.Collision.ContactFrictionDefinition.DynamicCoefficientPropertyId,
+            0.4d, "1", TheSingularityWorkshop.Physics.Materials.PropertyEvidenceStatus.Illustrative,
+            sourceId, "1", "benchmark-fixture", "1", 0d, 2d, conditions);
+        return new TheSingularityWorkshop.Physics.Collision.ContactFrictionDefinition(
+            staticCoefficient, dynamicCoefficient);
+    }
+}
