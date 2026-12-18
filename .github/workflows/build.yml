@@ -837,6 +837,49 @@ jobs:
             /tmp/quadrature.actual.json
             /tmp/quadrature.actual.svg
 
+      - name: Generate coupled-friction CPU world run record from production Physics stepper
+        run: dotnet run --project tools/CpuWorldCoupledFrictionRunRecordGenerator/CpuWorldCoupledFrictionRunRecordGenerator.csproj --configuration Release -- /tmp/cpu-world-coupled-friction.run.json
+
+      - name: Validate coupled-friction world run record and analytical regimes
+        run: |
+          python3 - <<'PY'
+          import json
+          import math
+          from pathlib import Path
+
+          record = json.loads(Path('/tmp/cpu-world-coupled-friction.run.json').read_text(encoding='utf-8'))
+          assert record['schema'] == 'the-singularity-workshop.physics.cpu-world-coupled-friction.v1'
+          assert record['material']['evidenceStatus'] == 'Illustrative'
+          assert record['material']['staticCoefficient'] == 0.8
+          assert record['material']['dynamicCoefficient'] == 0.4
+          scenarios = {scenario['scenarioId']: scenario for scenario in record['scenarios']}
+          assert set(scenarios) == {'static-sticking-tangential-slip', 'dynamic-sliding', 'pure-normal-impact'}
+          sticking = scenarios['static-sticking-tangential-slip']
+          response = sticking['contactResponses'][0]
+          assert response['frictionRegime'] == 'Static'
+          assert math.isclose(response['impulseOnBodyBWorldNewtonSeconds']['y'], -1 / 6.802, rel_tol=0, abs_tol=1e-10)
+          expected_spin = 0.49 * (1 / 6.802) / 0.1
+          for body in sticking['outputBodies']:
+              assert math.isclose(body['angularVelocityRadiansPerSecond']['z'], expected_spin, rel_tol=0, abs_tol=1e-10)
+          sliding = scenarios['dynamic-sliding']
+          assert sliding['contactResponses'][0]['frictionRegime'] == 'Dynamic'
+          pure_normal = scenarios['pure-normal-impact']
+          assert pure_normal['contactResponses'][0]['frictionRegime'] == 'Static'
+          for impulse in pure_normal['contactResponses'][0]['angularImpulseOnBodyANewtonMetreSeconds'].values():
+              assert impulse == 0
+          for scenario in record['scenarios']:
+              diagnostics = scenario['diagnostics']
+              assert diagnostics['angularMomentumResidualKilogramMetreSquaredPerSecond'] is not None
+              assert all(math.isfinite(value) for value in diagnostics['momentumResidualKilogramMetresPerSecond'].values())
+          print('Validated Physics-generated sticking, sliding, and torque-free normal-contact scenarios.')
+          PY
+
+      - name: Upload coupled-friction CPU world run record
+        uses: actions/upload-artifact@v7
+        with:
+          name: cpu-world-coupled-friction-run-record
+          path: /tmp/cpu-world-coupled-friction.run.json
+
       - name: Restore
         run: dotnet restore TheSingularityWorkshop.Physics.sln
 
