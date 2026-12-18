@@ -70,7 +70,7 @@ A domain outline for electrochemical and mechanical/thermal storage, cell-to-pac
 
 [Read Nuclear Fission Facilities](nuclear-fission-facilities.md) · [Descriptor](nuclear-fission-facilities.book.json)
 
-A public-information educational outline for fission physics, delayed response, heat removal, thermal conversion, residual heat, and generic protective concepts. It explicitly excludes plant-specific operating procedures, setpoints, security details, and safety-critical training. No reactor simulator is claimed implemented.
+A public-information educational outline for fission physics, delayed response, heat removal, thermal conversion, residual heat, and generic protective concepts. It links to the implemented bounded macroscopic declared thermal-source ledger while explicitly excluding plant-specific operating procedures, setpoints, security details, and safety-critical training. No reactor or facility simulator is claimed implemented.
 
 ## Specialist sourcebooks — LOD 2
 
