@@ -74,7 +74,7 @@ public sealed class DeclaredNuclearThermalSourceTests
             CreateDefinition(double.MaxValue), NuclearThermalSourceState.Initial, 2d));
         Assert.Throws<OverflowException>(() => DeclaredNuclearThermalSource.Advance(
             CreateDefinition(1d),
-            new NuclearThermalSourceState(double.MaxValue, 0d, 0d), 1d));
+            new NuclearThermalSourceState(double.MaxValue, 0d, 0d), double.MaxValue));
     }
 
     private static DeclaredNuclearThermalSourceDefinition CreateDefinition(double powerWatts) =>
