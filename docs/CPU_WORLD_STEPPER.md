@@ -121,25 +121,10 @@ positional stabilization. The resulting angular-momentum residual is exposed
 separately. The legacy frictionless overload leaves rotational/angular
 accounting fields null because it does not declare a contact inertia model.
 
-**Validation checkpoint (2026-12-17):** the mechanics/docs source checkpoint
-`e16c81ea8fa9f0b758b17d874fcd5fdd7e403ae5` passed Build and Tests, Volcanic
-Terrain Export, Inclined Plane Vector Contract, Physics-to-Gestures Contract
-Tests, and Sith Policy. The two subsequent commits through current
-`development` head `3d1cac81a2ef9df2a1a3d92336c78e020da22887` are policy-evidence
-refresh plus an analytical test strengthening; the latter's exact-head CI is
-pending. A benchmark run on the earlier source checkpoint
-`65483e8ecaa7c613be3db5d48b1cd4e252446f4a` completed build, correctness tests,
-and benchmark execution, but it is not a benchmark of the final iteration-cap
-checkpoint.
+**Validation checkpoint (2026-12-18):** the mechanics/docs source checkpoint `e16c81ea8fa9f0b758b17d874fcd5fdd7e403ae5` passed Build and Tests, Volcanic Terrain Export, Inclined Plane Vector Contract, Physics-to-Gestures Contract Tests, and Sith Policy. The subsequent analytical fixture strengthening initially failed Build and Tests run `50206129563`: tangential translation also shifted the second sphere laterally, so the endpoint normal was tilted and the simplified aligned-contact effective-mass expectation did not apply. The fixture has since been corrected by offsetting the initial body position so the endpoint centres align while preserving tangential slip. The corrected test and documentation reconciliation are committed on `development`; fresh exact-head CI is still queued and is not claimed green. A benchmark run on the earlier source checkpoint `65483e8ecaa7c613be3db5d48b1cd4e252446f4a` completed build, correctness tests, and benchmark execution, but it is not a benchmark of the final iteration-cap checkpoint.
 
-**Remaining acceptance work:** a committed C#-generated coupled-friction
-reference JSON with CI regeneration/comparison, successful exact-head CI for
-the analytical assertion and any resulting documentation/record changes, and
-benchmark evidence against the accepted mechanics source. The maximum
-coupled-solver iteration count is an explicit positive world-configuration
-value; a one-iteration forced non-convergence test verifies that the opt-in
-step rejects rather than publishing partial body states.
-Do not describe issue #76 as complete until those gates pass.
+**Remaining acceptance work:** `tools/CpuWorldCoupledFrictionRunRecordGenerator` now executes static sticking, dynamic sliding, and pure-normal impact through the production world stepper. Build and Tests generates and analytically validates its JSON artifact. Still required: inspect and commit that generated record, add CI regeneration-versus-committed-fixture comparison, obtain successful exact-head CI for the corrected analytical fixture and documentation/record changes, and collect benchmark evidence against the accepted mechanics source. The maximum coupled-solver iteration count is an explicit positive world-configuration value; a one-iteration forced non-convergence test verifies that the opt-in step rejects rather than publishing partial body states.
+
 
 ## Explicit limitations
 
