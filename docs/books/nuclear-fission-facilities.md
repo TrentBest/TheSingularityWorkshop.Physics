@@ -8,7 +8,7 @@
 
 **Descriptor:** [nuclear-fission-facilities.book.json](nuclear-fission-facilities.book.json)
 
-**Status:** public-information educational sourcebook outline. No reactor kinetics, plant dynamics, control-system model, or facility simulator is claimed implemented.
+**Status:** a bounded macroscopic declared thermal-source ledger is implemented; no reactor kinetics, plant dynamics, control-system model, or facility simulator is claimed.
 
 ## 1. Purpose and boundary
 
@@ -48,6 +48,7 @@ Any point-kinetics implementation must be independently checked against publishe
 A fission facility is a coupled energy system. The educational model should trace heat from a declared source boundary through a generic coolant/working-fluid abstraction, heat exchanger, thermal cycle, shaft work, generator, and electrical output.
 
 Physics already provides reusable foundations:
+- [DeclaredNuclearThermalSource](../../Physics/Nuclear/DeclaredNuclearThermalSource.cs) integrates a versioned, explicitly declared macroscopic thermal power and a separate caller-supplied residual-heat input over logical time. See the [source contract and limits](../NUCLEAR_THERMAL_SOURCE.md).
 - [LumpedThermalState](../../Physics/Thermodynamics/LumpedThermalState.cs) for a declared constant-specific-heat thermal state;
 - [ThermalConduction](../../Physics/Thermodynamics/ThermalConduction.cs) for bounded lumped-body conduction;
 - [PhaseChangeThermalState](../../Physics/Thermodynamics/PhaseChangeThermalState.cs) for one equilibrium phase-change case;
@@ -58,9 +59,9 @@ These are building blocks, not a reactor or steam-cycle solver. A future working
 
 ## 5. Shutdown, stored heat, and residual heat
 
-A teaching scenario must not conflate a change in the modeled chain reaction with an instantaneous disappearance of thermal energy. The model should distinguish the reactor-power abstraction, energy already stored in modeled materials and fluids, ongoing heat transfer, and a separately declared residual/decay-heat input when that effect is included.
+A teaching scenario must not conflate a change in the modeled chain reaction with an instantaneous disappearance of thermal energy. The source ledger keeps its declared source input separate from residual heat, which is supplied independently by the caller on each interval. It does not predict decay heat or infer it from shutdown.
 
-The first implementation may use an explicitly authored residual-heat curve as an educational input, but it must be labelled as scenario data until a validated public-data model exists. Heat-removal failure, thermal inertia, and protective-state transitions should be represented as physical state changes with visible assumptions, not as arbitrary game penalties.
+The model should distinguish the reactor-power abstraction, energy already stored in modeled materials and fluids, ongoing heat transfer, and a separately declared residual/decay-heat input when that effect is included. Any authored residual-heat curve remains scenario data until a validated public-data model exists. Heat-removal failure, thermal inertia, and protective-state transitions should be represented as physical state changes with visible assumptions, not as arbitrary game penalties.
 
 ## 6. Instrumentation and protective concepts
 
@@ -84,7 +85,7 @@ Every subsystem needs a system boundary and a ledger. Track source energy, store
 
 ## 8. Playable educational experiences
 
-The facility can become a systems-thinking game without becoming a real-plant simulator.
+A facility can become a systems-thinking game without becoming a real-plant simulator.
 
 A scenario may begin in an abandoned or unstaffed fictional facility after a disaster. Players learn through observation, diagnosis, and abstract station interactions. The machine's physical state changes only through the declared Physics model. The game may reward:
 - finding the right subsystem from incomplete but fair evidence;
@@ -114,14 +115,14 @@ No model-generated image or game panel should imply greater fidelity than the so
 ## 10. Staged implementation
 
 1. Complete the public theory chapters and source bibliography.
-2. Extend the generic thermal conversion ledger with reference cases and conservation residuals.
+2. Extend the declared nuclear source ledger with a validated thermal transport and working-fluid boundary; retain the separate source and residual-heat inputs.
 3. Define a working-fluid property contract with traceable public data and applicability conditions.
 4. Implement a bounded heat-exchanger/working-fluid teaching model.
 5. Add a generic turbine/shaft/generator state model.
 6. Implement a separate educational point-kinetics model only after its assumptions, references, and numerical tests are ready.
-7. Add a transparent residual-heat input/model and couple it to thermal state.
+7. Add a transparent residual-heat model only when its public evidence and validation support it; until then, keep residual heat explicitly caller-declared scenario input.
 8. Compose the subsystems into a facility-level educational scenario through host adapters; keep narrative and game mechanics outside Physics.
 
 ## 11. Limitations
 
-This sourcebook is an outline, not a completed nuclear engineering textbook. It does not implement a reactor, predict the behavior of a real plant, specify operational controls, or certify a training environment. All future models remain bounded educational approximations and must be labelled accordingly.
+This sourcebook is an educational domain guide, not a completed nuclear engineering textbook. It does not implement a reactor, predict the behavior of a real plant, specify operational controls, or certify a training environment. All future models remain bounded educational approximations and must be labelled accordingly.
