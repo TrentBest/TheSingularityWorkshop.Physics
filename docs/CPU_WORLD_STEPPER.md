@@ -104,9 +104,13 @@ centres, iteration count, residual, and coefficient values.
 
 The opt-in overload removes the frictionless/no-angular-contact limitations from
 its reported limitation set; the original overload retains them. The world-level
-tests currently cover static sticking with tangential spin, torque-free pure
-normal impact, missing-material rejection, and permutation determinism. The
-standalone coupled resolver retains its own dynamic-cone and full-tensor tests.
+tests cover static sticking with tangential spin (including an analytical
+effective-mass and angular-velocity assertion), torque-free pure normal impact,
+dynamic sliding and the Coulomb bound, non-increasing total translational-plus-
+rotational kinetic energy, missing-material rejection, permutation determinism,
+and atomic rejection when a deliberately constrained dynamic solve does not
+converge. The standalone coupled resolver retains its own dynamic-cone and
+full-tensor tests.
 
 **Accounting now included in the opt-in path:** rotational kinetic energy is
 reported separately from translational energy. Angular momentum is evaluated
@@ -117,12 +121,24 @@ positional stabilization. The resulting angular-momentum residual is exposed
 separately. The legacy frictionless overload leaves rotational/angular
 accounting fields null because it does not declare a contact inertia model.
 
-**Remaining acceptance work:** exact-head CI evidence, stronger analytical
-checks of angular-momentum and energy accounting, generated reference JSON,
-and the correctness-gated benchmark remain. The maximum coupled-solver iteration
-count is now an explicit positive world-configuration value; a one-iteration
-forced non-convergence test verifies that the opt-in step rejects rather than
-publishing partial body states.
+**Validation checkpoint (2026-12-17):** the mechanics/docs source checkpoint
+`e16c81ea8fa9f0b758b17d874fcd5fdd7e403ae5` passed Build and Tests, Volcanic
+Terrain Export, Inclined Plane Vector Contract, Physics-to-Gestures Contract
+Tests, and Sith Policy. The two subsequent commits through current
+`development` head `3d1cac81a2ef9df2a1a3d92336c78e020da22887` are policy-evidence
+refresh plus an analytical test strengthening; the latter's exact-head CI is
+pending. A benchmark run on the earlier source checkpoint
+`65483e8ecaa7c613be3db5d48b1cd4e252446f4a` completed build, correctness tests,
+and benchmark execution, but it is not a benchmark of the final iteration-cap
+checkpoint.
+
+**Remaining acceptance work:** a committed C#-generated coupled-friction
+reference JSON with CI regeneration/comparison, successful exact-head CI for
+the analytical assertion and any resulting documentation/record changes, and
+benchmark evidence against the accepted mechanics source. The maximum
+coupled-solver iteration count is an explicit positive world-configuration
+value; a one-iteration forced non-convergence test verifies that the opt-in
+step rejects rather than publishing partial body states.
 Do not describe issue #76 as complete until those gates pass.
 
 ## Explicit limitations
