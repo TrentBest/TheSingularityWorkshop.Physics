@@ -120,7 +120,7 @@ The `development` source inventory confirms there is no Physics-owned airborne p
 [Issue #72](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/72) is the implementation program. Its first gate is a versioned, deterministic source/field contract with stable identities, model revision, logical tick/time, coordinate frame, explicit units, bounds, provenance, and separate semantics for emission, airborne concentration, medium velocity, and deposited surface state. The initial model must state exactly which transport terms it implements. Until then, any natural-phenomena visual cloud is a fixture or conceptual placeholder, not a Physics result.
 
 
-## Coupled friction in deterministic sphere world — partial integration
+## Coupled friction in deterministic sphere world — opt-in integration
 
 The opt-in `DeterministicCpuWorldStepper.Step(configuration, bodies, policy)`
 path now composes the existing provenance-aware coupled Coulomb solver for
@@ -132,10 +132,10 @@ overload remains unchanged.
 
 The opt-in path now reports rotational kinetic energy and angular-momentum
 balance about the declared world origin, including explicit external-impulse
-and positional-stabilization terms. Issue
-[#76](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/76)
-remains open: a world-level dynamic-sliding fixture, injectable non-convergence
-atomicity test, generated reference JSON, stronger analytical accounting checks,
-and correctness-gated benchmark evidence are still outstanding. Do not promote
-the composition to a complete rigid-body capability or hand it to StoryBuilder
-as an executable friction demonstration until those gates pass.
+and positional-stabilization terms. Issue [#76](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/76)
+remains open for the generated C# reference JSON, corrected analytical fixture's
+fresh exact-head CI, final correctness-gated benchmark evidence, and any resulting
+follow-up corrections. The world-level dynamic-sliding fixture and bounded
+non-convergence atomicity test are present. Do not promote the composition to a
+complete rigid-body capability or hand it to StoryBuilder as an executable
+friction demonstration until the remaining gates pass.
