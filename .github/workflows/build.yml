@@ -840,6 +840,9 @@ jobs:
       - name: Generate coupled-friction CPU world run record from production Physics stepper
         run: dotnet run --project tools/CpuWorldCoupledFrictionRunRecordGenerator/CpuWorldCoupledFrictionRunRecordGenerator.csproj --configuration Release -- /tmp/cpu-world-coupled-friction.run.json
 
+      - name: Compare committed coupled-friction reference record with production Physics output
+        run: dotnet run --project tools/CpuWorldCoupledFrictionRunRecordGenerator/CpuWorldCoupledFrictionRunRecordGenerator.csproj --configuration Release -- docs/records/cpu-world-coupled-friction-reference.json --check
+
       - name: Validate coupled-friction world run record and analytical regimes
         run: |
           python3 - <<'PY'
