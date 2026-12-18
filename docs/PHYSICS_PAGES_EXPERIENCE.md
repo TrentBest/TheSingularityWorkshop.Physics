@@ -186,11 +186,12 @@ The Pages workflow checks that the exhibit entry point, stylesheet, script, and 
 
 ## Worlds in Motion — integrated Physics showcase prototype
 
-The new `site/worlds-in-motion.html` route is the first attempt to make the Physics Pages feel like one connected physical world rather than a directory of individual instruments. It opens with a silent invitation, then presents an interactive perspective stage with four selectable source-backed exhibits:
+The new `site/worlds-in-motion.html` route is the first attempt to make the Physics Pages feel like one connected physical world rather than a directory of individual instruments. It opens with a silent invitation, then presents an interactive perspective stage with five selectable source-backed exhibits:
 
 - **Mechanics:** the projectile path and current state are drawn from `site/data/projectile-trajectory.run.json`; the visitor scrubs the recorded logical steps and inspects position and velocity.
 - **Geology:** the edited 17 × 17 terrain surface is drawn from `site/data/terrain-height-field.run.json`; the bounded edit region and changed-sample count remain visible.
 - **Acoustics:** the source/listener geometry and 5 m / 14.58 ms observation are drawn from `site/data/acoustic-observation.run.json`; expanding rings are explanatory visuals, not an audio waveform or room solver.
+- **Particulate transport:** the source-generated three-state, two-cell mass-concentration record is rendered as cell volumes; visitors inspect emission and closed-boundary advection while total airborne mass remains conserved.
 - **Electricity:** the declared 120 V DC bus, 1,500 W generation capacity, 1,800 W demand, and 300 W overload are drawn from `site/data/electrical-grid-all-loads-enabled.run.json`.
 
 The visitor can orbit and zoom; scrub the projectile's recorded state; blend the terrain from base to edited samples; advance the acoustic wavefront against the recorded propagation delay; switch between the all-loads-enabled and heater-isolated electrical records; and inspect source/model identifiers and evidence boundaries. The route uses a small hand-authored Canvas 2D perspective projection with no external graphics framework. Its client is isolated in `site/worlds-in-motion.js` and syntax-checked by Pages CI; `site/tests/worlds-in-motion-records.test.mjs` verifies the record identities, sample completeness, terrain edit count, acoustic propagation relation, and electrical scenario pair. It is a visual integration of existing run records, not a live Physics solver, not a Renderer/Visualize frame, and not a physical-GPU claim. Missing records are reported as unavailable rather than replaced with invented values.
