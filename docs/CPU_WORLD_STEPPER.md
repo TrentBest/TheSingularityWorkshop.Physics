@@ -2,9 +2,9 @@
 
 ## Purpose and supported model
 
-`DeterministicCpuWorldStepper` composes the existing bounded mechanics primitives into one authoritative, fixed-step CPU reference path. It currently accepts finite-mass spherical bodies with constant world-frame linear acceleration over one fixed timestep. Free angular velocity is also integrated into body orientation by the shared rigid-body integrator; this is unconstrained rotational drift, not torque-driven rotational dynamics.
+`DeterministicCpuWorldStepper` composes the existing bounded mechanics primitives into an authoritative, fixed-step CPU reference path. It accepts finite-mass spherical bodies with constant world-frame linear acceleration over one fixed timestep. Free angular velocity is integrated into body orientation; an explicit contact-material-policy overload additionally composes coupled Coulomb friction and angular contact response using the named homogeneous-solid-sphere inertia assumption. The original two-argument overload remains source-compatible and frictionless.
 
-It is a deliberately small interacting-world contract, not a universal rigid-body engine. It has no static/kinematic body kind, arbitrary collision shapes, friction, rolling resistance, angular contact response, persistent contact cache, simultaneous multi-contact solver, joints, CCD, or articulated mechanics.
+This is a deliberately bounded interacting-world contract, not a universal rigid-body engine. It does not yet provide static/kinematic body kinds, arbitrary collision shapes, rolling resistance, persistent contact caches, simultaneous multi-contact islands, joints, CCD, or articulated mechanics.
 
 ## Authoritative stage order
 
@@ -16,7 +16,7 @@ For one call to `Step(configuration, bodies)`, the implementation performs:
 4. **Generate broadphase candidates.** Assign numeric proxy IDs from the sorted body order (never runtime hash codes), then use `SweepAndPruneBroadphase`. Candidate pairs are stable and sorted.
 5. **Confirm endpoint contacts.** Run `SphereSphereContactDetector` on integrated endpoint states only. A swept candidate that is separated at the endpoint is not a contact.
 6. **Fail closed on unsupported contact graphs.** If any body participates in more than one active endpoint contact, reject the entire step before response. This prevents order-dependent sequential resolution from being misrepresented as a coupled solver.
-7. **Resolve each isolated contact.** Apply the existing frictionless translational normal impulse, then bounded inverse-mass-weighted positional correction.
+7. **Resolve each isolated contact.** The legacy overload applies the frictionless translational normal impulse. The explicit material-policy overload requires a provenance-bearing pair assignment and applies the coupled normal/tangent Coulomb solve with sphere angular response. Both paths then apply bounded inverse-mass-weighted positional correction.
 8. **Rebuild final broadphase and recompute contact geometry.** Do not return stale pre-correction contact point, normal, separation, or relative velocity. If positional correction introduces a new contact with a previously separated body, reject the step; cascading response is not supported.
 9. **Account and publish.** Compute momentum residual and translational kinetic-energy accounting, then return immutable, ordinally ordered body states and final contact observations. No partial result is returned if a stage fails.
 
@@ -25,7 +25,7 @@ The output tick is the common input tick plus one; elapsed time is the common in
 ## Numerical and diagnostic contract
 
 - Free translation uses semi-implicit Euler as defined by `RigidBodyIntegrator`. Free orientation advances by the integrator's world-frame angular-velocity rotation. Angular velocity remains constant during this unconstrained step.
-- Contact impulse is a single frictionless normal impulse using the configured coefficient of restitution.
+- The legacy overload applies a single frictionless normal impulse. The explicit material-policy overload solves one coupled normal/tangent Coulomb contact using caller-supplied static/dynamic coefficients and an explicitly named homogeneous-solid-sphere inertia model.
 - Position correction is stabilization, not a force or physical impulse; it can introduce non-conservative positional changes.
 - Momentum residual is:
 
