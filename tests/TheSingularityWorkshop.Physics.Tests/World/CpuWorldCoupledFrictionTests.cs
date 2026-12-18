@@ -22,9 +22,12 @@ public sealed class CpuWorldCoupledFrictionTests
             Assert.That(result.ContactResponses, Has.Count.EqualTo(1));
             Assert.That(result.ContactResponses[0].FrictionRegime, Is.EqualTo(CoupledContactFrictionRegime.Static));
             Assert.That(result.ContactResponses[0].MaterialId, Is.EqualTo("fixture-solid"));
-            Assert.That(result.ContactResponses[0].ImpulseOnBodyBWorldNewtonSeconds.Y, Is.LessThan(0d));
-            Assert.That(result.Bodies[0].AngularVelocity.Z, Is.GreaterThan(0d));
-            Assert.That(result.Bodies[1].AngularVelocity.Z, Is.GreaterThan(0d));
+            Assert.That(result.ContactResponses[0].ImpulseOnBodyBWorldNewtonSeconds.Y,
+                Is.EqualTo(-1d / 6.802d).Within(1e-10),
+                "For the 0.49 m contact arms and I = 0.1 kg·m², the tangential effective mass is 6.802 kg.");
+            var expectedSpin = 0.49d * (1d / 6.802d) / 0.1d;
+            Assert.That(result.Bodies[0].AngularVelocity.Z, Is.EqualTo(expectedSpin).Within(1e-10));
+            Assert.That(result.Bodies[1].AngularVelocity.Z, Is.EqualTo(expectedSpin).Within(1e-10));
             Assert.That(result.Diagnostics.RotationalKineticEnergyAfterJoules, Is.GreaterThan(0d));
             Assert.That(result.Diagnostics.AngularMomentumResidualKilogramMetreSquaredPerSecond!.Value.Magnitude, Is.LessThan(1e-10));
             Assert.That(result.Limitations, Does.Not.Contain(CpuWorldStepLimitation.FrictionlessTranslationalResponse));
