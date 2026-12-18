@@ -8,6 +8,7 @@ Generate the particulate evidence first with `dotnet run --project tools/Airborn
 
 ## Experiences
 
+- **Worlds in Motion:** new interactive perspective-stage prototype. It reads the source-generated projectile, terrain, acoustic, and electrical-grid records; lets visitors orbit/zoom and inspect the model state; and keeps each exhibit's limitations visible. It is a record-driven browser visualization, not a live solver or Renderer/Visualize runtime integration. The new route is `worlds-in-motion.html`.
 - **Revision Observatory:** an interactive before/after voxel-address inspector driven by a deterministic fixture mirrored from the Physics NUnit contract. It exposes added, removed, material-changed, and provenance-changed cells while rendering complete-classification coverage as a separate evidence channel. It is a test-fixture exhibit, not a live geological survey or browser-side solver.
 - **Observatory Fieldwalk:** optional CSS-3D corridor with WASD/arrow and touch movement, pause/resume, click-to-inspect exhibits, and conventional direct links. Five stations lead to Physics-owned mechanics, geology, acoustics, electricity, and materials evidence. The scene is presentation/navigation only; it is not a Physics solver or a claim of WebGL/WebGPU rendering.
 
