@@ -8,6 +8,7 @@ const terrain = read("terrain-height-field.run.json");
 const acoustics = read("acoustic-observation.run.json");
 const powerEnabled = read("electrical-grid-all-loads-enabled.run.json");
 const powerIsolated = read("electrical-grid-heater-isolated.run.json");
+const particulate = read("airborne-particulate-2d.run.json");
 
 test("Worlds in Motion projectile station consumes the complete recorded Physics trajectory", () => {
   assert.equal(projectile.modelId, "kinematics.constant-acceleration-projectile");
@@ -43,4 +44,17 @@ test("Worlds in Motion power control switches between the two Physics-generated 
   assert.equal(powerIsolated.observation.demandWatts, 600);
   assert.equal(powerIsolated.observation.remainingCapacityWatts, 900);
   assert.equal(powerIsolated.observation.loads.find(load => load.id === "workshop-heater").isEnabled, false);
+});
+
+test("Worlds in Motion particulate station preserves source identity and closed-domain mass", () => {
+  assert.equal(particulate.modelId, "physics.airborne-particulate.source-accumulation-and-closed-advection-2d");
+  assert.equal(particulate.status, "computed-from-physics-model");
+  assert.equal(particulate.samples.length, 3);
+  assert.equal(particulate.definition.grid.width, 2);
+  assert.equal(particulate.definition.grid.height, 1);
+  assert.equal(particulate.samples[1].totalAirborneMassKilograms, 1);
+  assert.equal(particulate.samples[2].totalAirborneMassKilograms, 1);
+  assert.equal(particulate.result.cumulativeEmittedMassKilograms, 1);
+  assert.ok(Math.abs(particulate.result.massBalanceResidualKilograms) <= 1e-12);
+  assert.equal(particulate.provenance.sourceRevision, process.env.PHYSICS_SOURCE_REVISION);
 });
