@@ -182,3 +182,19 @@ The Observatory Fieldwalk's Deep-time Core station now hands off to `site/revisi
 Complete-classification coverage is shown as a separate channel. The deterministic fixture expands its X coverage from [-1, 2] to [-2, 2] while the voxel change list remains independently inspectable. This is an intentionally bounded one-dimensional transect through a test fixture, not a live geological survey, continuous stratigraphic reconstruction, physical process animation, or browser-side solver. The exhibit links directly to the implementation, focused tests, and evidence contract.
 
 The Pages workflow checks that the exhibit entry point, stylesheet, script, and fixture are present, validates JavaScript syntax, and now parses all HTML entry points to verify local links/assets and ordinary fragment anchors remain inside the artifact. The underlying Physics Build and Tests workflow validates the actual comparison implementation and NUnit contract. Build success is not a substitute for browser/device visual acceptance or deployment authorization.
+
+
+## Worlds in Motion — integrated Physics showcase prototype
+
+The new `site/worlds-in-motion.html` route is the first attempt to make the Physics Pages feel like one connected physical world rather than a directory of individual instruments. It opens with a silent invitation, then presents an interactive perspective stage with four selectable source-backed exhibits:
+
+- **Mechanics:** the projectile path and current state are drawn from `site/data/projectile-trajectory.run.json`; the visitor scrubs the recorded logical steps and inspects position and velocity.
+- **Geology:** the edited 17 × 17 terrain surface is drawn from `site/data/terrain-height-field.run.json`; the bounded edit region and changed-sample count remain visible.
+- **Acoustics:** the source/listener geometry and 5 m / 14.58 ms observation are drawn from `site/data/acoustic-observation.run.json`; expanding rings are explanatory visuals, not an audio waveform or room solver.
+- **Electricity:** the declared 120 V DC bus, 1,500 W generation capacity, 1,800 W demand, and 300 W overload are drawn from `site/data/electrical-grid-all-loads-enabled.run.json`.
+
+The visitor can orbit, zoom, select stations, and inspect source/model identifiers and evidence boundaries. The route uses a small hand-authored Canvas 2D perspective projection with no external graphics framework. It is a visual integration of existing run records, not a live Physics solver, not a Renderer/Visualize frame, and not a physical-GPU claim. Missing records are reported as unavailable rather than replaced with invented values.
+
+This is a first visual prototype intended for review, not the finished cinematic or final experience. The next iteration should connect the cinematic arrival to the same world-stage language, add additional source-generated Physics stations as their evidence is ready, improve the scene composition and visitor movement, and preserve the existing direct instrument routes as inspectable fallbacks. The existing Squirrel3/SquirrelNoise5 proving ground remains its own dedicated instrument; it is linked from the new stage rather than collapsed into a generic visualization.
+
+The Pages workflow must validate the new HTML route and its local record references before artifact upload. Deployment, public-route observation, and browser/device acceptance remain separate gates.
