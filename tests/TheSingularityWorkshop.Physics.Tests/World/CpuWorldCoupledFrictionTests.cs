@@ -13,7 +13,7 @@ public sealed class CpuWorldCoupledFrictionTests
     [Test]
     public void Step_ExplicitMaterialAndTangentialSlip_ProducesSpinAndTypedDiagnostics()
     {
-        var bodies = Pair(new Vector3d(1d, 0d, 0d), new Vector3d(-1d, 1d, 0d));
+        var bodies = Pair(new Vector3d(1d, 0d, 0d), new Vector3d(-1d, 1d, 0d), bodyBInitialY: -0.01d);
         var result = DeterministicCpuWorldStepper.Step(Configuration(), bodies, Policy());
 
         Assert.Multiple(() =>
@@ -113,10 +113,10 @@ public sealed class CpuWorldCoupledFrictionTests
             penetrationSlopMetres: 0d, correctionFraction: 0.8d, maximumCorrectionMetres: 0.2d,
             maximumCoupledContactIterations: maximumCoupledIterations);
 
-    private static CpuWorldBody[] Pair(Vector3d velocityA, Vector3d velocityB) =>
+    private static CpuWorldBody[] Pair(Vector3d velocityA, Vector3d velocityB, double bodyBInitialY = 0d) =>
     [
         Body("a", new Vector3d(-0.5d, 0d, 0d), velocityA),
-        Body("b", new Vector3d(0.5d, 0d, 0d), velocityB)
+        Body("b", new Vector3d(0.5d, bodyBInitialY, 0d), velocityB)
     ];
 
     private static CpuWorldBody Body(string id, Vector3d position, Vector3d velocity)
