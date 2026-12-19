@@ -90,22 +90,22 @@ var record = new
         cells = initialCells.Select(cell => new
         {
             cellId = cell.CellId,
-            cell.MaterialId,
-            cell.AreaSquareMeters,
-            cell.FuelMassKilograms,
-            cell.OxygenMassKilograms,
-            cell.ThermalEnergyJoules,
+            materialId = cell.MaterialId,
+            areaSquareMeters = cell.AreaSquareMeters,
+            fuelMassKilograms = cell.FuelMassKilograms,
+            oxygenMassKilograms = cell.OxygenMassKilograms,
+            thermalEnergyJoules = cell.ThermalEnergyJoules,
             parameters = parameters[cell.CellId]
         }),
         thermalConnections = thermalConnections.Select(connection => new
         {
-            connection.FirstCellId,
-            connection.SecondCellId,
+            firstCellId = connection.FirstCellId,
+            secondCellId = connection.SecondCellId,
             thermalConductivityWattsPerMeterKelvin = connection.ThermalConductivity.Value,
-            connection.ThermalConductivity.EvidenceStatus,
-            connection.ContactAreaSquareMeters,
-            connection.SeparationMeters,
-            connection.IsBlocked
+            evidenceStatus = connection.ThermalConductivity.EvidenceStatus,
+            contactAreaSquareMeters = connection.ContactAreaSquareMeters,
+            separationMeters = connection.SeparationMeters,
+            isBlocked = connection.IsBlocked
         }),
         oxygenConnections = Array.Empty<object>(),
         oxygenBoundaries = Array.Empty<object>()
@@ -114,27 +114,27 @@ var record = new
     {
         thermalTransport = new
         {
-            result.ThermalTransport.DurationSeconds,
-            result.ThermalTransport.Transfers,
-            result.ThermalTransport.NetEnergyChangeJoules
+            durationSeconds = result.ThermalTransport.DurationSeconds,
+            transfers = result.ThermalTransport.Transfers,
+            netEnergyChangeJoules = result.ThermalTransport.NetEnergyChangeJoules
         },
         combustion = new
         {
-            result.Combustion.DurationSeconds,
-            result.Combustion.TotalFuelConsumedKilograms,
-            result.Combustion.TotalOxygenConsumedKilograms,
-            result.Combustion.TotalHeatReleasedJoules,
-            result.Combustion.OxygenTransportResidualKilograms,
-            result.Combustion.TotalOxygenSuppliedByBoundariesKilograms,
+            durationSeconds = result.Combustion.DurationSeconds,
+            totalFuelConsumedKilograms = result.Combustion.TotalFuelConsumedKilograms,
+            totalOxygenConsumedKilograms = result.Combustion.TotalOxygenConsumedKilograms,
+            totalHeatReleasedJoules = result.Combustion.TotalHeatReleasedJoules,
+            oxygenTransportResidualKilograms = result.Combustion.OxygenTransportResidualKilograms,
+            totalOxygenSuppliedByBoundariesKilograms = result.Combustion.TotalOxygenSuppliedByBoundariesKilograms,
             cells = result.Combustion.Cells.Select(cell => new
             {
                 cellId = cell.InitialState.CellId,
-                cell.InitialTemperatureKelvin,
-                cell.FinalTemperatureKelvin,
-                cell.OxygenAfterTransportKilograms,
-                cell.FuelConsumedKilograms,
-                cell.OxygenConsumedKilograms,
-                cell.HeatReleasedJoules,
+                initialTemperatureKelvin = cell.InitialTemperatureKelvin,
+                finalTemperatureKelvin = cell.FinalTemperatureKelvin,
+                oxygenAfterTransportKilograms = cell.OxygenAfterTransportKilograms,
+                fuelConsumedKilograms = cell.FuelConsumedKilograms,
+                oxygenConsumedKilograms = cell.OxygenConsumedKilograms,
+                heatReleasedJoules = cell.HeatReleasedJoules,
                 finalFuelMassKilograms = cell.FinalState.FuelMassKilograms,
                 finalOxygenMassKilograms = cell.FinalState.OxygenMassKilograms,
                 finalThermalEnergyJoules = cell.FinalState.ThermalEnergyJoules
