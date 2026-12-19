@@ -9,6 +9,7 @@ const acoustics = read("acoustic-observation.run.json");
 const powerEnabled = read("electrical-grid-all-loads-enabled.run.json");
 const powerIsolated = read("electrical-grid-heater-isolated.run.json");
 const particulate = read("airborne-particulate-2d.run.json");
+const combustion = read("surface-combustion.run.json");
 
 test("Worlds in Motion projectile station consumes the complete recorded Physics trajectory", () => {
   assert.equal(projectile.modelId, "kinematics.constant-acceleration-projectile");
@@ -75,4 +76,22 @@ test("Worlds in Motion contact station matches the canonical deterministic CPU r
     assert.ok(scenario.limitations.includes("NoSimultaneousMultiContactSolver"));
   }
   assert.equal(contact.material.evidenceStatus, "Illustrative");
+});
+
+
+test("Worlds in Motion combustion station exposes source-generated conduction, ignition, and bounded reaction evidence", () => {
+  assert.equal(combustion.modelId, "combustion.coupled-surface-conduction-and-oxygen-limited-reaction");
+  assert.equal(combustion.status, "computed-from-physics-model");
+  assert.equal(combustion.provenance.sourceRevision.length, 40);
+  assert.equal(combustion.result.thermalTransport.transfers.length, 1);
+  const cells = Object.fromEntries(combustion.result.combustion.cells.map(cell => [cell.cellId, cell]));
+  assert.ok(cells["receiving-cell"].initialTemperatureKelvin >= 305);
+  assert.ok(cells["receiving-cell"].fuelConsumedKilograms > 0);
+  assert.equal(cells["hot-source"].fuelConsumedKilograms, 0);
+  assert.ok(Math.abs(combustion.accounting.fuelResidualKilograms) <= 1e-12);
+  assert.ok(Math.abs(combustion.accounting.oxygenResidualKilograms) <= 1e-12);
+  assert.ok(Math.abs(combustion.accounting.heatResidualJoules) <= 1e-9);
+  assert.ok(Math.abs(combustion.accounting.conductionResidualJoules) <= 1e-9);
+  assert.ok(combustion.assumptions.some(value => value.toLowerCase().includes("illustrative")));
+  assert.ok(combustion.limitations.some(value => value.toLowerCase().includes("not a calibrated")));
 });
