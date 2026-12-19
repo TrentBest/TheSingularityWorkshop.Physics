@@ -58,3 +58,21 @@ test("Worlds in Motion particulate station preserves source identity and closed-
   assert.ok(Math.abs(particulate.result.massBalanceResidualKilograms) <= 1e-12);
   assert.ok(particulate.provenance.sourceRevision.length > 0);
 });
+
+test("Worlds in Motion contact station matches the canonical deterministic CPU reference record", () => {
+  const canonical = JSON.parse(readFileSync(new URL("../../docs/records/cpu-world-coupled-friction-reference.json", import.meta.url), "utf8"));
+  const contact = read("cpu-world-coupled-friction-reference.json");
+  assert.deepEqual(contact, canonical);
+  assert.equal(contact.model.modelId, "coupled-sphere-world-v1");
+  assert.equal(contact.scenarios.length, 3);
+  assert.deepEqual(contact.scenarios.map(s => s.contactResponses[0].frictionRegime), ["Static", "Dynamic", "Static"]);
+  for (const scenario of contact.scenarios) {
+    assert.equal(scenario.inputBodies.length, 2);
+    assert.equal(scenario.outputBodies.length, 2);
+    assert.equal(scenario.diagnostics.resolvedContactCount, 1);
+    assert.ok(Math.hypot(...Object.values(scenario.diagnostics.momentumResidualKilogramMetresPerSecond)) <= 1e-12);
+    assert.equal(scenario.contacts[0].normalForceNewtons, null);
+  }
+  assert.equal(contact.material.evidenceStatus, "Illustrative");
+  assert.ok(contact.limitations.includes("no-simultaneous-multi-contact-solver"));
+});
