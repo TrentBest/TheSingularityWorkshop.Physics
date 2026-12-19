@@ -48,7 +48,7 @@ Any point-kinetics implementation must be independently checked against publishe
 A fission facility is a coupled energy system. The educational model should trace heat from a declared source boundary through a generic coolant/working-fluid abstraction, heat exchanger, thermal cycle, shaft work, generator, and electrical output.
 
 Physics already provides reusable foundations:
-- [DeclaredNuclearThermalSource](../../Physics/Nuclear/DeclaredNuclearThermalSource.cs) integrates a versioned, explicitly declared macroscopic thermal power and a separate caller-supplied residual-heat input over logical time. See the [source contract and limits](../NUCLEAR_THERMAL_SOURCE.md).
+- [DeclaredNuclearThermalSource](../../Physics/Nuclear/DeclaredNuclearThermalSource.cs) integrates a versioned, explicitly declared macroscopic thermal power and a separate caller-supplied residual-heat input over logical time. [NuclearThermalSourceCoupling](../../Physics/Nuclear/NuclearThermalSourceCoupling.cs) transfers that complete interval input to one existing lumped thermal receiver and reports the source-to-receiver energy-balance residual. This is an idealized closed boundary, not coolant transport or a facility model. See the [source contract and limits](../NUCLEAR_THERMAL_SOURCE.md).
 - [LumpedThermalState](../../Physics/Thermodynamics/LumpedThermalState.cs) for a declared constant-specific-heat thermal state;
 - [ThermalConduction](../../Physics/Thermodynamics/ThermalConduction.cs) for bounded lumped-body conduction;
 - [PhaseChangeThermalState](../../Physics/Thermodynamics/PhaseChangeThermalState.cs) for one equilibrium phase-change case;
