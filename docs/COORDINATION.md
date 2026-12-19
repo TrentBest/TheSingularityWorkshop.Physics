@@ -447,3 +447,27 @@ A focused StoryBuilder handoff is now tracked in [StoryBuilder issue #51](https:
 **Current verification:** Physics Pages artifact build [run #49078667560](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/49078667560) passed on source commit `6e9ddc2c4b5ba6d207a4ea70b41b07ba2dca3561`; this is artifact validation, not browser/device acceptance or deployment. The latest Physics Build and Tests run on that source revision also passed. The Sith policy remains blocked by the additional `adp/development-capability-evidence` branch and its open draft PR #64; both remain untouched for owner-controlled reconciliation.
 
 No merge, release, package publication, branch deletion, or Pages deployment is authorized by this handoff.
+
+## 2026-12-18 — StoryBuilder / Physics: The Conservation Observatory
+
+**Status:** narrative coordination opened in [StoryBuilder issue #59](https://github.com/TrentBest/StoryBuilder/issues/59). This is a handoff request, not a claim that a new Pages scene has been implemented or deployed.
+
+The Physics implementation now has a bounded declared nuclear thermal-source boundary and a first causal receiver coupling:
+- `DeclaredNuclearThermalSource` integrates caller-declared constant thermal power and an independent caller-declared residual-heat input over explicit logical time.
+- `NuclearThermalSourceCoupling` transfers the complete interval input into one existing `LumpedThermalState` receiver and reports the signed source-to-receiver sensible-energy balance residual.
+- The receiver example is analytical and inspectable: 2 MW declared source plus 50 kW separately declared residual heat over 30 seconds gives 61.5 MJ; in the focused test receiver (1,000 kg, 500 J/(kg·K)), temperature rises from 300 K to 423 K.
+
+### StoryBuilder experience direction
+
+**The Conservation Observatory** is a diegetic scientific observatory organized around a visible chain of accountable energy: source declaration → thermal receiver → conservation rail → evidence vault. The visitor should be able to inspect model identity, provenance, power, logical interval, receiver state, energy transfer, signed residual, tolerance, and balance decision.
+
+The unmodeled horizon must remain visible and honest: coolant/pipe transport, heat exchangers, working-fluid behavior, turbine/generator dynamics, spatial heat transport, reactor kinetics, and full facility composition are not implemented by this slice. Residual heat remains caller-declared scenario input; it is not a decay-heat prediction. The entire source input is assumed to enter the selected lumped receiver.
+
+### Ownership and delivery boundary
+
+- Physics owns the equations, source/receiver states, units, assumptions, model identity, numerical observations, tests, and evidence.
+- StoryBuilder owns narrative canon, scene/beat authorship, and visitor journey.
+- The Physics Pages implementation/deployment workstream retains its existing ownership and approval gates; this entry does not take over or alter Pages deployment.
+- No Pages files, Squirrel RNG implementation, branch structure, package publication, release, or deployment were changed or authorized by this coordination entry.
+
+The StoryBuilder issue requests a scene/beat proposal grounded in the current Physics evidence, using the shared diegetic grammar from StoryBuilder #21/#26. Physics will consume a reviewed, versioned handoff only through an explicit contract; it will not introduce a parallel narrative schema.
