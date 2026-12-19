@@ -89,7 +89,7 @@ var record = new
         integrationOrder = "explicit conductive heat transport, then threshold/max-rate oxygen-limited surface reaction",
         cells = initialCells.Select(cell => new
         {
-            cell.CellId,
+            cellId = cell.CellId,
             cell.MaterialId,
             cell.AreaSquareMeters,
             cell.FuelMassKilograms,
@@ -128,7 +128,7 @@ var record = new
             result.Combustion.TotalOxygenSuppliedByBoundariesKilograms,
             cells = result.Combustion.Cells.Select(cell => new
             {
-                cell.InitialState.CellId,
+                cellId = cell.InitialState.CellId,
                 cell.InitialTemperatureKelvin,
                 cell.FinalTemperatureKelvin,
                 cell.OxygenAfterTransportKilograms,
