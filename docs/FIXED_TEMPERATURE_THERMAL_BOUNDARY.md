@@ -25,7 +25,7 @@ Positive transfer heats the body; negative transfer cools it. The returned immut
 
 ## Numerical behavior
 
-The dimensionless exposure (Gt/C) is evaluated through logarithms so an intermediate product (G t) does not overflow when the final quotient is representable. The factor (1-e^{-x}) uses a short series for small (x) to avoid cancellation and an asymptotic value of one for large (x). All published state and energy values must remain finite; unrepresentable exchanges fail explicitly.
+The dimensionless exposure (Gt/C) is evaluated through logarithms so an intermediate product (G t) does not overflow when the final quotient is representable. The factor (1-e^{-x}) uses a short series for small (x) to avoid cancellation and an asymptotic value of one for large (x). Final temperature is advanced directly from the analytical temperature-difference response rather than by inverting a reference-relative energy total; this preserves the reservoir limit when the body's reference temperature is far from its current temperature. All published state and energy values must remain finite; unrepresentable exchanges fail explicitly.
 
 ## Assumptions and truth boundaries
 
