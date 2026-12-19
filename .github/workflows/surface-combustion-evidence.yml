@@ -1,0 +1,52 @@
+name: Physics Surface Combustion Evidence
+
+on:
+  push:
+    branches: [development]
+    paths:
+      - 'Physics/Combustion/**'
+      - 'Physics/Materials/**'
+      - 'Physics/Thermodynamics/**'
+      - 'tools/SurfaceCombustionRunRecordGenerator/**'
+      - 'tools/validate_surface_combustion_run_record.py'
+      - '.github/workflows/surface-combustion-evidence.yml'
+  pull_request:
+    paths:
+      - 'Physics/Combustion/**'
+      - 'Physics/Materials/**'
+      - 'Physics/Thermodynamics/**'
+      - 'tools/SurfaceCombustionRunRecordGenerator/**'
+      - 'tools/validate_surface_combustion_run_record.py'
+      - '.github/workflows/surface-combustion-evidence.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  source-generated-combustion-evidence:
+    name: Generate and validate coupled combustion record
+    runs-on: ubuntu-latest
+    env:
+      PHYSICS_SOURCE_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Checkout exact source revision
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Generate record from the coupled Physics API
+        run: dotnet run --project tools/SurfaceCombustionRunRecordGenerator/SurfaceCombustionRunRecordGenerator.csproj --configuration Release -- /tmp/surface-combustion.run.json
+
+      - name: Validate ignition, reactant, and conservation evidence
+        run: python3 tools/validate_surface_combustion_run_record.py /tmp/surface-combustion.run.json
+
+      - name: Upload source-generated combustion evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: surface-combustion-run-record
+          path: /tmp/surface-combustion.run.json
