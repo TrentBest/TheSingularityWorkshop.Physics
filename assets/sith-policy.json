@@ -11,7 +11,7 @@
   ],
   "branch_count": 2,
   "status": "COMPLIANT",
-  "evaluated_at": "2026-12-19T00:16:11Z",
-  "workflow_run": "https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/50416439846",
-  "triggering_commit": "a5024768044f1adace455a03e2c6a236eed47348"
+  "evaluated_at": "2026-12-19T00:17:53Z",
+  "workflow_run": "https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/50416729131",
+  "triggering_commit": "84d91905ec554986355a98ba5b5fca6512a908d2"
 }
