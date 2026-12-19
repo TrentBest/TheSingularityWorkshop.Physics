@@ -17,6 +17,8 @@ on:
       - "tests/TheSingularityWorkshop.Physics.Tests/SquirrelNoise5Tests.cs"
       - "tools/SurfaceCombustionRunRecordGenerator/**"
       - "tools/validate_surface_combustion_run_record.py"
+      - "tools/SurfaceCombustionRunRecordGenerator/**"
+      - "tools/validate_surface_combustion_run_record.py"
       - "tools/ElectricalGridRunRecordGenerator/**"
       - "tools/AirborneParticulateRunRecordGenerator/**"
       - "Physics/Hydrodynamics/AirborneParticulateField2D.cs"
@@ -72,6 +74,8 @@ on:
       - "tests/TheSingularityWorkshop.Physics.Tests/Math/Squirrel3RandomTests.cs"
       - "tests/TheSingularityWorkshop.Physics.Tests/Squirrel3KeyedTests.cs"
       - "tests/TheSingularityWorkshop.Physics.Tests/SquirrelNoise5Tests.cs"
+      - "tools/SurfaceCombustionRunRecordGenerator/**"
+      - "tools/validate_surface_combustion_run_record.py"
       - "tools/ElectricalGridRunRecordGenerator/**"
       - "tools/AirborneParticulateRunRecordGenerator/**"
       - "Physics/Hydrodynamics/AirborneParticulateField2D.cs"
@@ -363,6 +367,10 @@ jobs:
           test -s site/particulate.css
           test -s site/particulate.js
           test -s site/data/airborne-particulate-2d.run.json
+          test -s site/data/surface-combustion.run.json
+          test -s tools/SurfaceCombustionRunRecordGenerator/SurfaceCombustionRunRecordGenerator.csproj
+          test -s tools/SurfaceCombustionRunRecordGenerator/Program.cs
+          test -s tools/validate_surface_combustion_run_record.py
           test -s site/data/projectile-trajectory.run.json
           test -s site/data/terrain-height-field.run.json
           test -s site/data/acoustic-observation.run.json
