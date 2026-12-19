@@ -41,6 +41,30 @@ SquirrelNoise5 is **not** a replacement or alias for `Squirrel3`. Existing Squir
 
 The focused NUnit tests include fixed vectors evaluated independently from the published C++ operation sequence, negative and boundary positions, deterministic random-access repetition, half-open unit-double bounds, and targeted high-position-bit probes. A reproducible finite-sample diagnostic now evaluates five fixed seeds over 16,384 sequential positions per seed: distinct-output ratio, 16 top-nibble buckets (chi-square, 15 degrees of freedom), 32 per-bit balance ratios, and a 32 × 32 input/output avalanche matrix sampled across 256 baseline positions. The diagnostic checks that every input/output bit path is observed at least once and that the measured summaries remain within deliberately broad regression bounds. These tests establish implementation parity for the listed vectors and bounded behavior on this fixed probe set. They do **not** establish distribution quality, collision behavior at scale, cryptographic suitability, or comparative speed. The browser proving ground carries a separate JavaScript translation of this 1D contract and a controlled comparison using the same seed, position range, sample count, output buckets, bit balance, and avalanche probes as Squirrel3. Browser parity is checked against the same fixed reference vectors; the browser comparison is diagnostic only and is not a throughput benchmark or statistical certification.
 
+## Collision budget and identity boundary
+
+A 32-bit output space has only 4,294,967,296 possible values. For (n) independently and uniformly distributed outputs, the birthday approximation is
+
+[
+P(\text{at least one collision}) \approx 1-e^{-n(n-1)/(2\cdot 2^{32})}.
+]
+
+This is a reference model for understanding a finite output space, **not a measured prediction or guarantee for SquirrelNoise5**. Actual collision behavior depends on the algorithm and the sampled key/position set.
+
+| Distinct samples | Approximate chance of at least one collision in an ideal 32-bit uniform model |
+|---:|---:|
+| 1,000 | 0.0116% |
+| 10,000 | 1.16% |
+| 100,000 | 68.8% |
+| 1,000,000 | effectively 100% |
+
+Consequences:
+
+- A 32-bit sample is suitable as deterministic variation, not as a unique entity ID, persistent key, ownership token, or collision-free coordinate identity.
+- A low collision count in a finite diagnostic does not establish collision safety at larger scale.
+- If a consumer needs a stable unique identity, use an explicit identity allocation/registry or a wider collision-managed key; do not rely on this hash output.
+- A future 64-bit design would materially change the birthday budget, but it must be an explicitly versioned algorithm/API with reference vectors, tests, and measured evidence. It is not a widening cast of this 32-bit result.
+
 ## Remaining evaluation
 
 - [x] Add reproducible fixed-seed bit-balance, output-bucket, avalanche, and distinct-output diagnostics with recorded sample sizes (five seeds; 16,384 sequential positions; 256 baseline positions for the 32 × 32 influence matrix).
