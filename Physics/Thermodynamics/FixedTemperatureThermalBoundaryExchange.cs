@@ -133,6 +133,16 @@ public static class FixedTemperatureThermalBoundaryExchange
 }
 
 /// <summary>Immutable energy and state evidence for one fixed-temperature boundary interval.</summary>
+/// <param name="Boundary">The exact immutable reservoir declaration used by the exchange.</param>
+/// <param name="DurationSeconds">Explicit interval duration in seconds.</param>
+/// <param name="InitialBody">Body state before the exchange.</param>
+/// <param name="FinalBody">Body state after the exchange.</param>
+/// <param name="EnergyTransferredIntoBodyJoules">Signed analytical energy transferred into the body.</param>
+/// <param name="BodySensibleEnergyChangeJoules">Observed change in reference-relative body sensible energy.</param>
+/// <param name="BoundaryEnergyChangeJoules">Equal-and-opposite ideal-boundary energy exchange.</param>
+/// <param name="ResidualJoules">Body energy change plus the declared boundary exchange.</param>
+/// <param name="ToleranceJoules">Caller-declared absolute residual tolerance.</param>
+/// <param name="IsBalanced">Whether the absolute residual is within tolerance.</param>
 public sealed record FixedTemperatureThermalBoundaryExchangeResult(
     FixedTemperatureThermalBoundary Boundary,
     double DurationSeconds,
