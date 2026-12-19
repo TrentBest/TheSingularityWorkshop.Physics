@@ -38,6 +38,10 @@ The implementation rejects invalid/non-finite properties, non-finite transfers, 
 
 A fire scenario needs energy accounting before it needs a flame representation. This primitive gives later conduction, convection, radiation, and reaction models a small, testable thermal state to exchange energy with. It is not yet a heat-transfer solver or a combustion model.
 
+## Fixed-temperature boundary exchange
+
+The next bounded heat-transfer primitive is [`FixedTemperatureThermalBoundaryExchange`](FIXED_TEMPERATURE_THERMAL_BOUNDARY.md). It applies the analytical lumped-capacitance response against an explicitly declared ideal, unlimited fixed-temperature reservoir. Conductance and boundary provenance are caller-supplied; the reservoir does not change temperature. This does not implement convection, radiation, spatial heat transport, or automatic coupling to nuclear sources.
+
 ## Validation
 
-Unit tests cover the reference-energy relation, heating, cooling, zero transfer, invalid inputs, overflow, and the absolute-zero boundary. The CI run for the PR is the authoritative validation result; this document alone does not mark the capability complete.
+Unit tests cover the reference-energy relation, heating, cooling, zero transfer, invalid inputs, overflow, and the absolute-zero boundary. The fixed-temperature boundary has its own focused analytical, asymptotic, determinism, provenance, and signed energy-accounting suite. CI is the authoritative validation result; documentation alone does not establish completion.
