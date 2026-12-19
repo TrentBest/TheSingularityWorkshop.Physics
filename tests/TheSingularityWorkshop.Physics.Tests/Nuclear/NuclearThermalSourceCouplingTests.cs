@@ -79,7 +79,7 @@ public sealed class NuclearThermalSourceCouplingTests
 
         Assert.Throws<OverflowException>(() => NuclearThermalSourceCoupling.Advance(
             CreateDefinition(double.MaxValue), NuclearThermalSourceState.Initial,
-            receiver, 2d));
+            receiver, 1d));
     }
 
     private static DeclaredNuclearThermalSourceDefinition CreateDefinition(double powerWatts) =>
