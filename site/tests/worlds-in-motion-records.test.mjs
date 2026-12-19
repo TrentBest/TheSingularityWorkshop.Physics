@@ -74,5 +74,5 @@ test("Worlds in Motion contact station matches the canonical deterministic CPU r
     assert.equal(scenario.contacts[0].normalForceNewtons, null);
   }
   assert.equal(contact.material.evidenceStatus, "Illustrative");
-  assert.ok(contact.limitations.includes("no-simultaneous-multi-contact-solver"));
+  assert.ok(contact.limitations.includes("NoSimultaneousMultiContactSolver"));
 });
