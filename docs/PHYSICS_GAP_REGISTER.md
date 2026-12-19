@@ -135,9 +135,4 @@ overload remains unchanged.
 The opt-in path now reports rotational kinetic energy and angular-momentum
 balance about the declared world origin, including explicit external-impulse
 and positional-stabilization terms. Issue [#76](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/76)
-remains open for the generated C# reference JSON, corrected analytical fixture's
-fresh exact-head CI, final correctness-gated benchmark evidence, and any resulting
-follow-up corrections. The world-level dynamic-sliding fixture and bounded
-non-convergence atomicity test are present. Do not promote the composition to a
-complete rigid-body capability or hand it to StoryBuilder as an executable
-friction demonstration until the remaining gates pass.
+The production C# reference record is committed at [cpu-world-coupled-friction-reference.json](records/cpu-world-coupled-friction-reference.json), and its structural regeneration check plus static-sticking/dynamic-sliding analytical gates passed in exact implementation-head [Build and Tests run #50416615943](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/50416615943) for `7db8d35`. The workflow also passed the full test/coverage and package-build gates. Issue [#76](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/76) remains open for review of the correctness-gated BenchmarkDotNet scaling results and any resulting follow-up corrections. The current evidence supports only the opt-in isolated-sphere contact path; do not promote it to a complete rigid-body capability or a general multi-contact solver.
