@@ -19,11 +19,13 @@ jobs:
   benchmark:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    env:
+      PHYSICS_SOURCE_REVISION: ${{ github.sha }}
     steps:
-      - name: Check out Physics source and benchmark harness
+      - name: Check out the exact event revision and benchmark harness
         uses: actions/checkout@v4
         with:
-          ref: development
+          ref: ${{ github.sha }}
 
       - name: Set up .NET 10
         uses: actions/setup-dotnet@v4
@@ -37,8 +39,11 @@ jobs:
           mkdir -p results/environment
           {
             echo "repository=TrentBest/TheSingularityWorkshop.Physics"
-            echo "source_commit=$(git rev-parse HEAD)"
-            echo "benchmark_commit=$(git rev-parse HEAD)"
+            checked_out_commit="$(git rev-parse HEAD)"
+            test "$checked_out_commit" = "$PHYSICS_SOURCE_REVISION"
+            echo "source_commit=$PHYSICS_SOURCE_REVISION"
+            echo "checked_out_commit=$checked_out_commit"
+            echo "benchmark_commit=$PHYSICS_SOURCE_REVISION"
             echo "captured_at_utc=$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
             echo "runner_os=$(uname -a)"
             echo
