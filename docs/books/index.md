@@ -93,7 +93,7 @@ These are candidate titles for future descriptor-backed books, not completed sou
 | Foundations of Physics | Measurement, units, frames, conservation, modeling, uncertainty | Existing theory and primitives across Physics |
 | Classical Mechanics | Motion, forces, work, energy, contact, mechanisms | Multiple bounded implementations |
 | Gravitation and Orbital Mechanics | Gravity fields, orbits, encounters, tides | Existing bounded astronomy models |
-| Thermodynamics and Heat Transfer | Thermal state, heat, phase change, engines, cycles | Partial thermal primitives |
+| Thermodynamics and Heat Transfer | Thermal state, heat, phase change, engines, cycles | Partial thermal primitives: lumped sensible energy, phase change, two-body conduction, and an ideal fixed-temperature boundary |
 | Electricity and Electrical Grids | Circuits, loads, networks, protection, dispatch | Ideal resistive load accounting |
 | Thermal Power Stations | Coal, gas, steam cycles, turbines, generators, rejected heat | Planned |
 
