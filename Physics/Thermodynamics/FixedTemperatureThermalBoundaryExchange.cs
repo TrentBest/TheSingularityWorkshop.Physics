@@ -75,7 +75,20 @@ public static class FixedTemperatureThermalBoundaryExchange
         if (!double.IsFinite(energyTransferredIntoBody))
             throw new OverflowException("The boundary energy exchange is outside finite double range.");
 
-        var finalBody = initialBody.ApplyNetEnergyTransfer(energyTransferredIntoBody);
+        // Advance temperature from the analytical response directly. Routing this exact
+        // exchange through the generic energy-inversion helper can lose the reservoir limit
+        // to cancellation when the reference temperature is far from the body temperature.
+        var finalTemperature = initialBody.TemperatureKelvin
+            + (temperatureDifference * exchangedFraction);
+        if (!double.IsFinite(finalTemperature))
+            throw new OverflowException("The resulting body temperature is outside finite double range.");
+        if (finalTemperature < 0d)
+            throw new OverflowException("The analytical boundary response produced an unrepresentable temperature below absolute zero.");
+
+        var finalBody = initialBody with { TemperatureKelvin = finalTemperature };
+        if (!finalBody.IsValid)
+            throw new OverflowException("The resulting thermal body state is not representable as a valid finite state.");
+
         var bodyEnergyChange = finalBody.SensibleEnergyRelativeToReferenceJoules
             - initialBody.SensibleEnergyRelativeToReferenceJoules;
         if (!double.IsFinite(bodyEnergyChange))
