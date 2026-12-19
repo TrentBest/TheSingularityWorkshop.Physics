@@ -8,7 +8,7 @@ The scene is a visualization of deterministic generated data—not a physics sol
 
 The narrative follows StoryBuilder's shared Arrival → Purpose → Composition → Proof → Handoff grammar. Cross-repository coordination is tracked in [StoryBuilder issue #54](https://github.com/TrentBest/StoryBuilder/issues/54) against the shared experience contract. Physics owns the Squirrel3 algorithm/API, generated point data, controls, and factual evidence; StoryBuilder owns shared narrative continuity and destination handoff; the browser's native WebGL path owns this Pages prototype's rendering. The experience does not claim a shared Renderer or Visualize runtime.
 
-**Build/deployment checkpoint (2026-12-17):** the latest completed Physics Pages artifact build is [#50206179112](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/50206179112), which passed static validation, Jazz Hands stamping, and artifact upload after the Squirrel3 contract-link correction. Its deployment job was **skipped** because the run was a push, not an explicit `workflow_dispatch` with `deploy=true`; this is not a deployment. The subsequent candidate adds the repository-local link/anchor validator, and its Pages run is queued; the validator is not accepted until that run passes. Deployment, public-route observation, and browser/device acceptance remain separate gates. The public route has not been re-observed in this checkpoint, and no deployment is authorized by this documentation update.
+**Build/deployment checkpoint (2026-12-19):** Physics Build and Tests #2760 and Physics Pages #302 passed on source revision `628f0df74f3b96eaaad7c274c9b82ceb5c97b394`; the Pages artifact was assembled and the deploy job was skipped. Physics Volcanic Terrain Export #1205 and Physics→Gestures Contract Tests #1320 also passed on that revision. The current `development` head is `610e83b9c8e35f5df6f7220064e43322f6669842`; the two commits after the validated revision only refresh `assets/sith-policy.json`. The current candidate is not claimed as newly deployed or publicly re-observed. Browser/device acceptance and deployment remain separate gates; deployment still requires the explicit manual workflow dispatch with `deploy=true`.
 
 
 
@@ -200,3 +200,24 @@ The visitor can orbit and zoom; scrub the projectile's recorded state; blend the
 This is a first visual prototype intended for review, not the finished cinematic or final experience. The next iteration should connect the cinematic arrival to the same world-stage language, add additional source-generated Physics stations as their evidence is ready, improve the scene composition and visitor movement, and preserve the existing direct instrument routes as inspectable fallbacks. The existing Squirrel3/SquirrelNoise5 proving ground remains its own dedicated instrument; it is linked from the new stage rather than collapsed into a generic visualization.
 
 The Pages workflow must validate the new HTML route and its local record references before artifact upload. Deployment, public-route observation, and browser/device acceptance remain separate gates.
+
+
+## 2026-12-19 — current showcase and combustion evidence checkpoint
+
+The current integrated visitor candidate is **Worlds in Motion**, with six stations: projectile mechanics, terrain, acoustics, particulate transport, electrical systems, and coupled-sphere contact mechanics. Visitors can scrub recorded projectile states, blend terrain edits, replay acoustic propagation, switch electrical scenarios, inspect particulate transport, and compare contact regimes. These controls inspect and present Physics-generated records; the Canvas 2D perspective stage is not a live solver, a Workshop Renderer → Visualize frame, or a production 3D host scene.
+
+A source-generated surface-combustion evidence pipeline is now implemented separately:
+- `tools/SurfaceCombustionRunRecordGenerator` invokes the actual bounded CPU `SurfaceCombustionSimulationStepper`.
+- `tools/validate_surface_combustion_run_record.py` independently checks the generated record, including the conduction-driven ignition/reaction sequence and fuel, oxygen, conduction, and thermal-energy accounting.
+- `.github/workflows/surface-combustion-evidence.yml` checks out the exact source revision, runs the .NET 10 generator and validator, and uploads the JSON record.
+- Evidence run [#3](https://github.com/TrentBest/TheSingularityWorkshop.Physics/actions/runs/50461281020) passed on source revision `418431ff4965b0a81882d3b40008697c62afb8a6`. The artifact SHA-256 is `af70923a5acd7798092e6f4a608d9ca2d6c92b6ee1fec1acbd3f797d066ec876`.
+
+The combustion record is an illustrative, deterministic reference experiment. Its conductivity and reaction inputs are not calibrated material data; it is not a general fire predictor and does not establish gas-phase flame, pyrolysis, radiation, smoke, or full fire-front propagation. It is not yet a seventh Worlds in Motion station. That integration requires a versioned site-record contract, exact canonical/site parity, source provenance validation, focused tests, and clear station-level limitations before the route can promote it.
+
+### StoryBuilder readiness and remaining visitor work
+
+Physics has supplied its owner readiness snapshot to [StoryBuilder issue #62](https://github.com/TrentBest/StoryBuilder/issues/62). The proposed domain-specific cinematic direction is Threshold → Reveal → Proof → Purpose → Invitation, using a source-backed transition as the proof beat and handing control into Worlds in Motion. StoryBuilder remains authoritative for canonical destination, scene, and beat identities and narrative continuity.
+
+The present cinematic remains a silent 2D presentation layer. The integrated stage remains a Canvas 2D prototype. Neither is the Workshop-native Renderer → Visualize 3D runtime, and FSM_UserIO is not yet the verified semantic interaction surface. Existing visitor actions are inspect/replay/blend/compare; a meaningful author/edit/copy-modify creation action remains outstanding. Browser/device acceptance is also outstanding. These gaps are explicit rather than implied complete.
+
+No new Pages deployment, public-route acceptance, package publication, release, master change, or branch mutation is claimed by this checkpoint. The Sith branch pair remains `development` and `master`; the deployment workflow remains explicitly owner-gated.
