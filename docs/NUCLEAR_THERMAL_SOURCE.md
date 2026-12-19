@@ -30,9 +30,15 @@ The output is an energy input that a host may route into a separately modelled t
 
 Existing LumpedThermalState, conduction, phase-change, and ThermalPowerConversion primitives remain separate. In particular, the Carnot-bounded conversion ledger is not a working-fluid or turbine-cycle solver.
 
+## First receiving-body coupling
+
+`NuclearThermalSourceCoupling.Advance` composes the source interval with the existing `LumpedThermalState` API. It transfers the complete declared interval input (fission-source plus caller-supplied residual heat) to one receiver exactly once, then compares the receiver's reference-relative sensible-energy change with the source-side transfer. The immutable coupling observation retains the source observation, initial/final receiver states, transferred energy, receiver energy change, signed balance residual, tolerance, and balance decision.
+
+This is a deliberately closed source-to-lumped-body boundary: the entire source input is assumed to enter the selected receiver. It does not represent pipe/coolant transport, heat loss, environmental exchange, heat-exchanger behavior, spatial gradients, phase change, or a working-fluid cycle. A host must not also apply the same source observation through a second path. The receiver still uses its declared constant specific heat capacity and reference temperature.
+
 ## Validation
 
-Focused tests cover analytical constant-power integration, zero declared source power with independent residual heat, cumulative interval composition, deterministic repeatability, invalid definitions and states, and overflow rejection.
+Focused tests cover analytical constant-power integration, zero declared source power with independent residual heat, cumulative interval composition, deterministic repeatability, invalid definitions and states, and overflow rejection. Coupling tests additionally verify the complete source-to-receiver transfer, the receiver temperature change, the closed-boundary energy residual, independent residual-heat transfer, deterministic reruns, and invalid receiver/tolerance handling.
 
 ## Safety and fidelity limits
 
