@@ -79,11 +79,9 @@ Squirrel Eiserloh later published **SquirrelNoise5** after analysis found an inp
 
 ## Collision budget and identity boundary
 
-A 32-bit output space has only 4,294,967,296 possible values. For (n) independently and uniformly distributed outputs, the birthday approximation is
+A 32-bit output space has only 4,294,967,296 possible values. For `n` independently and uniformly distributed outputs, the birthday approximation is:
 
-[
-P(\text{at least one collision}) \approx 1-e^{-n(n-1)/(2\cdot 2^{32})}.
-]
+`P(at least one collision) ≈ 1 - exp(-n(n - 1) / (2 × 2^32))`.
 
 This is a reference model for understanding a finite output space, **not a measured prediction or guarantee for Squirrel3**. Actual collision behavior depends on the algorithm and the sampled key/position set.
 
