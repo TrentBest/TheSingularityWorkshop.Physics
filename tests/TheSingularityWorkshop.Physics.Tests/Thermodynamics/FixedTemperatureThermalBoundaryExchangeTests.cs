@@ -82,6 +82,18 @@ public sealed class FixedTemperatureThermalBoundaryExchangeTests
     }
 
     [Test]
+    public void Transfer_LargeCoolingIntervalCanReachAbsoluteZeroWithoutReferenceEnergyCancellation()
+    {
+        var body = new LumpedThermalState(2d, 1d, 500d, 273.15d);
+        var result = FixedTemperatureThermalBoundaryExchange.Transfer(
+            body, CreateBoundary(0d, 1e6d), durationSeconds: 1_000d);
+
+        Assert.That(result.FinalBody.TemperatureKelvin, Is.Zero);
+        Assert.That(result.EnergyTransferredIntoBodyJoules, Is.EqualTo(-1_000d).Within(1e-9));
+        Assert.That(result.IsBalanced, Is.True);
+    }
+
+    [Test]
     public void Transfer_IsDeterministicAndPreservesBoundaryProvenance()
     {
         var body = CreateBody(300d);
