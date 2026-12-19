@@ -77,6 +77,30 @@ The browser diagnostic now retains the full 32 × 32 input-bit-to-output-bit fli
 
 Squirrel Eiserloh later published **SquirrelNoise5** after analysis found an input-bit influence/repetition weakness in SquirrelNoise3 at extremely high position values. That matters for large-coordinate procedural generation. Physics must not silently replace Squirrel3 or relabel a different algorithm under the same API. A separately named SquirrelNoise5 1D candidate is now implemented at [SquirrelNoise5.cs](../Physics/Math/SquirrelNoise5.cs), with signed 32-bit position semantics, the upstream five-constant sequence, and focused golden-vector tests. Its exact contract, attribution, license, and remaining evidence gates are recorded in [SquirrelNoise5 domain documentation](SQUIRRELNOISE5_DOMAIN.md). This is an implementation milestone, not a statistical or performance verdict. Existing Squirrel3 values remain stable; no consumer migration is implied.
 
+## Collision budget and identity boundary
+
+A 32-bit output space has only 4,294,967,296 possible values. For (n) independently and uniformly distributed outputs, the birthday approximation is
+
+[
+P(\text{at least one collision}) \approx 1-e^{-n(n-1)/(2\cdot 2^{32})}.
+]
+
+This is a reference model for understanding a finite output space, **not a measured prediction or guarantee for Squirrel3**. Actual collision behavior depends on the algorithm and the sampled key/position set.
+
+| Distinct samples | Approximate chance of at least one collision in an ideal 32-bit uniform model |
+|---:|---:|
+| 1,000 | 0.0116% |
+| 10,000 | 1.16% |
+| 100,000 | 68.8% |
+| 1,000,000 | effectively 100% |
+
+Consequences:
+
+- A 32-bit sample is suitable as deterministic variation, not as a unique entity ID, persistent key, ownership token, or collision-free coordinate identity.
+- A low collision count in a finite diagnostic does not establish collision safety at larger scale.
+- If a consumer needs a stable unique identity, use an explicit identity allocation/registry or a wider collision-managed key; do not rely on this hash output.
+- A future 64-bit design would materially change the birthday budget, but it must be an explicitly versioned algorithm/API with reference vectors, tests, and measured evidence. It is not a widening cast of this 32-bit result.
+
 ## Browser proving ground boundary
 
 The Pages experience is a browser-side parity probe: its JavaScript implementation uses explicit 32-bit operations and is checked against the same golden vectors as the C# implementation. Its native WebGL scene has two inspectable modes: a keyed entity point field, and a 32 × 32 bit-influence field in which X is the input position bit, Z is the output bit, and height is the measured flip rate. The latter visualizes all 1,024 input/output bit pairs and makes the zero-influence high-to-low paths physically visible as flat markers. The proving ground also offers a controlled Squirrel3-versus-SquirrelNoise5 comparison: both browser translations receive the same seed and 16,384 sequential positions, and report distinct-output ratio, mean avalanche distance, high-input/low-output zero-influence paths, and mean per-bit balance deviation. The SquirrelNoise5 implementation is a separate 1D contract with signed 32-bit position semantics. The comparison is a finite-sample diagnostic, not a quality certification, cryptographic assessment, or performance benchmark. It does **not** execute the C# library in the browser, call the Workshop Renderer, or simulate physical motion; it is an interactive visualization of generated sample data, not a physics solver.
