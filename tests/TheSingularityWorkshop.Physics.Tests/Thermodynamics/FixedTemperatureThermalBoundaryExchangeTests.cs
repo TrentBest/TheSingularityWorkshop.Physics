@@ -116,11 +116,23 @@ public sealed class FixedTemperatureThermalBoundaryExchangeTests
         Assert.Throws<ArgumentOutOfRangeException>(() => FixedTemperatureThermalBoundaryExchange.Transfer(
             CreateBody(300d), CreateBoundary(-1d, 10d), 1d));
         Assert.Throws<ArgumentOutOfRangeException>(() => FixedTemperatureThermalBoundaryExchange.Transfer(
+            CreateBody(300d), CreateBoundary(double.NaN, 10d), 1d));
+        Assert.Throws<ArgumentOutOfRangeException>(() => FixedTemperatureThermalBoundaryExchange.Transfer(
+            CreateBody(300d), CreateBoundary(double.PositiveInfinity, 10d), 1d));
+        Assert.Throws<ArgumentOutOfRangeException>(() => FixedTemperatureThermalBoundaryExchange.Transfer(
             CreateBody(300d), CreateBoundary(400d, -1d), 1d));
+        Assert.Throws<ArgumentOutOfRangeException>(() => FixedTemperatureThermalBoundaryExchange.Transfer(
+            CreateBody(300d), CreateBoundary(400d, double.NaN), 1d));
+        Assert.Throws<ArgumentOutOfRangeException>(() => FixedTemperatureThermalBoundaryExchange.Transfer(
+            CreateBody(300d), CreateBoundary(400d, double.PositiveInfinity), 1d));
         Assert.Throws<ArgumentException>(() => FixedTemperatureThermalBoundaryExchange.Transfer(
             CreateBody(300d), validBoundary with { ModelId = " " }, 1d));
+        Assert.Throws<ArgumentException>(() => FixedTemperatureThermalBoundaryExchange.Transfer(
+            CreateBody(300d), validBoundary with { EvidenceId = "" }, 1d));
         Assert.Throws<ArgumentOutOfRangeException>(() => FixedTemperatureThermalBoundaryExchange.Transfer(
             CreateBody(300d), validBoundary, 0d));
+        Assert.Throws<ArgumentOutOfRangeException>(() => FixedTemperatureThermalBoundaryExchange.Transfer(
+            CreateBody(300d), validBoundary, double.PositiveInfinity));
         Assert.Throws<ArgumentOutOfRangeException>(() => FixedTemperatureThermalBoundaryExchange.Transfer(
             CreateBody(300d), validBoundary, 1d, double.NaN));
         Assert.Throws<ArgumentOutOfRangeException>(() => FixedTemperatureThermalBoundaryExchange.Transfer(
