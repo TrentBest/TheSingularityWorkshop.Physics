@@ -160,6 +160,26 @@ jobs:
           print('PASS: Pages will publish the exact Physics-generated particulate state record and source revision.')
           PY
 
+      - name: Generate oriented-box SAT evidence from Physics
+        run: dotnet run --project tools/OrientedBoxContactEvidenceGenerator/OrientedBoxContactEvidenceGenerator.csproj --configuration Release -- site/data/oriented-box-contact-evidence.json
+
+      - name: Validate oriented-box SAT evidence and source provenance
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          record = json.loads(Path("site/data/oriented-box-contact-evidence.json").read_text(encoding="utf-8"))
+          assert record["sourceRevision"] == os.environ["PHYSICS_SOURCE_REVISION"]
+          assert record["status"] == "computed-from-physics-model"
+          assert record["modelId"] == "physics.collision.oriented-box-sat.v1"
+          assert [case["id"] for case in record["cases"]] == ["face-touch", "tolerance-gap", "separated", "rotated-thin"]
+          assert record["cases"][0]["observation"]["signedSeparationMetres"] == 0
+          assert abs(record["cases"][1]["observation"]["signedSeparationMetres"] - 0.05) <= 1e-12
+          assert record["cases"][2]["observation"] is None
+          assert record["cases"][3]["observation"]["isValid"] is True
+          print("PASS: oriented-box SAT evidence was generated from the current Physics source revision.")
+          PY
+
       - name: Check browser application JavaScript syntax
         run: |
           node --check site/navigation-fsm.js
@@ -175,6 +195,7 @@ jobs:
           node --check site/power.js
           node --check site/power-records.js
           node --check site/collision-lab.js
+          node --check site/oriented-box-lab.js
           node --check site/movement-response-lab.js
           node --check site/support-observation-lab.js
           node --check site/support-stability-lab.js
@@ -329,6 +350,9 @@ jobs:
           test -s site/data/swept-aabb-movement-response-fixtures.json
           test -s site/collision-lab.css
           test -s site/collision-lab.js
+          test -s site/oriented-box-lab.js
+          test -s tools/OrientedBoxContactEvidenceGenerator/Program.cs
+          test -s site/data/oriented-box-contact-evidence.json
           test -s site/data/swept-aabb-collision-fixtures.json
           test -s site/observatory.html
           test -s site/revision-observatory.html
@@ -384,6 +408,8 @@ jobs:
           grep -q 'type="module" src="./support-stability-lab.js"' site/support-stability-lab.html
           grep -q 'type="module" src="./support-observation-lab.js"' site/support-observation-lab.html
           grep -q 'type="module" src="./collision-lab.js"' site/collision-lab.html
+          grep -q 'type="module" src="./oriented-box-lab.js"' site/collision-lab.html
+          grep -q 'id="oriented-box-sat"' site/collision-lab.html
           grep -q 'href="./observatory.css"' site/observatory.html
           grep -q 'type="module" src="./observatory.js"' site/observatory.html
           grep -q 'type="module" src="./revision-observatory.js"' site/revision-observatory.html
