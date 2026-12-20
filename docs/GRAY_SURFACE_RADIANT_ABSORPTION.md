@@ -9,15 +9,12 @@
 1. Incident gray irradiance at the surface, in watts per square metre, with source identity, source revision, logical tick, and source provenance.
 2. A known, condition-qualified `PropertyValueRecord` for `optical.absorptance.gray`, with dimensionless unit `1`, material identity, uncertainty, and material-property provenance.
 
-For receiving area (A), incident irradiance (E), and gray absorptance (alpha):
+For receiving area `A`, incident irradiance `E`, and gray absorptance `alpha`:
 
-[
-P_{incident}=EA
-]
-
-[
-P_{absorbed}in[EAalpha_{min},EAalpha_{max}]
-]
+```text
+P_incident = E * A
+P_absorbed ∈ [E * A * alpha_min, E * A * alpha_max]
+```
 
 The evaluator preserves an absorptance range as a power range. It does not collapse uncertainty to a midpoint or invent a missing value.
 
