@@ -16,7 +16,7 @@ test("observer clamps the corridor and cannot move beyond its ends", () => {
     0.05
   );
   const backward = advanceObserver({ x: -190, distance: 0 }, { forward: -1, lateral: -1 }, 0.05);
-  assert.deepEqual(forward, { x: 190, distance: 2550 });
+  assert.deepEqual(forward, { x: 190, distance: observerLimits.maximumDistance });
   assert.deepEqual(backward, { x: -190, distance: 0 });
 });
 
@@ -35,7 +35,8 @@ test("observer zone boundaries are deterministic", () => {
   assert.equal(observerZoneIndex(489.999), 0);
   assert.equal(observerZoneIndex(490), 1);
   assert.equal(observerZoneIndex(1960), 4);
-  assert.equal(observerZoneIndex(2550), 4);
+  assert.equal(observerZoneIndex(2450), 5);
+  assert.equal(observerZoneIndex(observerLimits.maximumDistance), 5);
 });
 
 test("observer rejects non-finite state and negative elapsed time", () => {
