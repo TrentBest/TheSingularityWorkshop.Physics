@@ -386,7 +386,9 @@ public sealed class BathymetricShallowWaterBasin2DTests
         Assert.That(snapshot.SimulationTimeSeconds, Is.Zero);
         Assert.That(snapshot.DepthMeters, Is.EqualTo(depth));
         Assert.That(snapshot.BedElevationMeters, Is.EqualTo(bed));
-        Assert.That(snapshot.FreeSurfaceElevationMeters, Is.EqualTo(new[] { 0.3d, 0.3d, 0.3d, 0.3d, 0.3d, 0.3d }));
+        for (var i = 0; i < depth.Length; i++)
+            Assert.That(snapshot.FreeSurfaceElevationMeters[i], Is.EqualTo(0.3d).Within(1e-12),
+                $"Cell {i} free-surface elevation should equal bed plus depth.");
         Assert.That(snapshot.VelocityXMetersPerSecond.All(value => value == 0d), Is.True);
         Assert.That(snapshot.VelocityYMetersPerSecond.All(value => value == 0d), Is.True);
 
