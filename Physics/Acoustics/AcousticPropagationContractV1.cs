@@ -2,6 +2,10 @@ namespace TheSingularityWorkshop.Physics.Acoustics;
 
 /// <summary>Receiver placement supplied by a host-neutral acoustic propagation contract.</summary>
 /// <remarks>The forward vector is preserved as metadata; the current Physics model is omnidirectional.</remarks>
+/// <param name="MicrophoneId">Stable microphone identity.</param>
+/// <param name="Position">Receiver position in the declared metre-based frame.</param>
+/// <param name="Forward">Microphone forward vector, retained as metadata.</param>
+/// <param name="ChannelIndex">Unique non-negative output channel.</param>
 public readonly record struct AcousticPropagationReceiverInput(
     string MicrophoneId,
     AcousticPosition3 Position,
@@ -15,6 +19,7 @@ public readonly record struct AcousticPropagationReceiverInput(
 /// </remarks>
 public interface IAcousticRoomResolver
 {
+    /// <summary>Resolve the exact pinned venue revision, or return null when its geometry is unavailable.</summary>
     AcousticRoomBinding? Resolve(string venueId, int venueVersion);
 }
 
@@ -47,29 +52,50 @@ public sealed class AcousticRoomBinding
         Room = room;
     }
 
+    /// <summary>Pinned venue identity.</summary>
+    /// <summary>Pinned venue identity from the request.</summary>
     public string VenueId { get; }
+    /// <summary>Pinned venue revision.</summary>
+    /// <summary>Pinned venue revision from the request.</summary>
     public int VenueVersion { get; }
+    /// <summary>Coordinate-frame identity used to author the room bounds.</summary>
     public string CoordinateFrameId { get; }
+    /// <summary>Room geometry length unit; currently metre.</summary>
     public string LengthUnit { get; }
+    /// <summary>Declared positive up axis.</summary>
     public string UpAxis { get; }
+    /// <summary>Declared coordinate-frame handedness.</summary>
     public string Handedness { get; }
+    /// <summary>Resolved Physics-owned room geometry.</summary>
     public AcousticRoomBox Room { get; }
 }
 
 /// <summary>Why a v1 propagation request could not be evaluated.</summary>
 public enum AcousticPropagationFailure
 {
+    /// <summary>No failure; propagation completed.</summary>
     None,
+    /// <summary>The requested contract version is not supported.</summary>
     UnsupportedContractVersion,
+    /// <summary>The request coordinate convention is unsupported.</summary>
     UnsupportedCoordinateFrame,
+    /// <summary>No room geometry exists for the pinned venue revision.</summary>
     RoomGeometryUnavailable,
+    /// <summary>The resolved room does not match the requested venue revision or frame.</summary>
     RoomGeometryFrameMismatch,
+    /// <summary>A receiver lies outside the resolved room bounds.</summary>
     ReceiverOutsideRoom,
+    /// <summary>The source lies outside the resolved room bounds.</summary>
     SourceOutsideRoom,
+    /// <summary>A receiver occupies the same point as the source.</summary>
     CoincidentSourceAndReceiver
 }
 
 /// <summary>One channel-preserving response for a microphone receiver.</summary>
+/// <param name="MicrophoneId">Stable receiver identity.</param>
+/// <param name="ChannelIndex">Original output channel identity.</param>
+/// <param name="Forward">Original forward vector, preserved but not applied.</param>
+/// <param name="Response">Sparse Physics impulse response for this receiver.</param>
 public sealed record AcousticPropagationChannelResponse(
     string MicrophoneId,
     int ChannelIndex,
@@ -99,13 +125,19 @@ public sealed class AcousticPropagationResult
         Channels = channels;
     }
 
+    /// <summary>Whether all requested receivers were evaluated successfully.</summary>
     public bool Succeeded { get; }
+    /// <summary>Typed failure reason, or None on success.</summary>
     public AcousticPropagationFailure Failure { get; }
+    /// <summary>Human-readable failure detail, or null on success.</summary>
     public string? Message { get; }
+    /// <summary>Source identity from the request.</summary>
     public string SourceId { get; }
     public string VenueId { get; }
     public int VenueVersion { get; }
+    /// <summary>Microphone rig identity from the request.</summary>
     public string MicrophoneRigId { get; }
+    /// <summary>Successful per-channel responses in ascending channel order; empty on failure.</summary>
     public IReadOnlyList<AcousticPropagationChannelResponse> Channels { get; }
 }
 
@@ -122,6 +154,7 @@ public sealed class AcousticPropagationResult
 /// </remarks>
 public static class AcousticPropagationContractV1
 {
+    /// <summary>Contract version implemented by this adapter.</summary>
     public const int ContractVersion = 1;
 
     /// <summary>Evaluate a v1 request using an explicitly resolved venue room.</summary>
