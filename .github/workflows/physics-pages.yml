@@ -55,6 +55,17 @@ on:
       - "docs/SURFACE_COMBUSTION_MODEL.md"
       - "docs/COMBUSTION_ENERGY_RELEASE_AND_EXPLOSIONS.md"
       - "docs/THERMAL_RADIATION_EXCHANGE.md"
+      - "Physics/Radiation/**"
+      - "tests/TheSingularityWorkshop.Physics.Tests/Radiation/**"
+      - "tools/GraySurfaceAbsorptionRunRecordGenerator/**"
+      - "docs/GRAY_SURFACE_RADIANT_ABSORPTION.md"
+      - "site/radiation.*"
+      - "site/tests/radiation-records.test.mjs"
+      - "site/observatory.html"
+      - "site/observatory.js"
+      - "site/observatory-world.js"
+      - "site/observatory.css"
+      - "site/index.html"
       - "microbundles/BathymetricShallowWater2D/**"
       - "microbundles/SurfaceCombustionSimulation/**"
       - "README.MicroBundles.md"
@@ -92,6 +103,34 @@ jobs:
 
       - name: Generate particulate transport evidence from Physics
         run: dotnet run --project tools/AirborneParticulateRunRecordGenerator/AirborneParticulateRunRecordGenerator.csproj --configuration Release -- site/data/airborne-particulate-2d.run.json
+
+      - name: Generate gray surface absorption evidence from Physics
+        run: dotnet run --project tools/GraySurfaceAbsorptionRunRecordGenerator/GraySurfaceAbsorptionRunRecordGenerator.csproj --configuration Release -- site/data/gray-surface-absorption.run.json
+
+      - name: Validate gray absorption evidence and exact Physics provenance
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          record = json.loads(Path("site/data/gray-surface-absorption.run.json").read_text(encoding="utf-8"))
+          assert record["sourceRevision"] == os.environ["PHYSICS_SOURCE_REVISION"]
+          assert record["status"] == "computed-from-physics-model"
+          assert record["modelId"] == "physics.radiation.gray-surface-absorption.v1"
+          assert record["inputs"]["material"]["absorptance"]["propertyId"] == "optical.absorptance.gray"
+          assert record["inputs"]["material"]["absorptance"]["status"] == "Known"
+          assert record["observation"]["incidentPowerWatts"] == 1275
+          assert record["observation"]["minimumAbsorbedPowerWatts"] == 306
+          assert record["observation"]["maximumAbsorbedPowerWatts"] == 357
+          assert record["validation"]["absorptanceUncertaintyPreserved"]
+          assert record["validation"]["sourceProvenancePreserved"]
+          assert record["validation"]["materialProvenancePreserved"]
+          assert record["validation"]["rangePreserved"]
+          assert all(record["validation"].values())
+          assert any("not labeled reflected energy" in item for item in record["limitations"])
+          print("PASS: Pages record is generated from the current Physics source revision and preserves source/material evidence.")
+          PY
 
       - name: Generate surface-combustion evidence from Physics
         run: dotnet run --project tools/SurfaceCombustionRunRecordGenerator/SurfaceCombustionRunRecordGenerator.csproj --configuration Release -- site/data/surface-combustion.run.json
@@ -140,6 +179,7 @@ jobs:
           node --check site/support-stability-lab.js
           node --check site/worlds-in-motion.js
           node --check site/particulate.js
+          node --check site/radiation.js
           node --check site/squirrel3-core.js
           node --check site/squirrel3-world.js
 
@@ -311,6 +351,10 @@ jobs:
           test -s site/particulate.css
           test -s site/particulate.js
           test -s site/data/airborne-particulate-2d.run.json
+          test -s site/radiation.html
+          test -s site/radiation.css
+          test -s site/radiation.js
+          test -s site/data/gray-surface-absorption.run.json
           test -s site/data/surface-combustion.run.json
           test -s tools/SurfaceCombustionRunRecordGenerator/SurfaceCombustionRunRecordGenerator.csproj
           test -s tools/SurfaceCombustionRunRecordGenerator/Program.cs
@@ -331,6 +375,9 @@ jobs:
           grep -q 'type="module" src="./app.js"' site/index.html
           grep -q 'href="./collision-lab.html"' site/index.html
           grep -q 'href="./particulate.html"' site/app.js
+          grep -q 'href="./radiation.html"' site/index.html
+          grep -q 'data-station="radiation"' site/observatory.html
+          grep -q 'href="./radiation.html"' site/observatory.html
           grep -q 'href="./support-observation-lab.html"' site/index.html
           grep -q 'href="./support-stability-lab.html"' site/index.html
           grep -q 'type="module" src="./support-stability-lab.js"' site/support-stability-lab.html
