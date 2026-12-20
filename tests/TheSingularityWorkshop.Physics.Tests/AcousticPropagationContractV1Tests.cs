@@ -144,12 +144,18 @@ public sealed class AcousticPropagationContractV1Tests
     [TestCase(double.PositiveInfinity, 0d, 1d)]
     [TestCase(0d, double.NegativeInfinity, 1d)]
     [TestCase(0d, 1d, double.NaN)]
-    public void Calculate_RejectsNonFiniteReceiverForwardVectors(double x, double y, double z)
+    public void AcousticPosition3_RejectsNonFiniteReceiverForwardCoordinates(double x, double y, double z)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new AcousticPosition3(x, y, z));
+    }
+
+    [Test]
+    public void Calculate_RejectsDefaultZeroReceiverForwardVector()
     {
         var receiver = new AcousticPropagationReceiverInput(
-            "mic-invalid",
+            "mic-zero-forward",
             new AcousticPosition3(5d, 5d, 5d),
-            new AcousticPosition3(x, y, z),
+            default,
             0);
 
         Assert.Throws<ArgumentException>(() => Calculate(CreateResolver(), receiver));
