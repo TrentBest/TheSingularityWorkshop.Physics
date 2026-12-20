@@ -1,0 +1,234 @@
+namespace TheSingularityWorkshop.Physics.Acoustics;
+
+/// <summary>Receiver placement supplied by a host-neutral acoustic propagation contract.</summary>
+/// <remarks>The forward vector is preserved as metadata; the current Physics model is omnidirectional.</remarks>
+public readonly record struct AcousticPropagationReceiverInput(
+    string MicrophoneId,
+    AcousticPosition3 Position,
+    AcousticPosition3 Forward,
+    int ChannelIndex);
+
+/// <summary>Resolves one pinned venue revision to Physics-owned room geometry.</summary>
+/// <remarks>
+/// The resolver belongs to the integrating host. Physics does not reference the SFX project,
+/// infer geometry from a venue name, or silently substitute a default room.
+/// </remarks>
+public interface IAcousticRoomResolver
+{
+    AcousticRoomBinding? Resolve(string venueId, int venueVersion);
+}
+
+/// <summary>Physics-owned room geometry and the exact coordinate frame in which it is authored.</summary>
+public sealed class AcousticRoomBinding
+{
+    public AcousticRoomBinding(
+        string venueId,
+        int venueVersion,
+        string coordinateFrameId,
+        string lengthUnit,
+        string upAxis,
+        string handedness,
+        AcousticRoomBox room)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(venueId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(coordinateFrameId);
+        ArgumentNullException.ThrowIfNull(room);
+        if (venueVersion < 1) throw new ArgumentOutOfRangeException(nameof(venueVersion));
+        if (lengthUnit is not ("metre")) throw new ArgumentException("Room geometry must use metres.", nameof(lengthUnit));
+        if (upAxis is not ("+Y" or "+Z")) throw new ArgumentException("Up axis must be +Y or +Z.", nameof(upAxis));
+        if (handedness is not ("right" or "left")) throw new ArgumentException("Handedness must be right or left.", nameof(handedness));
+
+        VenueId = venueId;
+        VenueVersion = venueVersion;
+        CoordinateFrameId = coordinateFrameId;
+        LengthUnit = lengthUnit;
+        UpAxis = upAxis;
+        Handedness = handedness;
+        Room = room;
+    }
+
+    public string VenueId { get; }
+    public int VenueVersion { get; }
+    public string CoordinateFrameId { get; }
+    public string LengthUnit { get; }
+    public string UpAxis { get; }
+    public string Handedness { get; }
+    public AcousticRoomBox Room { get; }
+}
+
+/// <summary>Why a v1 propagation request could not be evaluated.</summary>
+public enum AcousticPropagationFailure
+{
+    None,
+    UnsupportedContractVersion,
+    UnsupportedCoordinateFrame,
+    RoomGeometryUnavailable,
+    RoomGeometryFrameMismatch,
+    ReceiverOutsideRoom,
+    SourceOutsideRoom,
+    CoincidentSourceAndReceiver
+}
+
+/// <summary>One channel-preserving response for a microphone receiver.</summary>
+public sealed record AcousticPropagationChannelResponse(
+    string MicrophoneId,
+    int ChannelIndex,
+    AcousticPosition3 Forward,
+    AcousticImpulseResponse Response);
+
+/// <summary>Explicit result of evaluating one host-neutral acoustic propagation request.</summary>
+public sealed class AcousticPropagationResult
+{
+    internal AcousticPropagationResult(
+        bool succeeded,
+        AcousticPropagationFailure failure,
+        string? message,
+        string sourceId,
+        string venueId,
+        int venueVersion,
+        string microphoneRigId,
+        IReadOnlyList<AcousticPropagationChannelResponse> channels)
+    {
+        Succeeded = succeeded;
+        Failure = failure;
+        Message = message;
+        SourceId = sourceId;
+        VenueId = venueId;
+        VenueVersion = venueVersion;
+        MicrophoneRigId = microphoneRigId;
+        Channels = channels;
+    }
+
+    public bool Succeeded { get; }
+    public AcousticPropagationFailure Failure { get; }
+    public string? Message { get; }
+    public string SourceId { get; }
+    public string VenueId { get; }
+    public int VenueVersion { get; }
+    public string MicrophoneRigId { get; }
+    public IReadOnlyList<AcousticPropagationChannelResponse> Channels { get; }
+}
+
+/// <summary>
+/// Consumes the shape of SingularitySFX acoustic propagation contract v1 without taking
+/// a project or package dependency on SFX. It adapts each receiver to the existing
+/// Physics source/listener/room model and returns sparse first-order impulse responses.
+/// </summary>
+/// <remarks>
+/// Only metre-based coordinates in a pinned, resolver-supplied room frame are accepted.
+/// Up-axis and handedness are checked for exact room-frame agreement; coordinates are
+/// not silently transformed. Microphone forward vectors are retained but not applied.
+/// This does not convolve PCM, mix channels, or claim measured venue fidelity.
+/// </remarks>
+public static class AcousticPropagationContractV1
+{
+    public const int ContractVersion = 1;
+
+    /// <summary>Evaluate a v1 request using an explicitly resolved venue room.</summary>
+    public static AcousticPropagationResult Calculate(
+        int contractVersion,
+        string sourceId,
+        AcousticPosition3 sourcePosition,
+        double sourceReferenceLevelDbSpl,
+        double sourceReferenceDistanceMeters,
+        string venueId,
+        int venueVersion,
+        string coordinateFrameId,
+        string lengthUnit,
+        string upAxis,
+        string handedness,
+        string microphoneRigId,
+        IEnumerable<AcousticPropagationReceiverInput> receivers,
+        double speedOfSoundMetersPerSecond,
+        IAcousticRoomResolver roomResolver)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(sourceId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(venueId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(coordinateFrameId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(microphoneRigId);
+        ArgumentNullException.ThrowIfNull(receivers);
+        ArgumentNullException.ThrowIfNull(roomResolver);
+        if (!double.IsFinite(sourceReferenceLevelDbSpl)) throw new ArgumentOutOfRangeException(nameof(sourceReferenceLevelDbSpl));
+        if (!double.IsFinite(sourceReferenceDistanceMeters) || sourceReferenceDistanceMeters <= 0d)
+            throw new ArgumentOutOfRangeException(nameof(sourceReferenceDistanceMeters));
+        if (venueVersion < 1) throw new ArgumentOutOfRangeException(nameof(venueVersion));
+        if (!double.IsFinite(speedOfSoundMetersPerSecond) || speedOfSoundMetersPerSecond <= 0d)
+            throw new ArgumentOutOfRangeException(nameof(speedOfSoundMetersPerSecond));
+
+        var receiverSnapshot = receivers.ToArray();
+        if (receiverSnapshot.Length == 0)
+            throw new ArgumentException("At least one receiver is required.", nameof(receivers));
+        if (receiverSnapshot.Any(receiver =>
+                string.IsNullOrWhiteSpace(receiver.MicrophoneId) ||
+                receiver.ChannelIndex < 0 ||
+                IsZero(receiver.Forward)))
+            throw new ArgumentException("Receivers require an ID, non-negative channel, and non-zero finite forward vector.", nameof(receivers));
+        if (receiverSnapshot.Select(receiver => receiver.MicrophoneId).Distinct(StringComparer.Ordinal).Count() != receiverSnapshot.Length)
+            throw new ArgumentException("Receiver microphone IDs must be unique.", nameof(receivers));
+        if (receiverSnapshot.Select(receiver => receiver.ChannelIndex).Distinct().Count() != receiverSnapshot.Length)
+            throw new ArgumentException("Receiver channel indices must be unique.", nameof(receivers));
+
+        if (contractVersion != ContractVersion)
+            return Failure(AcousticPropagationFailure.UnsupportedContractVersion,
+                $"Contract version {contractVersion} is not supported; expected v{ContractVersion}.");
+
+        if (lengthUnit != "metre" || upAxis is not ("+Y" or "+Z") || handedness is not ("right" or "left"))
+            return Failure(AcousticPropagationFailure.UnsupportedCoordinateFrame,
+                "The request must declare metre units, +Y or +Z up, and right- or left-handed coordinates.");
+
+        var binding = roomResolver.Resolve(venueId, venueVersion);
+        if (binding is null)
+            return Failure(AcousticPropagationFailure.RoomGeometryUnavailable,
+                $"No Physics room geometry is registered for venue '{venueId}' version {venueVersion}.");
+
+        if (!string.Equals(binding.VenueId, venueId, StringComparison.Ordinal) ||
+            binding.VenueVersion != venueVersion ||
+            !string.Equals(binding.CoordinateFrameId, coordinateFrameId, StringComparison.Ordinal) ||
+            !string.Equals(binding.LengthUnit, lengthUnit, StringComparison.Ordinal) ||
+            !string.Equals(binding.UpAxis, upAxis, StringComparison.Ordinal) ||
+            !string.Equals(binding.Handedness, handedness, StringComparison.Ordinal))
+            return Failure(AcousticPropagationFailure.RoomGeometryFrameMismatch,
+                "Resolved room geometry does not match the request's pinned venue revision and coordinate frame.");
+
+        var source = new AcousticSource(sourceId, sourcePosition, sourceReferenceLevelDbSpl, sourceReferenceDistanceMeters);
+        var channels = new List<AcousticPropagationChannelResponse>(receiverSnapshot.Length);
+        foreach (var receiver in receiverSnapshot.OrderBy(item => item.ChannelIndex))
+        {
+            var listener = new AcousticListener(receiver.MicrophoneId, receiver.Position);
+            try
+            {
+                var response = FirstOrderRoomImpulseResponse.Create(
+                    source, listener, binding.Room, speedOfSoundMetersPerSecond);
+                channels.Add(new AcousticPropagationChannelResponse(
+                    receiver.MicrophoneId, receiver.ChannelIndex, receiver.Forward, response));
+            }
+            catch (ArgumentOutOfRangeException exception)
+            {
+                var failure = receiver.Position.X <= binding.Room.Minimum.X ||
+                              receiver.Position.X >= binding.Room.Maximum.X ||
+                              receiver.Position.Y <= binding.Room.Minimum.Y ||
+                              receiver.Position.Y >= binding.Room.Maximum.Y ||
+                              receiver.Position.Z <= binding.Room.Minimum.Z ||
+                              receiver.Position.Z >= binding.Room.Maximum.Z
+                    ? AcousticPropagationFailure.ReceiverOutsideRoom
+                    : AcousticPropagationFailure.SourceOutsideRoom;
+                return Failure(failure, exception.Message);
+            }
+            catch (ArgumentException exception) when (exception.ParamName == "listener")
+            {
+                return Failure(AcousticPropagationFailure.CoincidentSourceAndReceiver, exception.Message);
+            }
+        }
+
+        return new AcousticPropagationResult(
+            true, AcousticPropagationFailure.None, null, sourceId, venueId, venueVersion,
+            microphoneRigId, Array.AsReadOnly(channels.ToArray()));
+
+        AcousticPropagationResult Failure(AcousticPropagationFailure failure, string message) =>
+            new(false, failure, message, sourceId, venueId, venueVersion, microphoneRigId,
+                Array.Empty<AcousticPropagationChannelResponse>());
+    }
+
+    private static bool IsZero(AcousticPosition3 vector) =>
+        vector.X == 0d && vector.Y == 0d && vector.Z == 0d;
+}
