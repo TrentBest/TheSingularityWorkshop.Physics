@@ -73,6 +73,34 @@ public sealed class BathymetricShallowWaterBasin2D
     public double SimulationTime => StepCount * _dt;
     /// <summary>Water volume in cubic metres.</summary>
     public double WaterVolume => _depth.Sum(h => h) * _dx * _dy;
+
+    /// <summary>
+    /// Captures one complete, defensive observation of the current basin state.
+    /// </summary>
+    /// <remarks>
+    /// The basin is not a concurrently mutable/thread-safe solver. Callers must serialize this
+    /// capture with Advance and ApplyRainfall. The returned snapshot is immutable and remains
+    /// unchanged after later solver steps.
+    /// </remarks>
+    public BathymetricShallowWaterSnapshot2D CaptureSnapshot()
+    {
+        var depth = SnapshotDepth();
+        var bed = SnapshotBedElevation();
+        var freeSurface = new double[depth.Length];
+        var velocityX = new double[depth.Length];
+        var velocityY = new double[depth.Length];
+        for (var i = 0; i < depth.Length; i++)
+        {
+            freeSurface[i] = bed[i] + depth[i];
+            velocityX[i] = Velocity(_qx[i], depth[i]);
+            velocityY[i] = Velocity(_qy[i], depth[i]);
+        }
+
+        return new BathymetricShallowWaterSnapshot2D(
+            Width, Height, _dx, _dy, _dt, StepCount, SimulationTime, WaterVolume,
+            depth, bed, freeSurface, velocityX, velocityY);
+    }
+
     /// <summary>Returns a defensive copy of bed elevation in metres.</summary>
     public double[] SnapshotBedElevation() => (double[])_bed.Clone();
     /// <summary>Returns a defensive copy of water depth in metres.</summary>
