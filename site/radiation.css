@@ -1,0 +1,41 @@
+.radiation-page{background:radial-gradient(ellipse at 50% 0%,#18384a 0,#0c1726 45%,#080f19 100%);color:#e8f0f2}
+.radiation-shell{width:min(1180px,calc(100% - 36px));margin:34px auto 70px}
+.radiation-hero{padding:38px 0 28px;max-width:850px}
+.radiation-hero h1{font-size:clamp(46px,8vw,88px);line-height:.98;letter-spacing:-.06em;margin:12px 0 18px}
+.radiation-hero h1 em{color:#f1c77b;font-style:normal}
+.radiation-lede{font-size:19px;line-height:1.6;color:#c2d4db;max-width:760px}
+.radiation-warning{display:inline-block;margin-top:12px;padding:9px 13px;border-left:3px solid #e3ad64;background:#e3ad6418;color:#f3d8a6;font:11px ui-monospace,Consolas,monospace;letter-spacing:.06em}
+.radiation-instrument,.radiation-columns .panel{border:1px solid #426476;background:linear-gradient(145deg,#14293aee,#0d1b2aee);box-shadow:0 24px 80px #0005}
+.radiation-instrument{padding:26px;border-radius:16px}
+.radiation-instrument h2,.radiation-columns h2{font-size:27px;letter-spacing:-.035em;margin:5px 0 18px}
+.radiation-flow{display:grid;grid-template-columns:minmax(150px,1fr) minmax(90px,1.2fr) minmax(150px,1fr);align-items:center;gap:18px;padding:30px 18px;border-radius:12px;background:#081522;border:1px solid #38566a}
+.radiation-source,.radiation-surface{min-height:100px;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:16px;border:1px solid #d6a963;border-radius:10px;background:#d6a96312}
+.radiation-surface{border-color:#79c9c5;background:#79c9c512}
+.radiation-source span,.radiation-surface span,.radiation-metrics span,.range-heading{font:10px ui-monospace,Consolas,monospace;letter-spacing:.14em;color:#9eb8c4}
+.radiation-source strong,.radiation-surface strong{font-size:17px;overflow-wrap:anywhere}
+.radiation-source small,.radiation-surface small{color:#9eb8c4;overflow-wrap:anywhere}
+.radiation-beam{height:3px;background:linear-gradient(90deg,#e9bd75,#fff2c5,#7ad8d2);position:relative;box-shadow:0 0 20px #e9bd75aa}
+.radiation-beam i{position:absolute;width:7px;height:7px;top:-2px;border-radius:50%;background:#fff4c9;box-shadow:0 0 12px #ffe4a3}
+.radiation-beam i:nth-child(1){left:12%}.radiation-beam i:nth-child(2){left:38%}.radiation-beam i:nth-child(3){left:64%}.radiation-beam i:nth-child(4){left:88%}
+.radiation-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+.radiation-metrics>div{padding:15px;border:1px solid #345266;border-radius:10px;background:#0b1926}
+.radiation-metrics span{display:block;min-height:30px;letter-spacing:.07em}
+.radiation-metrics strong{display:block;margin-top:8px;font:700 22px ui-monospace,Consolas,monospace;color:#f3d59c}
+.absorbed-range{margin-top:20px;padding:20px;border-radius:10px;background:#0a1825;border:1px solid #345266}
+.range-heading{display:flex;justify-content:space-between;gap:16px;align-items:center}
+.range-heading strong{font:700 22px ui-monospace,Consolas,monospace;color:#86ded4;letter-spacing:0}
+.range-track{height:14px;background:#243b4b;border-radius:99px;margin:16px 0;overflow:hidden}
+.range-track span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#d7a45f,#8fe0d5);box-shadow:0 0 20px #8fe0d588}
+.absorbed-range p,.radiation-columns p{line-height:1.6;color:#b7cbd4}
+.radiation-columns{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.radiation-columns .panel{padding:24px;border-radius:14px}
+.radiation-provenance{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 22px}
+.radiation-provenance div{padding:10px;border-bottom:1px solid #38566a;min-width:0}
+.radiation-provenance dt{font:10px ui-monospace,Consolas,monospace;color:#8fb2c0;letter-spacing:.08em;text-transform:uppercase}
+.radiation-provenance dd{margin:6px 0 0;overflow-wrap:anywhere;font-size:13px}
+.radiation-equation{padding:15px;background:#081522;border-left:3px solid #7ad8d2;color:#f1d49b;font:16px ui-monospace,Consolas,monospace}
+.radiation-limit{padding:12px;border-left:3px solid #d49a62;background:#d49a6212}
+.radiation-error{margin:24px 0;padding:16px;border:1px solid #d67a65;color:#ffd4c7;background:#542b2a}
+.radiation-error[hidden]{display:none}
+@media(max-width:760px){.radiation-flow{grid-template-columns:1fr}.radiation-beam{height:50px;width:3px;justify-self:center;background:linear-gradient(180deg,#e9bd75,#fff2c5,#7ad8d2)}.radiation-beam i{left:-2px}.radiation-beam i:nth-child(1){top:12%}.radiation-beam i:nth-child(2){top:38%}.radiation-beam i:nth-child(3){top:64%}.radiation-beam i:nth-child(4){top:88%}.radiation-metrics{grid-template-columns:1fr 1fr}.radiation-columns{grid-template-columns:1fr}.radiation-shell{width:min(100% - 22px,1180px)}.radiation-instrument{padding:15px}}
+@media(max-width:420px){.radiation-metrics,.radiation-provenance{grid-template-columns:1fr}.range-heading{align-items:flex-start;flex-direction:column}}
