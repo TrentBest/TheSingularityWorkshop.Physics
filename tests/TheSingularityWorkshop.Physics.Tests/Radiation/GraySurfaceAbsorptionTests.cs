@@ -132,7 +132,7 @@ public sealed class GraySurfaceAbsorptionTests
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             GraySurfaceAbsorption.Calculate(
                 "observation", "source", "rev", "surface", MaterialId,
-                -1, 100d, 1d, CreateAbsorptance()));
+                -1, 100d, 1d, CreateSourceProvenance(), CreateAbsorptance()));
     }
 
     [Test]
@@ -147,6 +147,6 @@ public sealed class GraySurfaceAbsorptionTests
     {
         Assert.Throws<ArgumentException>(() =>
             GraySurfaceAbsorption.Calculate(
-                "", "source", "rev", "surface", MaterialId, 0, 1d, 1d, CreateAbsorptance()));
+                "", "source", "rev", "surface", MaterialId, 0, 1d, 1d, CreateSourceProvenance(), CreateAbsorptance()));
     }
 }
