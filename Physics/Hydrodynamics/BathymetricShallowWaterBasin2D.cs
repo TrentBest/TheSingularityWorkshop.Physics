@@ -12,6 +12,10 @@ namespace TheSingularityWorkshop.Physics.Hydrodynamics;
 /// </remarks>
 public sealed class BathymetricShallowWaterBasin2D
 {
+    /// <summary>Stable identity of the physical model exposed by this implementation.</summary>
+    public const string ModelIdentity = "physics.hydrodynamics.bathymetric-shallow-water-2d";
+    /// <summary>Version of the numerical model contract, independent of assembly/package version.</summary>
+    public const string ModelVersion = "1.0";
     private readonly double _gravity;
     private readonly double _dx;
     private readonly double _dy;
