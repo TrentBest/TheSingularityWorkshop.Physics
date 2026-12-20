@@ -17,7 +17,7 @@ var cases = new[]
     Evaluate("face-touch", "Face touching", Body("A", Vector3d.Zero, Quaterniond.Identity), unit, Body("B", new Vector3d(1d, 0d, 0d), Quaterniond.Identity), unit, 0d),
     Evaluate("tolerance-gap", "Gap inside tolerance", Body("A", Vector3d.Zero, Quaterniond.Identity), unit, Body("B", new Vector3d(1.05d, 0d, 0d), Quaterniond.Identity), unit, 0.1d),
     Evaluate("separated", "Separated beyond tolerance", Body("A", Vector3d.Zero, Quaterniond.Identity), unit, Body("B", new Vector3d(1.2d, 0d, 0d), Quaterniond.Identity), unit, 0.1d),
-    Evaluate("rotated-thin", "Rotated thin boxes", Body("A", Vector3d.Zero, Quaterniond.Identity), thin, Body("B", new Vector3d(0.6d, 0.6d, 0d), rotated), thin, 0d)
+    Evaluate("rotated-thin", "Rotated thin boxes", Body("A", Vector3d.Zero, Quaterniond.Identity), thin, Body("B", new Vector3d(0.2d, 0.2d, 0d), rotated), thin, 0d)
 };
 var document = new
 {
