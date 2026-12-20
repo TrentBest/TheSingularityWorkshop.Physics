@@ -359,4 +359,43 @@ public sealed class BathymetricShallowWaterBasin2DTests
         Assert.That(basin.SampleBedElevation(0, 0), Is.EqualTo(0d));
         Assert.That(basin.SampleDepth(0, 0), Is.EqualTo(1d));
     }
+
+    [Test]
+    public void CaptureSnapshot_PreservesOneImmutableRowMajorObservationAcrossLaterSteps()
+    {
+        const int width = 3;
+        const int height = 2;
+        const double timeStep = 0.002d;
+        var depth = new[] { 0.3d, 0.2d, 0.1d, 0.25d, 0.15d, 0.05d };
+        var bed = new[] { 0d, 0.1d, 0.2d, 0.05d, 0.15d, 0.25d };
+        var basin = new BathymetricShallowWaterBasin2D(width, height, 2d, 3d, timeStep, depth, bed);
+
+        var snapshot = basin.CaptureSnapshot();
+
+        Assert.That(snapshot.Schema, Is.EqualTo(BathymetricShallowWaterSnapshot2D.SchemaId));
+        Assert.That(snapshot.ModelIdentity, Is.EqualTo(BathymetricShallowWaterBasin2D.ModelIdentity));
+        Assert.That(snapshot.ModelVersion, Is.EqualTo(BathymetricShallowWaterBasin2D.ModelVersion));
+        Assert.That(snapshot.GridOrder, Is.EqualTo("row-major-y-then-x"));
+        Assert.That(snapshot.CoordinateFrame, Is.EqualTo("basin-local-cell-centres"));
+        Assert.That(snapshot.Width, Is.EqualTo(width));
+        Assert.That(snapshot.Height, Is.EqualTo(height));
+        Assert.That(snapshot.CellWidthMeters, Is.EqualTo(2d));
+        Assert.That(snapshot.CellHeightMeters, Is.EqualTo(3d));
+        Assert.That(snapshot.TimeStepSeconds, Is.EqualTo(timeStep));
+        Assert.That(snapshot.StepCount, Is.Zero);
+        Assert.That(snapshot.SimulationTimeSeconds, Is.Zero);
+        Assert.That(snapshot.DepthMeters, Is.EqualTo(depth));
+        Assert.That(snapshot.BedElevationMeters, Is.EqualTo(bed));
+        Assert.That(snapshot.FreeSurfaceElevationMeters, Is.EqualTo(new[] { 0.3d, 0.3d, 0.3d, 0.3d, 0.3d, 0.3d }));
+        Assert.That(snapshot.VelocityXMetersPerSecond.All(value => value == 0d), Is.True);
+        Assert.That(snapshot.VelocityYMetersPerSecond.All(value => value == 0d), Is.True);
+
+        basin.Advance();
+
+        Assert.That(snapshot.StepCount, Is.Zero, "A captured observation must not follow later solver state.");
+        Assert.That(snapshot.DepthMeters, Is.EqualTo(depth));
+        Assert.That(snapshot.SimulationTimeSeconds, Is.Zero);
+        Assert.Throws<NotSupportedException>(() => ((IList<double>)snapshot.DepthMeters)[0] = 99d);
+    }
+
 }
