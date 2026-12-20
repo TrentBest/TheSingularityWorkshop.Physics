@@ -55,7 +55,7 @@ public sealed class OrientedBoxContactDetectorTests
         var a = Body("a", Vector3d.Zero, Quaterniond.Identity);
         var angle = Math.PI / 4d;
         var rotation = new Quaterniond(Math.Cos(angle / 2d), 0d, 0d, Math.Sin(angle / 2d));
-        var b = Body("b", new Vector3d(0.8d, 0.8d, 0d), rotation);
+        var b = Body("b", new Vector3d(0.6d, 0.6d, 0d), rotation);
         var thin = new Vector3d(0.5d, 0.05d, 0.05d);
 
         var contact = OrientedBoxContactDetector.Detect("a-b", a, thin, b, thin, 0, 0d);
