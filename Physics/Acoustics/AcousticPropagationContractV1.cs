@@ -31,6 +31,7 @@ public sealed class AcousticRoomBinding
         string venueId,
         int venueVersion,
         string coordinateFrameId,
+        string geometryRevision,
         string lengthUnit,
         string upAxis,
         string handedness,
@@ -38,6 +39,7 @@ public sealed class AcousticRoomBinding
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(venueId);
         ArgumentException.ThrowIfNullOrWhiteSpace(coordinateFrameId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(geometryRevision);
         ArgumentNullException.ThrowIfNull(room);
         if (venueVersion < 1) throw new ArgumentOutOfRangeException(nameof(venueVersion));
         if (lengthUnit is not ("metre")) throw new ArgumentException("Room geometry must use metres.", nameof(lengthUnit));
@@ -47,6 +49,7 @@ public sealed class AcousticRoomBinding
         VenueId = venueId;
         VenueVersion = venueVersion;
         CoordinateFrameId = coordinateFrameId;
+        GeometryRevision = geometryRevision;
         LengthUnit = lengthUnit;
         UpAxis = upAxis;
         Handedness = handedness;
@@ -59,6 +62,8 @@ public sealed class AcousticRoomBinding
     public int VenueVersion { get; }
     /// <summary>Coordinate-frame identity used to author the room bounds.</summary>
     public string CoordinateFrameId { get; }
+    /// <summary>Caller-pinned immutable revision of the resolved room geometry.</summary>
+    public string GeometryRevision { get; }
     /// <summary>Room geometry length unit; currently metre.</summary>
     public string LengthUnit { get; }
     /// <summary>Declared positive up axis.</summary>
@@ -112,7 +117,8 @@ public sealed class AcousticPropagationResult
         string venueId,
         int venueVersion,
         string microphoneRigId,
-        IReadOnlyList<AcousticPropagationChannelResponse> channels)
+        IReadOnlyList<AcousticPropagationChannelResponse> channels,
+        string? roomGeometryRevision)
     {
         Succeeded = succeeded;
         Failure = failure;
@@ -122,6 +128,9 @@ public sealed class AcousticPropagationResult
         VenueVersion = venueVersion;
         MicrophoneRigId = microphoneRigId;
         Channels = channels;
+        RoomGeometryRevision = roomGeometryRevision;
+        SolverId = AcousticPropagationContractV1.SolverId;
+        SolverRevision = AcousticPropagationContractV1.SolverRevision;
     }
 
     /// <summary>Whether all requested receivers were evaluated successfully.</summary>
@@ -140,6 +149,12 @@ public sealed class AcousticPropagationResult
     public string MicrophoneRigId { get; }
     /// <summary>Successful per-channel responses in ascending channel order; empty on failure.</summary>
     public IReadOnlyList<AcousticPropagationChannelResponse> Channels { get; }
+    /// <summary>Solver identity for the implementation that produced this result.</summary>
+    public string SolverId { get; }
+    /// <summary>Version of the Physics first-order room-response algorithm.</summary>
+    public string SolverRevision { get; }
+    /// <summary>Pinned room geometry revision, present only when resolution succeeded.</summary>
+    public string? RoomGeometryRevision { get; }
 }
 
 /// <summary>
@@ -155,6 +170,12 @@ public sealed class AcousticPropagationResult
 /// </remarks>
 public static class AcousticPropagationContractV1
 {
+    /// <summary>Stable identity of the solver used by this adapter.</summary>
+    public const string SolverId = "TheSingularityWorkshop.Physics.FirstOrderRoomImpulseResponse";
+
+    /// <summary>Revision of the sparse direct-plus-first-order-reflection algorithm.</summary>
+    public const string SolverRevision = "1";
+
     /// <summary>Contract version implemented by this adapter.</summary>
     public const int ContractVersion = 1;
 
@@ -256,11 +277,11 @@ public static class AcousticPropagationContractV1
 
         return new AcousticPropagationResult(
             true, AcousticPropagationFailure.None, null, sourceId, venueId, venueVersion,
-            microphoneRigId, Array.AsReadOnly(channels.ToArray()));
+            microphoneRigId, Array.AsReadOnly(channels.ToArray()), binding.GeometryRevision);
 
         AcousticPropagationResult Failure(AcousticPropagationFailure failure, string message) =>
             new(false, failure, message, sourceId, venueId, venueVersion, microphoneRigId,
-                Array.Empty<AcousticPropagationChannelResponse>());
+                Array.Empty<AcousticPropagationChannelResponse>(), null);
     }
 
     private static bool IsFinite(AcousticPosition3 vector) =>
