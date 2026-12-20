@@ -116,6 +116,7 @@ public static class GraySurfaceAbsorption
             maximumAbsorptance,
             minimumAbsorbedPower,
             maximumAbsorbedPower,
+            absorptanceFact.Uncertainty,
             sourceProvenance,
             absorptanceFact.Conditions,
             absorptanceFact.Provenance);
@@ -151,6 +152,7 @@ public static class GraySurfaceAbsorption
 /// <param name="MaximumAbsorptanceFraction">Upper bound of the sourced absorptance fact.</param>
 /// <param name="MinimumAbsorbedPowerWatts">Lower bound of absorbed radiant power, in W.</param>
 /// <param name="MaximumAbsorbedPowerWatts">Upper bound of absorbed radiant power, in W.</param>
+/// <param name="AbsorptanceUncertainty">Optional source-declared uncertainty in the dimensionless absorptance unit.</param>
 /// <param name="SourceProvenance">Provenance attached to the incident-irradiance observation.</param>
 /// <param name="Conditions">Exact conditions attached to the absorptance fact.</param>
 /// <param name="AbsorptanceProvenance">Source and evidence classification attached to the absorptance fact.</param>
@@ -169,6 +171,7 @@ public sealed record GraySurfaceAbsorptionObservation(
     double MaximumAbsorptanceFraction,
     double MinimumAbsorbedPowerWatts,
     double MaximumAbsorbedPowerWatts,
+    double? AbsorptanceUncertainty,
     PropertyProvenance SourceProvenance,
     PropertyConditions Conditions,
     PropertyProvenance AbsorptanceProvenance);
