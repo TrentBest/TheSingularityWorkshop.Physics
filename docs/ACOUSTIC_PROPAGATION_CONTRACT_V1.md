@@ -35,6 +35,27 @@ The result contains one existing sparse `AcousticImpulseResponse` per receiver.
 It preserves source, listener, and room IDs plus each direct/reflected tap's path ID,
 path length, propagation delay, and pressure gain. Results are ordered by channel index.
 
+## Solver and geometry provenance
+
+A successful `AcousticPropagationResult` also exposes:
+
+- `SolverId`: stable identity of the Physics first-order room-response implementation.
+- `SolverRevision`: explicit algorithm revision, incremented when the response semantics change.
+- `RoomGeometryRevision`: the immutable geometry revision supplied by the resolver in
+  `AcousticRoomBinding.GeometryRevision`.
+
+The resolver must pin `GeometryRevision` to the actual room geometry artifact it returns;
+it must not use a mutable display label or invent a revision. Failed results carry no
+room geometry revision. The solver revision identifies algorithm semantics, not the
+Git commit that happened to build the binary; deployment/build provenance can be recorded
+separately by the host.
+
+These values let a host map Physics-owned metadata into SFX's
+`AcousticPropagationEvidence` without adding a project dependency in either direction.
+The evidence digest fingerprints the supplied request and sparse taps; it does not
+authenticate the solver or establish physical accuracy.
+
+
 ## Explicitly unsupported
 
 The adapter returns a failed result with a typed reason and no partial channel list when:
