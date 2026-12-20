@@ -13,7 +13,7 @@ test("face touch and accepted tolerance gap preserve signed separation",()=>{
  const touch=record.cases.find(item=>item.id==="face-touch");
  const gap=record.cases.find(item=>item.id==="tolerance-gap");
  assert.equal(touch.classification,"Touching");
- assert.equal(touch.observation.signedSeparationMetres,0);
+ assert.equal(Math.abs(touch.observation.signedSeparationMetres),0);
  assert.deepEqual(touch.observation.normalFromAToB,{x:1,y:0,z:0});
  assert.equal(gap.classification,"WithinTolerance");
  assert.ok(Math.abs(gap.observation.signedSeparationMetres-0.05)<1e-12);
