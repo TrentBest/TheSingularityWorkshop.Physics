@@ -1,5 +1,5 @@
 export const observerLimits = Object.freeze({
-  maximumDistance: 2550,
+  maximumDistance: 3040,
   maximumLateralOffset: 190,
   forwardSpeed: 310,
   lateralSpeed: 280,
@@ -34,5 +34,5 @@ export function observerZoneIndex(distance) {
   if (!Number.isFinite(distance) || distance < 0) {
     throw new RangeError("Observer distance must be finite and non-negative.");
   }
-  return Math.min(4, Math.floor(distance / 490));
+  return Math.min(5, Math.floor(distance / 490));
 }
