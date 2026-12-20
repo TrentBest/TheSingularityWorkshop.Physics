@@ -111,6 +111,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json
+          import math
           import os
           from pathlib import Path
 
@@ -120,9 +121,9 @@ jobs:
           assert record["modelId"] == "physics.radiation.gray-surface-absorption.v1"
           assert record["inputs"]["material"]["absorptance"]["propertyId"] == "optical.absorptance.gray"
           assert record["inputs"]["material"]["absorptance"]["status"] == "Known"
-          assert record["observation"]["incidentPowerWatts"] == 1275
-          assert record["observation"]["minimumAbsorbedPowerWatts"] == 306
-          assert record["observation"]["maximumAbsorbedPowerWatts"] == 357
+          assert math.isclose(record["observation"]["incidentPowerWatts"], 1275, rel_tol=0, abs_tol=1e-12)
+          assert math.isclose(record["observation"]["minimumAbsorbedPowerWatts"], 306, rel_tol=0, abs_tol=1e-12)
+          assert math.isclose(record["observation"]["maximumAbsorbedPowerWatts"], 357, rel_tol=0, abs_tol=1e-12)
           assert record["validation"]["absorptanceUncertaintyPreserved"]
           assert record["validation"]["sourceProvenancePreserved"]
           assert record["validation"]["materialProvenancePreserved"]
