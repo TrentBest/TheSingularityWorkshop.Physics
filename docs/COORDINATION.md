@@ -471,3 +471,27 @@ The unmodeled horizon must remain visible and honest: coolant/pipe transport, he
 - No Pages files, Squirrel RNG implementation, branch structure, package publication, release, or deployment were changed or authorized by this coordination entry.
 
 The StoryBuilder issue requests a scene/beat proposal grounded in the current Physics evidence, using the shared diegetic grammar from StoryBuilder #21/#26. Physics will consume a reviewed, versioned handoff only through an explicit contract; it will not introduce a parallel narrative schema.
+
+
+## 2026-12-19 — Economy / Singularity City: personal gold vault treasure bodies
+
+**Status:** consumer-driven Physics implementation request opened in [Physics #82](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/82), coordinated with [Economy #42](https://github.com/TrentBest/TheSingularityWorkshop.Economy/issues/42) and the stable-identity/host boundary in [Profiles #6](https://github.com/TrentBest/TheSingularityWorkshop.Profiles/issues/6). This entry records requirements and ownership; it does not claim coin/ingot rigid-body support or a playable vault.
+
+The visitor-facing target is a personal, walk-in treasure vault for a visitor with a trusted Workshop profile. The intended physical contents include coins that tumble/stack and ingots that fall/collide/settle. The fantasy is deliberately larger than a balance readout, but the implementation must be source-backed rather than an animation that pretends to be physics.
+
+### Existing Physics foundation and gap
+
+- [#31 — deterministic CPU reference world stepper](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/31) and `Physics/World/DeterministicCpuWorldStepper.cs` provide the existing dynamic-body path. The body definition is explicitly sphere-only; it supports an opt-in coupled Coulomb-friction path with homogeneous-solid-sphere inertia, but rejects simultaneous multi-contact bodies and has no arbitrary-shape contact model.
+- [#73 — inhabited-world collision](https://github.com/TrentBest/TheSingularityWorkshop.Physics/issues/73) is a separate static-AABB visitor movement/query chain. It is not the dynamic treasure-body solver.
+- The next work must audit the actual source and tests, then select a bounded reusable shape/contact increment. Do not jump directly to a universal rigid-body engine, and do not represent coin/ingot stacking as solved until multi-contact/contact-stability evidence exists.
+
+### Ownership boundary
+
+- **Physics:** supported shapes, mass/inertia assumptions, contact/impulse/constraint response, deterministic stepping, physical observations, and evidence.
+- **Economy:** fictional value, asset identity/custody, ledger postings, transfers, issuance policy, and receipts. Physics never decides ownership or value.
+- **Profiles:** stable opaque `ProfileId` semantics only. A profile ID is not authentication or authorization.
+- **Authenticated host / Singularity City:** resolve the trusted visitor identity, enforce per-operation vault access, persist vault state, and own spatial placement/session lifecycle.
+- **Renderer / Visualize:** present achieved physical state; no invented collisions, settling, or ownership.
+- **StoryBuilder:** narrative canon and visitor journey.
+
+The first acceptance target is a deterministic, source-generated small treasure-body experiment with explicit SI units, model/world/tick identity, stable body ordering, and limitations. Browser Pages can replay validated records; it must not claim to execute the .NET solver or use a parallel browser physics implementation. NuGet, master, branch structure, and Pages deployment are unchanged by this coordination entry.
