@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b2a"><meta name="description" content="Inspect a Physics-generated gray radiant absorption observation with explicit source and material evidence.">
+<title>Radiant Absorption · Physics Observatory</title><link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./radiation.css">
+</head><body class="radiation-page">
+<header class="topbar"><a class="brand" href="./index.html#/home"><span class="brand-mark">✳</span><span>THE SINGULARITY WORKSHOP <small>PHYSICS</small></span></a><nav aria-label="Primary navigation"><a href="./index.html#/home">Atlas</a><a href="./observatory.html">Fieldwalk</a><a href="./power.html">Energy</a></nav></header>
+<main class="radiation-shell">
+<p class="crumb"><a href="./index.html#/home">ATLAS</a> / RADIATION / GRAY SURFACE ABSORPTION</p>
+<section class="radiation-hero"><p class="kicker">PHYSICS OBSERVATORY · SOURCE-GENERATED OBSERVATION</p><h1>Where energy <em>lands.</em></h1><p class="radiation-lede">A source supplies incident gray irradiance at an identified surface. A sourced material fact bounds the absorbed share. The result is power—not a color, shader, or artistic exposure setting.</p><p class="radiation-warning">Illustrative inputs only. This exhibit is a record viewer, not a browser-side solver or measured material specification.</p></section>
+<section class="radiation-instrument panel" aria-labelledby="instrument-title">
+<div class="instrument-heading"><div><p class="kicker">MODEL OUTPUT · SI UNITS</p><h2 id="instrument-title">Absorbed radiant power</h2></div><span id="record-status" class="tag">LOADING SOURCE RECORD</span></div>
+<div class="radiation-flow" aria-label="Conceptual energy path from source to receiving surface">
+<div class="radiation-source"><span>RADIANT SOURCE</span><strong id="source-name">—</strong><small id="source-revision">—</small></div><div class="radiation-beam" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="radiation-surface"><span>RECEIVING SURFACE</span><strong id="surface-name">—</strong><small id="material-name">—</small></div></div>
+<div class="radiation-metrics"><div><span>Incident irradiance</span><strong id="irradiance">— W/m²</strong></div><div><span>Receiving area</span><strong id="area">— m²</strong></div><div><span>Incident power</span><strong id="incident-power">— W</strong></div><div><span>Gray absorptance</span><strong id="absorptance">—</strong></div></div>
+<div class="absorbed-range"><div class="range-heading"><span>ABSORBED POWER INTERVAL</span><strong id="absorbed-range-value">— W</strong></div><div class="range-track"><span id="range-fill"></span></div><p id="range-explanation">Waiting for the Physics-generated observation.</p></div></section>
+<section class="radiation-columns">
+<article class="panel"><p class="kicker">SOURCE & MATERIAL EVIDENCE</p><h2>Nothing is silently invented.</h2>
+<dl class="radiation-provenance"><div><dt>Physics model</dt><dd id="model-id">—</dd></div><div><dt>Physics source revision</dt><dd id="physics-revision">—</dd></div><div><dt>Source evidence</dt><dd id="source-evidence">—</dd></div><div><dt>Material property</dt><dd id="property-id">—</dd></div><div><dt>Material evidence</dt><dd id="material-evidence">—</dd></div><div><dt>Declared uncertainty</dt><dd id="uncertainty">—</dd></div><div><dt>Conditions</dt><dd id="conditions">—</dd></div><div><dt>Logical tick</dt><dd id="logical-tick">—</dd></div></dl>
+<a class="button" href="./data/gray-surface-absorption.run.json" download>Download generated Physics record ↓</a></article>
+<article class="panel"><p class="kicker">MODEL BOUNDARY</p><h2>What this result does—and does not—mean</h2><p>The model evaluates:</p><p class="radiation-equation">P<sub>absorbed</sub> ∈ [E × A × α<sub>min</sub>, E × A × α<sub>max</sub>]</p><p>Incident irradiance is already resolved at the receiving surface. The material's gray absorptance is an explicit condition-qualified fact. The model preserves its range and uncertainty.</p><p class="radiation-limit">The unabsorbed remainder is not labeled reflection. Transmission, scattering, source geometry, visibility, incidence angle, spectral transport, and thermal-state updates are not modeled.</p>
+<div class="toolbar"><a class="button primary" href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/docs/GRAY_SURFACE_RADIANT_ABSORPTION.md">Read the Physics contract ↗</a><a class="button" href="https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/tests/TheSingularityWorkshop.Physics.Tests/Radiation/GraySurfaceAbsorptionTests.cs">Inspect tests ↗</a></div></article></section>
+<p id="load-error" class="radiation-error" role="alert" hidden>The generated Physics observation could not be loaded. No simulated or fallback values are being substituted.</p>
+</main><footer class="site-footer"><span>THE SINGULARITY WORKSHOP · PHYSICS</span><span>ENERGY ACCOUNTING · EXPLICIT EVIDENCE</span></footer><script type="module" src="./radiation.js"></script>
+</body></html>
