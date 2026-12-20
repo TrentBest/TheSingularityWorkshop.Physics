@@ -195,7 +195,7 @@ public static class AcousticPropagationContractV1
         if (receiverSnapshot.Any(receiver =>
                 string.IsNullOrWhiteSpace(receiver.MicrophoneId) ||
                 receiver.ChannelIndex < 0 ||
-                IsZero(receiver.Forward)))
+                (!IsFinite(receiver.Forward) || IsZero(receiver.Forward))))
             throw new ArgumentException("Receivers require an ID, non-negative channel, and non-zero finite forward vector.", nameof(receivers));
         if (receiverSnapshot.Select(receiver => receiver.MicrophoneId).Distinct(StringComparer.Ordinal).Count() != receiverSnapshot.Length)
             throw new ArgumentException("Receiver microphone IDs must be unique.", nameof(receivers));
@@ -262,6 +262,9 @@ public static class AcousticPropagationContractV1
             new(false, failure, message, sourceId, venueId, venueVersion, microphoneRigId,
                 Array.Empty<AcousticPropagationChannelResponse>());
     }
+
+    private static bool IsFinite(AcousticPosition3 vector) =>
+        double.IsFinite(vector.X) && double.IsFinite(vector.Y) && double.IsFinite(vector.Z);
 
     private static bool IsZero(AcousticPosition3 vector) =>
         vector.X == 0d && vector.Y == 0d && vector.Z == 0d;
