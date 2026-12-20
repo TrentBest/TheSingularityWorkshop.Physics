@@ -26,7 +26,7 @@ The evaluator preserves an absorptance range as a power range. It does not colla
 - The property fact must be `Known`, use `optical.absorptance.gray`, have unit `1`, match the receiving material ID, and have bounds inside [0, 1].
 - `Unknown`, `NotApplicable`, `NotReportedBySource`, `OmittedFromProfile`, and `OutOfModelRange` are not zero absorptance and are rejected.
 - Incident irradiance must be finite and non-negative; area must be finite and positive; the logical tick must be non-negative.
-- The result retains source revision and provenance, material-property conditions and provenance, source/material/surface identities, model identity, and logical tick.
+- The result retains source revision and provenance, material-property conditions, declared uncertainty and provenance, source/material/surface identities, model identity, and logical tick.
 - Overflow is rejected. The result is immutable and has no hidden timestep or mutable state.
 
 The focused acceptance suite is `tests/TheSingularityWorkshop.Physics.Tests/Radiation/GraySurfaceAbsorptionTests.cs`. Its illustrative fixture is test data only, not an empirical claim about aluminium or any other material.
