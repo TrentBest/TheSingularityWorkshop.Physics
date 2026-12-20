@@ -26,6 +26,7 @@ public interface IAcousticRoomResolver
 /// <summary>Physics-owned room geometry and the exact coordinate frame in which it is authored.</summary>
 public sealed class AcousticRoomBinding
 {
+    /// <summary>Create a pinned venue-to-room binding with explicit coordinate conventions.</summary>
     public AcousticRoomBinding(
         string venueId,
         int venueVersion,
@@ -53,10 +54,8 @@ public sealed class AcousticRoomBinding
     }
 
     /// <summary>Pinned venue identity.</summary>
-    /// <summary>Pinned venue identity from the request.</summary>
     public string VenueId { get; }
     /// <summary>Pinned venue revision.</summary>
-    /// <summary>Pinned venue revision from the request.</summary>
     public int VenueVersion { get; }
     /// <summary>Coordinate-frame identity used to author the room bounds.</summary>
     public string CoordinateFrameId { get; }
@@ -133,7 +132,9 @@ public sealed class AcousticPropagationResult
     public string? Message { get; }
     /// <summary>Source identity from the request.</summary>
     public string SourceId { get; }
+    /// <summary>Pinned venue identity from the request.</summary>
     public string VenueId { get; }
+    /// <summary>Pinned venue revision from the request.</summary>
     public int VenueVersion { get; }
     /// <summary>Microphone rig identity from the request.</summary>
     public string MicrophoneRigId { get; }
