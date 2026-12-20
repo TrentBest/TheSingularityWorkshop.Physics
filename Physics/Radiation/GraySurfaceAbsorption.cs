@@ -32,6 +32,7 @@ public static class GraySurfaceAbsorption
     /// <param name="logicalTick">Caller-owned logical simulation tick for this observation.</param>
     /// <param name="incidentIrradianceWattsPerSquareMeter">Already-resolved incident gray irradiance at the surface, in W/m².</param>
     /// <param name="surfaceAreaSquareMeters">Receiving area represented by the observation, in m².</param>
+    /// <param name="sourceProvenance">Provenance for the incident-irradiance observation.</param>
     /// <param name="absorptanceFact">Known, condition-qualified, sourced gray absorptance point or range.</param>
     /// <returns>An immutable absorbed-power observation with lower and upper bounds in watts.</returns>
     public static GraySurfaceAbsorptionObservation Calculate(
@@ -43,6 +44,7 @@ public static class GraySurfaceAbsorption
         long logicalTick,
         double incidentIrradianceWattsPerSquareMeter,
         double surfaceAreaSquareMeters,
+        PropertyProvenance sourceProvenance,
         PropertyValueRecord absorptanceFact)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(observationId);
@@ -57,6 +59,10 @@ public static class GraySurfaceAbsorption
             incidentIrradianceWattsPerSquareMeter,
             nameof(incidentIrradianceWattsPerSquareMeter));
         ValidatePositiveFinite(surfaceAreaSquareMeters, nameof(surfaceAreaSquareMeters));
+
+        ArgumentNullException.ThrowIfNull(sourceProvenance);
+        if (!sourceProvenance.IsValid)
+            throw new ArgumentException("Incident-irradiance provenance must be complete and valid.", nameof(sourceProvenance));
 
         ArgumentNullException.ThrowIfNull(absorptanceFact);
         absorptanceFact.EnsureValid();
@@ -110,6 +116,7 @@ public static class GraySurfaceAbsorption
             maximumAbsorptance,
             minimumAbsorbedPower,
             maximumAbsorbedPower,
+            sourceProvenance,
             absorptanceFact.Conditions,
             absorptanceFact.Provenance);
     }
@@ -144,8 +151,9 @@ public static class GraySurfaceAbsorption
 /// <param name="MaximumAbsorptanceFraction">Upper bound of the sourced absorptance fact.</param>
 /// <param name="MinimumAbsorbedPowerWatts">Lower bound of absorbed radiant power, in W.</param>
 /// <param name="MaximumAbsorbedPowerWatts">Upper bound of absorbed radiant power, in W.</param>
+/// <param name="SourceProvenance">Provenance attached to the incident-irradiance observation.</param>
 /// <param name="Conditions">Exact conditions attached to the absorptance fact.</param>
-/// <param name="Provenance">Source and evidence classification attached to the absorptance fact.</param>
+/// <param name="AbsorptanceProvenance">Source and evidence classification attached to the absorptance fact.</param>
 public sealed record GraySurfaceAbsorptionObservation(
     string ObservationId,
     string ModelId,
@@ -161,5 +169,6 @@ public sealed record GraySurfaceAbsorptionObservation(
     double MaximumAbsorptanceFraction,
     double MinimumAbsorbedPowerWatts,
     double MaximumAbsorbedPowerWatts,
+    PropertyProvenance SourceProvenance,
     PropertyConditions Conditions,
-    PropertyProvenance Provenance);
+    PropertyProvenance AbsorptanceProvenance);
