@@ -49,6 +49,9 @@ public sealed class AcousticPropagationContractV1Tests
         Assert.That(near.Channels[0].Response.SourceId, Is.EqualTo("source-main"));
         Assert.That(near.Channels[0].Response.ListenerId, Is.EqualTo("mic-left"));
         Assert.That(near.Channels[0].Response.RoomId, Is.EqualTo("studio-room"));
+        Assert.That(near.SolverId, Is.EqualTo(AcousticPropagationContractV1.SolverId));
+        Assert.That(near.SolverRevision, Is.EqualTo(AcousticPropagationContractV1.SolverRevision));
+        Assert.That(near.RoomGeometryRevision, Is.EqualTo("studio-geometry-r7"));
 
         var nearDirect = near.Channels[0].Response.Taps.Single(tap => tap.PathId == "direct");
         var farDirect = far.Channels[0].Response.Taps.Single(tap => tap.PathId == "direct");
@@ -194,7 +197,7 @@ public sealed class AcousticPropagationContractV1Tests
 
     private static TestResolver CreateResolver(string frameId = "studio-frame-v1") =>
         new(new AcousticRoomBinding(
-            "venue-studio", 3, frameId, "metre", "+Z", "right", Room));
+            "venue-studio", 3, frameId, "studio-geometry-r7", "metre", "+Z", "right", Room));
 
     private sealed class TestResolver(AcousticRoomBinding? binding) : IAcousticRoomResolver
     {
