@@ -91,11 +91,26 @@ public sealed class GraySurfaceAbsorptionTests
         Assert.That(result.MaximumAbsorbedPowerWatts, Is.Zero);
     }
 
-    [Test]
-    public void Calculate_RejectsUnknownAbsorptanceInsteadOfTreatingItAsZero()
+    [TestCase(PropertyValueStatus.Unknown)]
+    [TestCase(PropertyValueStatus.NotApplicable)]
+    [TestCase(PropertyValueStatus.NotReportedBySource)]
+    [TestCase(PropertyValueStatus.OmittedFromProfile)]
+    [TestCase(PropertyValueStatus.OutOfModelRange)]
+    public void Calculate_RejectsUnavailableAbsorptanceInsteadOfTreatingItAsZero(PropertyValueStatus status)
     {
         Assert.Throws<ArgumentException>(() =>
-            Calculate(absorptance: CreateAbsorptance(status: PropertyValueStatus.Unknown)));
+            Calculate(absorptance: CreateAbsorptance(status: status)));
+    }
+
+    [Test]
+    public void Calculate_RejectsInvalidIncidentIrradianceProvenance()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            GraySurfaceAbsorption.Calculate(
+                "observation", "source", "rev", "surface", MaterialId,
+                0, 100d, 1d,
+                new PropertyProvenance("", "1", "fixture:source", "test-only", PropertyEvidenceClass.Illustrative),
+                CreateAbsorptance()));
     }
 
     [Test]
