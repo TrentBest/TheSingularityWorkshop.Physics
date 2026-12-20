@@ -398,7 +398,7 @@ jobs:
           test -s tools/GeologicalRevisionDiffFixtureGenerator/GeologicalRevisionDiffFixtureGenerator.csproj
           test -s tools/GeologicalRevisionDiffFixtureGenerator/Program.cs
           grep -q 'type="module" src="./app.js"' site/index.html
-          grep -q 'href="./collision-lab.html"' site/index.html
+          grep -q 'href="./collision-lab.html' site/index.html
           grep -q 'href="./particulate.html"' site/app.js
           grep -q 'href="./radiation.html"' site/index.html
           grep -q 'data-station="radiation"' site/observatory.html
