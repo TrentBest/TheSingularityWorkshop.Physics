@@ -143,7 +143,7 @@ public sealed class AcousticPropagationContractV1Tests
     private static AcousticPropagationResult Calculate(
         IAcousticRoomResolver resolver,
         params AcousticPropagationReceiverInput[] receivers) =>
-        Calculate(resolver, ContractVersion: AcousticPropagationContractV1.ContractVersion, receivers: receivers);
+        Calculate(resolver, contractVersion: AcousticPropagationContractV1.ContractVersion, receivers: receivers);
 
     private static AcousticPropagationResult Calculate(
         IAcousticRoomResolver resolver,
