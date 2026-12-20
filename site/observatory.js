@@ -53,6 +53,14 @@ const exhibits = Object.freeze({
     evidence: "The current Pages specimen is fictional and illustrative. It is not an engineering material specification, and its demonstration index is not a physical property.",
     href: "./index.html#/experience/materials",
     link: "Open the material evidence instrument ↗"
+  },
+  radiation: {
+    kicker: "06 / RADIATION · SOURCE-GENERATED ENERGY OBSERVATION",
+    title: "Radiant chamber",
+    description: "Follow an already-resolved gray irradiance observation to an identified receiving surface. A condition-qualified material absorptance interval determines the bounded absorbed-power result.",
+    evidence: "Physics generates the immutable observation and preserves source/material provenance and uncertainty. The fixture is illustrative; source geometry, spectra, reflection, transmission, and thermal-state updates are not calculated.",
+    href: "./radiation.html",
+    link: "Inspect gray surface absorption ↗"
   }
 });
 
@@ -103,7 +111,8 @@ function updateLocation() {
     "ZONE 01 · DEEP-TIME APPROACH",
     "ZONE 02 · WAVE GALLERY",
     "ZONE 03 · POWER SYSTEMS",
-    "ZONE 04 · SPECIMEN VAULT"
+    "ZONE 04 · SPECIMEN VAULT",
+    "ZONE 05 · RADIANT CHAMBER"
   ];
   const label = labels[observerZoneIndex(camera.distance)];
   if (label !== lastZone) {
