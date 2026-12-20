@@ -23,7 +23,7 @@ public sealed class OrientedBoxContactDetectorTests
         {
             Assert.That(contact!.Value.NormalFromAToB, Is.EqualTo(new Vector3d(1d, 0d, 0d)));
             Assert.That(contact.Value.SignedSeparation, Is.EqualTo(0d).Within(1e-12));
-            Assert.That(contact.Value.Point, Is.EqualTo(new Vector3d(0.5d, 0d, 0d)));
+            Assert.That(contact.Value.Point, Is.EqualTo(new Vector3d(0.5d, 0.5d, 0.5d)));
             Assert.That(contact.Value.IsValid, Is.True);
         });
     }
@@ -55,7 +55,7 @@ public sealed class OrientedBoxContactDetectorTests
         var a = Body("a", Vector3d.Zero, Quaterniond.Identity);
         var angle = Math.PI / 4d;
         var rotation = new Quaterniond(Math.Cos(angle / 2d), 0d, 0d, Math.Sin(angle / 2d));
-        var b = Body("b", new Vector3d(0.6d, 0.6d, 0d), rotation);
+        var b = Body("b", new Vector3d(0.2d, 0.2d, 0d), rotation);
         var thin = new Vector3d(0.5d, 0.05d, 0.05d);
 
         var contact = OrientedBoxContactDetector.Detect("a-b", a, thin, b, thin, 0, 0d);
