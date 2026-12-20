@@ -66,6 +66,7 @@ public sealed class GraySurfaceAbsorptionTests
             Assert.That(result.MaximumAbsorbedPowerWatts, Is.EqualTo(500d));
             Assert.That(result.SourceRevision, Is.EqualTo("source-revision:7"));
             Assert.That(result.LogicalTick, Is.EqualTo(42));
+            Assert.That(result.AbsorptanceUncertainty, Is.EqualTo(0.01d));
             Assert.That(result.SourceProvenance.SourceId, Is.EqualTo("fixture-source"));
             Assert.That(result.AbsorptanceProvenance.EvidenceClass, Is.EqualTo(PropertyEvidenceClass.Illustrative));
         });
