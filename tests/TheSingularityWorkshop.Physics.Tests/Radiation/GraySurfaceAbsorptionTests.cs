@@ -9,6 +9,9 @@ public sealed class GraySurfaceAbsorptionTests
 {
     private const string MaterialId = "material:fixture/aluminium-panel";
 
+    private static PropertyProvenance CreateSourceProvenance() =>
+        new("fixture-source", "1", "fixture:incident-irradiance/lamp", "test-only", PropertyEvidenceClass.Illustrative);
+
     private static PropertyValueRecord CreateAbsorptance(
         double minimum = 0.25d,
         double maximum = 0.25d,
@@ -47,6 +50,7 @@ public sealed class GraySurfaceAbsorptionTests
             42,
             irradiance,
             area,
+            CreateSourceProvenance(),
             absorptance ?? CreateAbsorptance());
 
     [Test]
@@ -62,7 +66,8 @@ public sealed class GraySurfaceAbsorptionTests
             Assert.That(result.MaximumAbsorbedPowerWatts, Is.EqualTo(500d));
             Assert.That(result.SourceRevision, Is.EqualTo("source-revision:7"));
             Assert.That(result.LogicalTick, Is.EqualTo(42));
-            Assert.That(result.Provenance.EvidenceClass, Is.EqualTo(PropertyEvidenceClass.Illustrative));
+            Assert.That(result.SourceProvenance.SourceId, Is.EqualTo("fixture-source"));
+            Assert.That(result.AbsorptanceProvenance.EvidenceClass, Is.EqualTo(PropertyEvidenceClass.Illustrative));
         });
     }
 
