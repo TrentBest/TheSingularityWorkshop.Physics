@@ -10,6 +10,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TheSingularityWorkshop.Phys
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TheSingularityWorkshop.Physics.MicroBundles.Tests", "tests\MicroBundles\TheSingularityWorkshop.Physics.MicroBundles.Tests.csproj", "{B60F57C4-7D2E-4C4B-91D5-520100000002}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShallowWaterSnapshotExporter", "samples\ShallowWaterSnapshotExporter\ShallowWaterSnapshotExporter.csproj", "{B60F57C4-7D2E-4C4B-91D5-520100000003}"
+EndProject
 Global
     GlobalSection(SolutionConfigurationPlatforms) = preSolution
         Debug|Any CPU = Debug|Any CPU
