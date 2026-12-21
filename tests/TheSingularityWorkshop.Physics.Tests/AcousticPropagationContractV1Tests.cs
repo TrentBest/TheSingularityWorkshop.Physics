@@ -129,6 +129,30 @@ public sealed class AcousticPropagationContractV1Tests
     }
 
     [Test]
+    public void Calculate_ReportsSourceOutsideRoomBeforeReceiverPlacementFailures()
+    {
+        var sourceOutside = Calculate(
+            CreateResolver(),
+            sourcePosition: new AcousticPosition3(25d, 5d, 5d));
+        var bothOutside = Calculate(
+            CreateResolver(),
+            sourcePosition: new AcousticPosition3(25d, 5d, 5d),
+            receivers: new[]
+            {
+                new AcousticPropagationReceiverInput(
+                    "mic-outside", new AcousticPosition3(25d, 5d, 5d),
+                    new AcousticPosition3(0d, 0d, -1d), 0)
+            });
+
+        Assert.That(sourceOutside.Succeeded, Is.False);
+        Assert.That(sourceOutside.Failure, Is.EqualTo(AcousticPropagationFailure.SourceOutsideRoom));
+        Assert.That(sourceOutside.Channels, Is.Empty);
+        Assert.That(bothOutside.Succeeded, Is.False);
+        Assert.That(bothOutside.Failure, Is.EqualTo(AcousticPropagationFailure.SourceOutsideRoom));
+        Assert.That(bothOutside.Channels, Is.Empty);
+    }
+
+    [Test]
     public void Calculate_IsRepeatableForIdenticalRequest()
     {
         var receiver = new AcousticPropagationReceiverInput(
@@ -173,11 +197,12 @@ public sealed class AcousticPropagationContractV1Tests
         IAcousticRoomResolver resolver,
         int contractVersion = AcousticPropagationContractV1.ContractVersion,
         string upAxis = "+Z",
+        AcousticPosition3? sourcePosition = null,
         params AcousticPropagationReceiverInput[] receivers) =>
         AcousticPropagationContractV1.Calculate(
             contractVersion,
             "source-main",
-            new AcousticPosition3(2d, 5d, 5d),
+            sourcePosition ?? new AcousticPosition3(2d, 5d, 5d),
             84d,
             1d,
             "venue-studio",
