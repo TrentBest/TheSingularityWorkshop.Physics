@@ -245,6 +245,20 @@ public static class AcousticPropagationContractV1
             return Failure(AcousticPropagationFailure.RoomGeometryFrameMismatch,
                 "Resolved room geometry does not match the request's pinned venue revision and coordinate frame.");
 
+        // Validate placement independently before invoking the solver. The solver checks
+        // source first, so catching its generic range exception and inspecting only a receiver
+        // can mislabel a request when both endpoints are outside the room.
+        if (!binding.Room.ContainsInterior(sourcePosition))
+            return Failure(AcousticPropagationFailure.SourceOutsideRoom,
+                "The source must be strictly inside the resolved room bounds.");
+
+        foreach (var receiver in receiverSnapshot)
+        {
+            if (!binding.Room.ContainsInterior(receiver.Position))
+                return Failure(AcousticPropagationFailure.ReceiverOutsideRoom,
+                    $"Receiver '{receiver.MicrophoneId}' must be strictly inside the resolved room bounds.");
+        }
+
         var source = new AcousticSource(sourceId, sourcePosition, sourceReferenceLevelDbSpl, sourceReferenceDistanceMeters);
         var channels = new List<AcousticPropagationChannelResponse>(receiverSnapshot.Length);
         foreach (var receiver in receiverSnapshot.OrderBy(item => item.ChannelIndex))
@@ -256,18 +270,6 @@ public static class AcousticPropagationContractV1
                     source, listener, binding.Room, speedOfSoundMetersPerSecond);
                 channels.Add(new AcousticPropagationChannelResponse(
                     receiver.MicrophoneId, receiver.ChannelIndex, receiver.Forward, response));
-            }
-            catch (ArgumentOutOfRangeException exception)
-            {
-                var failure = receiver.Position.X <= binding.Room.Minimum.X ||
-                              receiver.Position.X >= binding.Room.Maximum.X ||
-                              receiver.Position.Y <= binding.Room.Minimum.Y ||
-                              receiver.Position.Y >= binding.Room.Maximum.Y ||
-                              receiver.Position.Z <= binding.Room.Minimum.Z ||
-                              receiver.Position.Z >= binding.Room.Maximum.Z
-                    ? AcousticPropagationFailure.ReceiverOutsideRoom
-                    : AcousticPropagationFailure.SourceOutsideRoom;
-                return Failure(failure, exception.Message);
             }
             catch (ArgumentException exception) when (exception.ParamName == "listener")
             {
