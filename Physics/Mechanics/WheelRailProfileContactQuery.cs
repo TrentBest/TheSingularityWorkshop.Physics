@@ -140,28 +140,35 @@ public static class WheelRailProfileContactQuery
 
     private static SegmentHit Classify(Point a, Point b, Point c, Point d, double tolerance)
     {
-        var scale = Math.Max(1d, Math.Max(
-            Math.Max(Math.Abs(a.X), Math.Abs(a.Y)),
-            Math.Max(Math.Max(Math.Abs(b.X), Math.Abs(b.Y)),
-                Math.Max(Math.Max(Math.Abs(c.X), Math.Abs(c.Y)), Math.Max(Math.Abs(d.X), Math.Abs(d.Y))))));
-        var areaTolerance = tolerance * scale + (1e-14d * scale * scale);
+        var abLength = Math.Sqrt(SquaredDistance(a, b));
+        var cdLength = Math.Sqrt(SquaredDistance(c, d));
+        var scale = Math.Max(1d, Math.Max(abLength, cdLength));
+        var orientationEpsilon = 1e-14d * scale * scale;
+        var abDistanceTolerance = (tolerance * abLength) + orientationEpsilon;
+        var cdDistanceTolerance = (tolerance * cdLength) + orientationEpsilon;
         var o1 = Cross(a, b, c);
         var o2 = Cross(a, b, d);
         var o3 = Cross(c, d, a);
         var o4 = Cross(c, d, b);
-        if (((o1 > areaTolerance && o2 < -areaTolerance) || (o1 < -areaTolerance && o2 > areaTolerance)) &&
-            ((o3 > areaTolerance && o4 < -areaTolerance) || (o3 < -areaTolerance && o4 > areaTolerance)))
+
+        // A proper crossing is based on robust orientation signs, not the user contact tolerance.
+        if (((o1 > orientationEpsilon && o2 < -orientationEpsilon) ||
+             (o1 < -orientationEpsilon && o2 > orientationEpsilon)) &&
+            ((o3 > orientationEpsilon && o4 < -orientationEpsilon) ||
+             (o3 < -orientationEpsilon && o4 > orientationEpsilon)))
             return SegmentHit.ProperCrossing;
 
-        var cOn = Math.Abs(o1) <= areaTolerance && WithinBounds(c, a, b, tolerance);
-        var dOn = Math.Abs(o2) <= areaTolerance && WithinBounds(d, a, b, tolerance);
-        var aOn = Math.Abs(o3) <= areaTolerance && WithinBounds(a, c, d, tolerance);
-        var bOn = Math.Abs(o4) <= areaTolerance && WithinBounds(b, c, d, tolerance);
+        var cOn = Math.Abs(o1) <= abDistanceTolerance && WithinBounds(c, a, b, tolerance);
+        var dOn = Math.Abs(o2) <= abDistanceTolerance && WithinBounds(d, a, b, tolerance);
+        var aOn = Math.Abs(o3) <= cdDistanceTolerance && WithinBounds(a, c, d, tolerance);
+        var bOn = Math.Abs(o4) <= cdDistanceTolerance && WithinBounds(b, c, d, tolerance);
         if (!(cOn || dOn || aOn || bOn))
             return SegmentHit.None;
 
-        var collinear = Math.Abs(o1) <= areaTolerance && Math.Abs(o2) <= areaTolerance &&
-                        Math.Abs(o3) <= areaTolerance && Math.Abs(o4) <= areaTolerance;
+        // Only numerically collinear lines can share an interval. A small positive gap
+        // must remain a tolerance-based touch, never be promoted to geometric overlap.
+        var collinear = Math.Abs(o1) <= orientationEpsilon && Math.Abs(o2) <= orientationEpsilon &&
+                        Math.Abs(o3) <= orientationEpsilon && Math.Abs(o4) <= orientationEpsilon;
         if (collinear)
         {
             var useX = Math.Abs(b.X - a.X) >= Math.Abs(b.Y - a.Y);
