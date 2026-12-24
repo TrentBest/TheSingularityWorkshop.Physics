@@ -18,7 +18,7 @@ HoElectricTrainStepper currently models:
 - Explicit locomotive mass, driven-wheel radius, equivalent driven-wheel rotational inertia, adhesion coefficient, and rolling resistance.
 - A consist snapshot of passive car masses and rolling-resistance coefficients.
 - Explicit track supply voltage and current limit.
-- Local grade force, normal load, adhesion-limited tractive effort, brake force, wheel angular speed, wheel surface speed, and a reported slip ratio.
+- Local grade force, normal load, adhesion-limited tractive effort, brake force, wheel angular speed, wheel surface speed, and a reported slip ratio. Requested and achieved tractive-force observations are signed in the positive route-coordinate direction, including reverse propulsion.
 - Electrical input power and cumulative electrical energy consumed.
 - Fixed-step longitudinal state evolution and a reversal policy that brakes to rest before propulsion in the opposite direction.
 
