@@ -192,6 +192,14 @@ public static class WheelRailProfileContactQuery
         }
 
         foreach (var p in new[] { a, b })
+            if (Math.Abs(Cross(c, d, p)) <= tolerance * Math.Max(1d, Math.Sqrt(SquaredDistance(c, d))) &&
+                WithinBounds(p, c, d, tolerance))
+                return p;
+        foreach (var p in new[] { c, d })
+            if (Math.Abs(Cross(a, b, p)) <= tolerance * Math.Max(1d, Math.Sqrt(SquaredDistance(a, b))) &&
+                WithinBounds(p, a, b, tolerance))
+                return p;
+        foreach (var p in new[] { a, b })
         foreach (var q in new[] { c, d })
             if (SquaredDistance(p, q) <= tolerance * tolerance + 1e-28d)
                 return new Point((p.X + q.X) / 2d, (p.Y + q.Y) / 2d);
