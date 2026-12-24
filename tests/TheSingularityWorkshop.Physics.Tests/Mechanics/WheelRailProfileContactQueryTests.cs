@@ -101,7 +101,7 @@ public sealed class WheelRailProfileContactQueryTests
             new(-0.5d, 1d), new(0.5d, 1d));
         var result = WheelRailProfileContactQuery.Evaluate(
             wheel, new WheelRailProfilePlacement(0d, 0d, 1d, 0d),
-            rail, new WheelRailProfilePlacement(0d, 0d, 1d, 0d), 1e-9d);
+            rail, new WheelRailProfilePlacement(0d, 0d, 0d, 0d), 1e-9d);
 
         Assert.That(result.Relationship, Is.EqualTo(WheelRailProfileRelationship.Touching));
         Assert.That(result.MinimumDistanceMetres, Is.EqualTo(0d));
