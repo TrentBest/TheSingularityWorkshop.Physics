@@ -138,6 +138,11 @@ public static class WheelRailProfileContactQuery
         IReadOnlyList<Candidate> candidates)
     {
         var selected = candidates[0];
+        for (var index = 1; index < candidates.Count; index++)
+        {
+            if (candidates[index].DistanceSquared < selected.DistanceSquared)
+                selected = candidates[index];
+        }
         var distance = Math.Sqrt(selected.DistanceSquared);
         var pairs = candidates.Select(candidate => new WheelRailProfileClosestPair(
             Math.Sqrt(candidate.DistanceSquared),
