@@ -77,7 +77,7 @@ public static class WheelRailProfileContactQuery
             if (hit == SegmentHit.Endpoint)
             {
                 hasEndpointTouch = true;
-                var witness = SharedEndpoint(wheel[wi], wheel[wi + 1], rail[ri], rail[ri + 1], toleranceMetres);
+                var witness = TouchWitness(wheel[wi], wheel[wi + 1], rail[ri], rail[ri + 1], toleranceMetres);
                 best = new Candidate(0d, witness, witness, wi, ri);
                 continue;
             }
@@ -180,8 +180,17 @@ public static class WheelRailProfileContactQuery
         p.X >= Math.Min(a.X, b.X) - tolerance && p.X <= Math.Max(a.X, b.X) + tolerance &&
         p.Y >= Math.Min(a.Y, b.Y) - tolerance && p.Y <= Math.Max(a.Y, b.Y) + tolerance;
 
-    private static Point SharedEndpoint(Point a, Point b, Point c, Point d, double tolerance)
+    private static Point TouchWitness(Point a, Point b, Point c, Point d, double tolerance)
     {
+        var r = new Point(b.X - a.X, b.Y - a.Y);
+        var s = new Point(d.X - c.X, d.Y - c.Y);
+        var denominator = (r.X * s.Y) - (r.Y * s.X);
+        if (denominator != 0d)
+        {
+            var t = (((c.X - a.X) * s.Y) - ((c.Y - a.Y) * s.X)) / denominator;
+            return new Point(a.X + (t * r.X), a.Y + (t * r.Y));
+        }
+
         foreach (var p in new[] { a, b })
         foreach (var q in new[] { c, d })
             if (SquaredDistance(p, q) <= tolerance * tolerance + 1e-28d)
@@ -193,13 +202,21 @@ public static class WheelRailProfileContactQuery
     {
         if (hit == SegmentHit.CollinearOverlap)
         {
-            var midpoint = new Point((a.X + b.X + c.X + d.X) / 4d, (a.Y + b.Y + c.Y + d.Y) / 4d);
-            return midpoint;
+            var useX = Math.Abs(b.X - a.X) >= Math.Abs(b.Y - a.Y);
+            var a0 = useX ? a.X : a.Y;
+            var a1 = useX ? b.X : b.Y;
+            var c0 = useX ? c.X : c.Y;
+            var c1 = useX ? d.X : d.Y;
+            var coordinate = (Math.Max(Math.Min(a0, a1), Math.Min(c0, c1)) +
+                              Math.Min(Math.Max(a0, a1), Math.Max(c0, c1))) / 2d;
+            var delta = useX ? b.X - a.X : b.Y - a.Y;
+            var t = (coordinate - a0) / delta;
+            return new Point(a.X + (t * (b.X - a.X)), a.Y + (t * (b.Y - a.Y)));
         }
         var r = new Point(b.X - a.X, b.Y - a.Y);
         var s = new Point(d.X - c.X, d.Y - c.Y);
         var denominator = (r.X * s.Y) - (r.Y * s.X);
-        var t = (((c.X - a.X) * s.Y) - ((c.Y - a.Y) * s.X)) / denominator;
-        return new Point(a.X + (t * r.X), a.Y + (t * r.Y));
+        var tCross = (((c.X - a.X) * s.Y) - ((c.Y - a.Y) * s.X)) / denominator;
+        return new Point(a.X + (tCross * r.X), a.Y + (tCross * r.Y));
     }
 }
