@@ -66,6 +66,18 @@ public sealed class HoElectricTrainStepperTests
     }
 
     [Test]
+    public void Advance_ReversePropulsionReportsSignedRequestedAndActualRailForce()
+    {
+        var result = HoElectricTrainStepper.Advance(Locomotive(), Cars(), AtRest,
+            new HoElectricTrainStepper.ControllerCommand(0.5d, 0d, -1), 12d, 1.2d, 0d, 0.02d);
+
+        Assert.That(result.RequestedTractiveForceNewtons, Is.LessThan(0d));
+        Assert.That(result.ActualTractiveForceNewtons, Is.LessThan(0d));
+        Assert.That(Math.Abs(result.ActualTractiveForceNewtons),
+            Is.LessThanOrEqualTo(result.AdhesionLimitNewtons));
+    }
+
+    [Test]
     public void Advance_HeavierConsistAcceleratesLessUnderSameCommand()
     {
         var command = new HoElectricTrainStepper.ControllerCommand(0.5d, 0d, 1);
