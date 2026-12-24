@@ -98,7 +98,7 @@ public sealed class WheelRailProfileContactQueryTests
         var wheel = Profile(WheelRailProfileKind.Wheel,
             new(-0.5d, 0d), new(0.5d, 0d));
         var rail = Profile(WheelRailProfileKind.Rail,
-            new(-0.5d, 1d), new(0.5d, 1d));
+            new(0.5d, 1d), new(0.5d, 2d));
         var result = WheelRailProfileContactQuery.Evaluate(
             wheel, new WheelRailProfilePlacement(0d, 0d, 1d, 0d),
             rail, new WheelRailProfilePlacement(0d, 0d, 0d, 0d), 1e-9d);
