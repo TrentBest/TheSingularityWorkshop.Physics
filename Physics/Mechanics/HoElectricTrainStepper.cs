@@ -329,7 +329,7 @@ public static class HoElectricTrainStepper
             electricalPower,
             driveDirection * motorTorqueMagnitude,
             driveDirection * wheelTorqueMagnitude,
-            requestedTractiveMagnitude,
+            requestedTractiveForce,
             tractiveForce,
             adhesionLimit,
             rollingForce,
