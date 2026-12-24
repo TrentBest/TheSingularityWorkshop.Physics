@@ -13,22 +13,15 @@ public enum MaterialEvidenceKind
     Assumed = 3
 }
 
-/// <summary>
-/// One immutable, unit-bearing material parameter with explicit provenance.
-/// </summary>
+/// <summary>One immutable, unit-bearing material parameter with explicit provenance.</summary>
 /// <remarks>
 /// The evidence reference identifies the measurement record, publication, calibration dataset,
-/// or assumption record. This value object does not verify that external evidence or calibration
-/// is scientifically valid; consumers must preserve the reference and evidence kind.
+/// or assumption record. This value object does not verify external evidence or scientific validity.
 /// </remarks>
 public readonly record struct MaterialPropertyEvidence
 {
     /// <summary>Creates a finite parameter value with explicit units and provenance.</summary>
-    public MaterialPropertyEvidence(
-        double value,
-        string unit,
-        string evidenceReference,
-        MaterialEvidenceKind evidenceKind)
+    public MaterialPropertyEvidence(double value, string unit, string evidenceReference, MaterialEvidenceKind evidenceKind)
     {
         if (!double.IsFinite(value))
             throw new ArgumentOutOfRangeException(nameof(value), "Material parameter values must be finite.");
@@ -55,16 +48,14 @@ public readonly record struct MaterialPropertyEvidence
     public MaterialEvidenceKind EvidenceKind { get; }
 }
 
-/// <summary>
-/// Immutable evidence-backed physical properties for one bed-material definition.
-/// </summary>
+/// <summary>Immutable evidence-backed physical properties for one bed-material definition.</summary>
 /// <remarks>
-/// Each property is optional because an unknown value must remain unknown rather than being
-/// silently filled from a material name or visual appearance. Canonical units are required for
-/// density, porosity, grain size, critical shear stress, and settling velocity. Erodibility
-/// coefficient units are law-specific and therefore must be supplied explicitly by the caller.
-/// This definition contains properties only: it does not represent per-cell inventory, soil
-/// moisture, hydraulic forcing, erosion, sediment transport, or deposition.
+/// Each property is optional because unknown values must remain unknown rather than being inferred
+/// from a material name or visual appearance. Canonical units are required for density, porosity,
+/// grain size, critical shear stress, and settling velocity. Erodibility coefficient units and
+/// governing law identity are caller-declared. Grain-size statistic definition is explicit.
+/// This is a property definition only: it does not represent per-cell inventory, soil moisture,
+/// hydraulic forcing, erosion, sediment transport, or deposition.
 /// </remarks>
 public sealed class BedMaterialProperties2D
 {
@@ -79,7 +70,9 @@ public sealed class BedMaterialProperties2D
         MaterialPropertyEvidence? representativeGrainSize = null,
         MaterialPropertyEvidence? criticalErosionShearStress = null,
         MaterialPropertyEvidence? erodibilityCoefficient = null,
-        MaterialPropertyEvidence? settlingVelocity = null)
+        MaterialPropertyEvidence? settlingVelocity = null,
+        string? representativeGrainSizeDefinition = null,
+        string? erodibilityLawId = null)
     {
         if (string.IsNullOrWhiteSpace(materialId))
             throw new ArgumentException("A stable material identity is required.", nameof(materialId));
@@ -91,6 +84,15 @@ public sealed class BedMaterialProperties2D
         Validate(erodibilityCoefficient, null, nameof(erodibilityCoefficient), value => value >= 0d);
         Validate(settlingVelocity, "m/s", nameof(settlingVelocity), value => value >= 0d);
 
+        if (representativeGrainSize is not null && string.IsNullOrWhiteSpace(representativeGrainSizeDefinition))
+            throw new ArgumentException("A grain-size statistic definition is required when a grain size is supplied.", nameof(representativeGrainSizeDefinition));
+        if (representativeGrainSize is null && !string.IsNullOrWhiteSpace(representativeGrainSizeDefinition))
+            throw new ArgumentException("A grain-size definition cannot be supplied without a grain-size value.", nameof(representativeGrainSizeDefinition));
+        if (erodibilityCoefficient is not null && string.IsNullOrWhiteSpace(erodibilityLawId))
+            throw new ArgumentException("An erodibility law identity is required when its coefficient is supplied.", nameof(erodibilityLawId));
+        if (erodibilityCoefficient is null && !string.IsNullOrWhiteSpace(erodibilityLawId))
+            throw new ArgumentException("An erodibility law identity cannot be supplied without its coefficient.", nameof(erodibilityLawId));
+
         MaterialId = materialId;
         SolidDensity = solidDensity;
         Porosity = porosity;
@@ -98,6 +100,8 @@ public sealed class BedMaterialProperties2D
         CriticalErosionShearStress = criticalErosionShearStress;
         ErodibilityCoefficient = erodibilityCoefficient;
         SettlingVelocity = settlingVelocity;
+        RepresentativeGrainSizeDefinition = representativeGrainSizeDefinition;
+        ErodibilityLawId = erodibilityLawId;
     }
 
     /// <summary>Gets the schema identity.</summary>
@@ -108,20 +112,20 @@ public sealed class BedMaterialProperties2D
     public MaterialPropertyEvidence? SolidDensity { get; }
     /// <summary>Gets bed void-volume fraction in [0,1), or null when unknown.</summary>
     public MaterialPropertyEvidence? Porosity { get; }
-    /// <summary>Gets the explicitly defined representative grain-size statistic in metres, or null.</summary>
+    /// <summary>Gets the representative grain-size value in metres, or null when unknown.</summary>
     public MaterialPropertyEvidence? RepresentativeGrainSize { get; }
+    /// <summary>Gets the statistic definition, for example a documented D50 definition; null when unavailable.</summary>
+    public string? RepresentativeGrainSizeDefinition { get; }
     /// <summary>Gets critical erosion shear stress in pascals, or null when unknown.</summary>
     public MaterialPropertyEvidence? CriticalErosionShearStress { get; }
     /// <summary>Gets a non-negative erodibility coefficient with caller-declared law-specific units, or null.</summary>
     public MaterialPropertyEvidence? ErodibilityCoefficient { get; }
+    /// <summary>Gets the governing erosion-law identity for the coefficient, or null when unavailable.</summary>
+    public string? ErodibilityLawId { get; }
     /// <summary>Gets settling velocity in metres per second, or null when unknown.</summary>
     public MaterialPropertyEvidence? SettlingVelocity { get; }
 
-    private static void Validate(
-        MaterialPropertyEvidence? evidence,
-        string? requiredUnit,
-        string parameterName,
-        Func<double, bool> validValue)
+    private static void Validate(MaterialPropertyEvidence? evidence, string? requiredUnit, string parameterName, Func<double, bool> validValue)
     {
         if (evidence is not { } parameter)
             return;
