@@ -11,15 +11,33 @@ public enum WheelRailProfileRelationship
     Intersecting
 }
 
-/// <summary>Closest-point result for two placed wheel/rail profile boundaries.</summary>
+/// <summary>One equally closest pair of points on placed wheel and rail profile boundaries.</summary>
 /// <remarks>Coordinates are expressed as lateral (Z) and vertical (Y) track-local metres.</remarks>
+public sealed record WheelRailProfileClosestPair(
+    double DistanceMetres,
+    WheelRailProfilePoint WheelPoint,
+    WheelRailProfilePoint RailPoint,
+    int WheelSegmentIndex,
+    int RailSegmentIndex);
+
+/// <summary>Closest-point result for two placed wheel/rail profile boundaries.</summary>
+/// <remarks>
+/// The primary witness fields preserve the original single-pair convenience API. EquallyClosestPairs
+/// retains every distinct witness pair tied with the minimum distance within the query's numerical
+/// tie tolerance, so downstream geometry does not mistake an arbitrary first pair for a unique contact.
+/// </remarks>
 public sealed record WheelRailProfileContactResult(
     WheelRailProfileRelationship Relationship,
     double MinimumDistanceMetres,
     WheelRailProfilePoint WheelPoint,
     WheelRailProfilePoint RailPoint,
     int WheelSegmentIndex,
-    int RailSegmentIndex);
+    int RailSegmentIndex)
+{
+    /// <summary>All distinct witness pairs tied for the minimum boundary distance.</summary>
+    public IReadOnlyList<WheelRailProfileClosestPair> EquallyClosestPairs { get; init; } =
+        Array.Empty<WheelRailProfileClosestPair>();
+}
 
 /// <summary>
 /// Finds the minimum boundary-to-boundary distance between one placed wheel profile and one placed rail profile.
@@ -32,6 +50,10 @@ public sealed record WheelRailProfileContactResult(
 /// </remarks>
 public static class WheelRailProfileContactQuery
 {
+    // This is a numerical witness-deduplication/tie threshold, not the caller's physical contact tolerance.
+    private const double ClosestPairTieToleranceMetres = 1e-12d;
+    private const double ClosestPairTieToleranceSquared = ClosestPairTieToleranceMetres * ClosestPairTieToleranceMetres;
+
     private readonly record struct Point(double X, double Y);
     private readonly record struct Candidate(double DistanceSquared, Point A, Point B, int AIndex, int BIndex);
     private enum SegmentHit { None, Endpoint, ProperCrossing, CollinearOverlap }
@@ -60,49 +82,78 @@ public static class WheelRailProfileContactQuery
         var rail = railPlacement.ToTrackLocalPoints(railProfile)
             .Select(p => new Point(p.Z, p.Y)).ToArray();
 
-        Candidate? best = null;
-        var hasIntersection = false;
+        var candidates = new List<Candidate>();
         for (var wi = 0; wi < wheel.Length - 1; wi++)
         for (var ri = 0; ri < rail.Length - 1; ri++)
         {
             var hit = Classify(wheel[wi], wheel[wi + 1], rail[ri], rail[ri + 1], toleranceMetres);
             if (hit is SegmentHit.ProperCrossing or SegmentHit.CollinearOverlap)
             {
-                hasIntersection = true;
                 var witness = IntersectionWitness(wheel[wi], wheel[wi + 1], rail[ri], rail[ri + 1], hit);
-                best = new Candidate(0d, witness, witness, wi, ri);
-                break;
+                var intersection = new Candidate(0d, witness, witness, wi, ri);
+                return CreateResult(
+                    WheelRailProfileRelationship.Intersecting,
+                    new[] { intersection });
             }
-            // Even when within tolerance, retain the measured gap instead of forcing it to zero.
-            Consider(ref best, Closest(wheel[wi], rail[ri], wi, ri));
-            Consider(ref best, Closest(wheel[wi], rail[ri + 1], wi, ri));
-            Consider(ref best, Closest(wheel[wi + 1], rail[ri], wi, ri));
-            Consider(ref best, Closest(wheel[wi + 1], rail[ri + 1], wi, ri));
-            Consider(ref best, PointToSegment(rail[ri], wheel[wi], wheel[wi + 1], wi, ri, true));
-            Consider(ref best, PointToSegment(rail[ri + 1], wheel[wi], wheel[wi + 1], wi, ri, true));
-            Consider(ref best, PointToSegment(wheel[wi], rail[ri], rail[ri + 1], wi, ri, false));
-            Consider(ref best, PointToSegment(wheel[wi + 1], rail[ri], rail[ri + 1], wi, ri, false));
+
+            // Even when within tolerance, retain measured gaps instead of forcing them to zero.
+            candidates.Add(Closest(wheel[wi], rail[ri], wi, ri));
+            candidates.Add(Closest(wheel[wi], rail[ri + 1], wi, ri));
+            candidates.Add(Closest(wheel[wi + 1], rail[ri], wi, ri));
+            candidates.Add(Closest(wheel[wi + 1], rail[ri + 1], wi, ri));
+            candidates.Add(PointToSegment(rail[ri], wheel[wi], wheel[wi + 1], wi, ri, true));
+            candidates.Add(PointToSegment(rail[ri + 1], wheel[wi], wheel[wi + 1], wi, ri, true));
+            candidates.Add(PointToSegment(wheel[wi], rail[ri], rail[ri + 1], wi, ri, false));
+            candidates.Add(PointToSegment(wheel[wi + 1], rail[ri], rail[ri + 1], wi, ri, false));
         }
 
-        var selected = best ?? throw new InvalidOperationException("Profiles must contain at least one segment.");
+        if (candidates.Count == 0)
+            throw new InvalidOperationException("Profiles must contain at least one segment.");
+
+        var minimumDistance = Math.Sqrt(candidates.Min(candidate => candidate.DistanceSquared));
+        var equallyClosest = new List<Candidate>();
+        foreach (var candidate in candidates)
+        {
+            var candidateDistance = Math.Sqrt(candidate.DistanceSquared);
+            if (Math.Abs(candidateDistance - minimumDistance) > ClosestPairTieToleranceMetres)
+                continue;
+
+            var duplicate = equallyClosest.Any(existing =>
+                existing.AIndex == candidate.AIndex &&
+                existing.BIndex == candidate.BIndex &&
+                SquaredDistance(existing.A, candidate.A) <= ClosestPairTieToleranceSquared &&
+                SquaredDistance(existing.B, candidate.B) <= ClosestPairTieToleranceSquared);
+            if (!duplicate)
+                equallyClosest.Add(candidate);
+        }
+
+        var relationship = minimumDistance <= toleranceMetres
+            ? WheelRailProfileRelationship.Touching
+            : WheelRailProfileRelationship.Separated;
+        return CreateResult(relationship, equallyClosest);
+    }
+
+    private static WheelRailProfileContactResult CreateResult(
+        WheelRailProfileRelationship relationship,
+        IReadOnlyList<Candidate> candidates)
+    {
+        var selected = candidates[0];
         var distance = Math.Sqrt(selected.DistanceSquared);
-        var relationship = hasIntersection
-            ? WheelRailProfileRelationship.Intersecting
-            : distance <= toleranceMetres
-                ? WheelRailProfileRelationship.Touching
-                : WheelRailProfileRelationship.Separated;
+        var pairs = candidates.Select(candidate => new WheelRailProfileClosestPair(
+            Math.Sqrt(candidate.DistanceSquared),
+            new WheelRailProfilePoint(candidate.A.X, candidate.A.Y),
+            new WheelRailProfilePoint(candidate.B.X, candidate.B.Y),
+            candidate.AIndex,
+            candidate.BIndex)).ToArray();
 
         return new WheelRailProfileContactResult(
             relationship, distance,
             new WheelRailProfilePoint(selected.A.X, selected.A.Y),
             new WheelRailProfilePoint(selected.B.X, selected.B.Y),
-            selected.AIndex, selected.BIndex);
-    }
-
-    private static void Consider(ref Candidate? best, Candidate candidate)
-    {
-        if (best is null || candidate.DistanceSquared < best.Value.DistanceSquared)
-            best = candidate;
+            selected.AIndex, selected.BIndex)
+        {
+            EquallyClosestPairs = Array.AsReadOnly(pairs)
+        };
     }
 
     private static Candidate Closest(Point a, Point b, int ai, int bi) =>
