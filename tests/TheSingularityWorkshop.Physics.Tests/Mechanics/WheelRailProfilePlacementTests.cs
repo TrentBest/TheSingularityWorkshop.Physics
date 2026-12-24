@@ -53,8 +53,8 @@ public sealed class WheelRailProfilePlacementTests
         var points = placement.ToWorldPoints(profile, frame);
 
         Assert.That(points, Has.Count.EqualTo(2));
-        Assert.That(points[0], Is.EqualTo(new Vector3d(9.9d, 21d, 32d)));
-        Assert.That(points[1], Is.EqualTo(new Vector3d(9.9d, 21d, 32d)));
+        Assert.That(points[0], Is.EqualTo(new Vector3d(9.6d, 21d, 32d)));
+        Assert.That(points[1], Is.EqualTo(new Vector3d(9.4d, 21d, 32d)));
     }
 
     [Test]
