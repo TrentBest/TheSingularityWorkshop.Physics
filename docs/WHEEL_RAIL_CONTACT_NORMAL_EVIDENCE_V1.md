@@ -9,8 +9,8 @@ The returned vector is expressed in the track-local cross-section plane: X = lat
 ## Outcomes
 
 - **GapDirection:** when the measured minimum distance is nonzero and the relationship is `Touching`, the normalized vector points from the wheel witness point toward the rail witness point. This is directed geometric evidence, not necessarily a force direction.
-- **UniqueUnorientedAxis:** at zero gap, when both witness points lie strictly inside their source segments and the segments are parallel within angular tolerance, a canonical perpendicular axis is returned. Its sign is serialization stability only; it is not outward from either component.
-- **Ambiguous:** a zero-gap witness at a segment endpoint/corner, or nonparallel closest segments, does not justify one normal axis.
+- **UniqueUnorientedAxis:** at zero gap, when neither witness lies on an interior polyline vertex and the closest segments are parallel within angular tolerance, a canonical perpendicular axis is returned. Its sign is serialization stability only; it is not outward from either component.
+- **Ambiguous:** a zero-gap witness at an interior polyline corner/cusp, or nonparallel closest segments, does not justify one normal axis.
 - **Unavailable:** separated/intersecting relationships do not represent the supported touching configuration for this estimator.
 
 Profile winding is never used to guess the material-facing side. Reversing a profile's point order therefore cannot reverse the returned unoriented axis.
@@ -21,4 +21,4 @@ The estimator uses the single closest segment pair reported by the boundary quer
 
 ## Validation
 
-Tests cover a nonzero tolerance-gap direction, parallel zero-gap interior contact, reversed profile order, endpoint/corner ambiguity, nonparallel ambiguity, and invalid tolerances.
+Tests cover a nonzero tolerance-gap direction, parallel zero-gap end-to-end contact, reversed profile order, endpoint/corner ambiguity, nonparallel ambiguity, and invalid tolerances.
