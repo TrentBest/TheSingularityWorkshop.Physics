@@ -75,13 +75,9 @@ public static class WheelRailProfileContactQuery
                 break;
             }
             if (hit == SegmentHit.Endpoint)
-            {
                 hasEndpointTouch = true;
-                var witness = TouchWitness(wheel[wi], wheel[wi + 1], rail[ri], rail[ri + 1], toleranceMetres);
-                best = new Candidate(0d, witness, witness, wi, ri);
-                continue;
-            }
 
+            // Even when within tolerance, retain the measured gap instead of forcing it to zero.
             Consider(ref best, Closest(wheel[wi], rail[ri], wi, ri));
             Consider(ref best, Closest(wheel[wi], rail[ri + 1], wi, ri));
             Consider(ref best, Closest(wheel[wi + 1], rail[ri], wi, ri));
@@ -186,32 +182,6 @@ public static class WheelRailProfileContactQuery
     private static bool WithinBounds(Point p, Point a, Point b, double tolerance) =>
         p.X >= Math.Min(a.X, b.X) - tolerance && p.X <= Math.Max(a.X, b.X) + tolerance &&
         p.Y >= Math.Min(a.Y, b.Y) - tolerance && p.Y <= Math.Max(a.Y, b.Y) + tolerance;
-
-    private static Point TouchWitness(Point a, Point b, Point c, Point d, double tolerance)
-    {
-        var r = new Point(b.X - a.X, b.Y - a.Y);
-        var s = new Point(d.X - c.X, d.Y - c.Y);
-        var denominator = (r.X * s.Y) - (r.Y * s.X);
-        if (denominator != 0d)
-        {
-            var t = (((c.X - a.X) * s.Y) - ((c.Y - a.Y) * s.X)) / denominator;
-            return new Point(a.X + (t * r.X), a.Y + (t * r.Y));
-        }
-
-        foreach (var p in new[] { a, b })
-            if (Math.Abs(Cross(c, d, p)) <= tolerance * Math.Max(1d, Math.Sqrt(SquaredDistance(c, d))) &&
-                WithinBounds(p, c, d, tolerance))
-                return p;
-        foreach (var p in new[] { c, d })
-            if (Math.Abs(Cross(a, b, p)) <= tolerance * Math.Max(1d, Math.Sqrt(SquaredDistance(a, b))) &&
-                WithinBounds(p, a, b, tolerance))
-                return p;
-        foreach (var p in new[] { a, b })
-        foreach (var q in new[] { c, d })
-            if (SquaredDistance(p, q) <= tolerance * tolerance + 1e-28d)
-                return new Point((p.X + q.X) / 2d, (p.Y + q.Y) / 2d);
-        return a;
-    }
 
     private static Point IntersectionWitness(Point a, Point b, Point c, Point d, SegmentHit hit)
     {
