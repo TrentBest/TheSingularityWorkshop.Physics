@@ -27,6 +27,17 @@ public sealed class HoElectricTrainStepperTests
     }
 
     [Test]
+    public void Advance_ZeroThrottleProducesNoMotorWork()
+    {
+        var result = HoElectricTrainStepper.Advance(Locomotive(), Cars(), AtRest,
+            new HoElectricTrainStepper.ControllerCommand(0d, 0d, 1), 12d, 1.2d, 0d, 0.02d);
+        Assert.That(result.SupplyCurrentAmperes, Is.Zero);
+        Assert.That(result.MotorTorqueNewtonMetres, Is.Zero);
+        Assert.That(result.ElectricalPowerWatts, Is.Zero);
+        Assert.That(result.State.SpeedMetresPerSecond, Is.Zero);
+    }
+
+    [Test]
     public void Advance_ThrottleProducesBoundedElectricalAndMechanicalOutput()
     {
         var result = HoElectricTrainStepper.Advance(Locomotive(), Cars(), AtRest,
@@ -38,6 +49,9 @@ public sealed class HoElectricTrainStepperTests
         Assert.That(result.State.SpeedMetresPerSecond, Is.GreaterThan(0d));
         Assert.That(result.State.DistanceMetres, Is.GreaterThan(0d));
         Assert.That(result.State.ElectricalEnergyConsumedJoules, Is.GreaterThan(0d));
+        Assert.That(result.ParameterSetId, Is.EqualTo("illustrative-ho-electric-v1"));
+        Assert.That(result.ParameterMaturity, Is.EqualTo(HoElectricTrainStepper.ParameterMaturity.Illustrative));
+        Assert.That(result.ParameterProvenance, Does.Contain("not manufacturer-calibrated"));
     }
 
     [Test]
