@@ -101,10 +101,10 @@ public static class WheelRailProfileContactQuery
             candidates.Add(Closest(wheel[wi], rail[ri + 1], wi, ri));
             candidates.Add(Closest(wheel[wi + 1], rail[ri], wi, ri));
             candidates.Add(Closest(wheel[wi + 1], rail[ri + 1], wi, ri));
-            candidates.Add(PointToSegment(rail[ri], wheel[wi], wheel[wi + 1], wi, ri, true));
-            candidates.Add(PointToSegment(rail[ri + 1], wheel[wi], wheel[wi + 1], wi, ri, true));
-            candidates.Add(PointToSegment(wheel[wi], rail[ri], rail[ri + 1], wi, ri, false));
-            candidates.Add(PointToSegment(wheel[wi + 1], rail[ri], rail[ri + 1], wi, ri, false));
+            candidates.Add(PointToSegment(rail[ri], wheel[wi], wheel[wi + 1], wi, ri, false));
+            candidates.Add(PointToSegment(rail[ri + 1], wheel[wi], wheel[wi + 1], wi, ri, false));
+            candidates.Add(PointToSegment(wheel[wi], rail[ri], rail[ri + 1], wi, ri, true));
+            candidates.Add(PointToSegment(wheel[wi + 1], rail[ri], rail[ri + 1], wi, ri, true));
         }
 
         if (candidates.Count == 0)
@@ -164,14 +164,14 @@ public static class WheelRailProfileContactQuery
     private static Candidate Closest(Point a, Point b, int ai, int bi) =>
         new(SquaredDistance(a, b), a, b, ai, bi);
 
-    private static Candidate PointToSegment(Point p, Point a, Point b, int ai, int bi, bool pointIsA)
+    private static Candidate PointToSegment(Point p, Point a, Point b, int ai, int bi, bool pointIsWheel)
     {
         var dx = b.X - a.X;
         var dy = b.Y - a.Y;
         var lengthSquared = (dx * dx) + (dy * dy);
         var t = Math.Clamp((((p.X - a.X) * dx) + ((p.Y - a.Y) * dy)) / lengthSquared, 0d, 1d);
         var q = new Point(a.X + (t * dx), a.Y + (t * dy));
-        return pointIsA
+        return pointIsWheel
             ? new Candidate(SquaredDistance(p, q), p, q, ai, bi)
             : new Candidate(SquaredDistance(q, p), q, p, ai, bi);
     }
