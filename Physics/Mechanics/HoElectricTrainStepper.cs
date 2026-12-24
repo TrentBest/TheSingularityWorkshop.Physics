@@ -215,12 +215,22 @@ public static class HoElectricTrainStepper
                 locomotive.MotorResistanceOhms, 0d, availableCurrent);
         var motorTorqueMagnitude = locomotive.MotorTorqueConstantNewtonMetresPerAmpere * current;
         var wheelTorqueMagnitude = motorTorqueMagnitude * locomotive.GearRatio * locomotive.GearEfficiency;
-        var requestedTractiveMagnitude = wheelTorqueMagnitude / locomotive.DrivenWheelRadiusMetres;
-        var actualTractiveMagnitude = Math.Min(requestedTractiveMagnitude, adhesionLimit);
-        var tractiveForce = driveDirection * actualTractiveMagnitude;
+        var motorForceAtWheel = driveDirection * wheelTorqueMagnitude / locomotive.DrivenWheelRadiusMetres;
         var rollingMagnitude = rollingCoefficient * normalLoad;
-        var resistanceDirection = speedSign != 0 ? speedSign : Math.Sign(tractiveForce - gradeResistance);
+        var resistanceDirection = speedSign != 0 ? speedSign : Math.Sign(motorForceAtWheel - gradeResistance);
         var rollingForce = resistanceDirection * rollingMagnitude;
+        // Enforce rolling contact while adhesion is available. Wheel rotational
+        // inertia contributes an equivalent mass; once the required contact force
+        // exceeds adhesion, the contact force saturates and wheel speed can diverge.
+        var rotationalEquivalentMass = locomotive.DrivenWheelInertiaKgMetresSquared /
+            (locomotive.DrivenWheelRadiusMetres * locomotive.DrivenWheelRadiusMetres);
+        var requestedTractiveForce = (motorForceAtWheel +
+            (rotationalEquivalentMass * (gradeResistance + rollingForce) / totalMass)) /
+            (1d + (rotationalEquivalentMass / totalMass));
+        var slipping = Math.Abs(requestedTractiveForce) > adhesionLimit + 1e-12d;
+        var tractiveForce = Math.Clamp(requestedTractiveForce, -adhesionLimit, adhesionLimit);
+        var requestedTractiveMagnitude = Math.Abs(requestedTractiveForce);
+        var actualTractiveMagnitude = Math.Abs(tractiveForce);
         var brakeMagnitude = Math.Min(command.BrakeForceNewtons, Math.Abs(state.SpeedMetresPerSecond) > 0d
             ? command.BrakeForceNewtons
             : Math.Abs(tractiveForce - gradeResistance - rollingForce));
@@ -233,18 +243,24 @@ public static class HoElectricTrainStepper
 
         // A braking/reversal command may bring the train to rest, but cannot flip
         // its velocity in one step. The opposite direction can propel next step.
-        if (speedSign != 0 && Math.Sign(nextSpeed) != speedSign && directionPending)
-            nextSpeed = 0d;
-        if (speedSign != 0 && Math.Sign(nextSpeed) != speedSign && brakeMagnitude > 0d && driveDirection == 0)
+        if (speedSign != 0 && Math.Sign(nextSpeed) != speedSign && Math.Sign(netForce) != speedSign)
             nextSpeed = 0d;
 
         var nextDistance = state.DistanceMetres + (nextSpeed * deltaTimeSeconds);
-        var wheelContactTorque = tractiveForce * locomotive.DrivenWheelRadiusMetres;
-        var wheelAngularAcceleration =
-            (driveDirection * wheelTorqueMagnitude - wheelContactTorque) /
-            locomotive.DrivenWheelInertiaKgMetresSquared;
-        var nextMotorAngularVelocity = state.MotorAngularVelocityRadiansPerSecond +
-            (wheelAngularAcceleration * locomotive.GearRatio * deltaTimeSeconds);
+        double nextMotorAngularVelocity;
+        if (!slipping)
+        {
+            nextMotorAngularVelocity = (nextSpeed / locomotive.DrivenWheelRadiusMetres) * locomotive.GearRatio;
+        }
+        else
+        {
+            var wheelContactTorque = tractiveForce * locomotive.DrivenWheelRadiusMetres;
+            var wheelAngularAcceleration =
+                (driveDirection * wheelTorqueMagnitude - wheelContactTorque) /
+                locomotive.DrivenWheelInertiaKgMetresSquared;
+            nextMotorAngularVelocity = state.MotorAngularVelocityRadiansPerSecond +
+                (wheelAngularAcceleration * locomotive.GearRatio * deltaTimeSeconds);
+        }
         var electricalPower = supplyVoltageVolts * current;
         var nextEnergy = state.ElectricalEnergyConsumedJoules + (electricalPower * deltaTimeSeconds);
         var nextElapsed = state.ElapsedTimeSeconds + deltaTimeSeconds;
@@ -253,8 +269,6 @@ public static class HoElectricTrainStepper
             locomotive.DrivenWheelRadiusMetres;
         var slipDenominator = Math.Max(Math.Abs(nextSpeed), 0.05d);
         var slipRatio = (Math.Abs(wheelSurfaceNext) - Math.Abs(nextSpeed)) / slipDenominator;
-        var slipping = requestedTractiveMagnitude > adhesionLimit + 1e-12d;
-
         if (!double.IsFinite(normalLoad) || !double.IsFinite(adhesionLimit) ||
             !double.IsFinite(gradeResistance) || !double.IsFinite(rollingForce) ||
             !double.IsFinite(current) || !double.IsFinite(motorTorqueMagnitude) ||
