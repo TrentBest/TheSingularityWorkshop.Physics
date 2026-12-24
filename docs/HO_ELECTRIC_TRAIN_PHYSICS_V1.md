@@ -22,7 +22,7 @@ HoElectricTrainStepper currently models:
 - Electrical input power and cumulative electrical energy consumed.
 - Fixed-step longitudinal state evolution and a reversal policy that brakes to rest before propulsion in the opposite direction.
 
-The electrical model is a reduced-order DC motor model. It is not a circuit-level model of a controller, PWM waveform, pickup contact, wiring resistance, track voltage drop, motor thermal state, or current protection. Supply voltage and current limit are explicit inputs supplied by the track/power integration layer.
+The locomotive profile carries a stable parameter-set identity, a provenance/rationale string, and a maturity classification (illustrative, derived, fitted, or validated). These are surfaced in every step observation. The default profile is explicitly illustrative and not manufacturer-calibrated; callers must replace it with source-backed or fitted parameters before making product-performance claims. The same maturity currently applies to the complete parameter set rather than to each individual parameter independently. The electrical model is a reduced-order DC motor model. It is not a circuit-level model of a controller, PWM waveform, pickup contact, wiring resistance, track voltage drop, motor thermal state, or current protection. Supply voltage and current limit are explicit inputs supplied by the track/power integration layer.
 
 ## Equations
 
@@ -56,4 +56,4 @@ HoElectricTrainStepperTests checks zero-supply behavior, bounded motor output, a
 4. Swept collision detection and contact response for train-to-train, train-to-obstacle, and derailment events.
 5. Material-specific wheel, rail, body, and coupler deformation/failure with energy accounting and recoverable wreck state.
 
-Each slice must expose units, frames, assumptions, deterministic replay evidence, and explicit maturity. Illustrative HO defaults are not manufacturer-calibrated parameters.
+Each slice must expose units, frames, assumptions, deterministic replay evidence, and explicit maturity. The first parameter-set metadata is a whole-profile maturity label; per-parameter source records and calibration evidence remain a follow-up before any fitted/validated claim.
