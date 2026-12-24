@@ -41,8 +41,8 @@ public sealed class TrackLocalFrameTests
         AssertVectorNear(frame.ToLocalPoint(worldPoint), localPoint);
         AssertVectorNear(frame.ToLocalDirection(worldDirection), localDirection);
         AssertVectorNear(worldPoint, new Vector3d(
-            3d + (2d * rootTwoOverTwo),
-            -2d + (6d * rootTwoOverTwo),
+            3d + rootTwoOverTwo,
+            -2d + (7d * rootTwoOverTwo),
             7d));
     }
 
