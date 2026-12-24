@@ -31,6 +31,27 @@ public sealed class WheelRailProfileContactQueryTests
         Assert.That(result.MinimumDistanceMetres, Is.EqualTo(1d).Within(1e-12d));
         Assert.That(result.WheelPoint.VerticalMetres, Is.EqualTo(1d).Within(1e-12d));
         Assert.That(result.RailPoint.VerticalMetres, Is.EqualTo(0d).Within(1e-12d));
+        Assert.That(result.EquallyClosestPairs, Is.Not.Empty);
+    }
+
+    [Test]
+    public void Evaluate_PreservesAllDistinctEquallyClosestWitnessPairs()
+    {
+        var wheel = Profile(WheelRailProfileKind.Wheel,
+            new(-1d, 0d), new(2d, 0d), new(2d, 2d), new(-1d, 2d));
+        var rail = Profile(WheelRailProfileKind.Rail,
+            new(-0.5d, 1d), new(0.5d, 1d));
+
+        var result = Evaluate(wheel, rail);
+
+        Assert.That(result.Relationship, Is.EqualTo(WheelRailProfileRelationship.Separated));
+        Assert.That(result.MinimumDistanceMetres, Is.EqualTo(1d).Within(1e-12d));
+        Assert.That(result.EquallyClosestPairs.Count, Is.GreaterThanOrEqualTo(4));
+        Assert.That(result.EquallyClosestPairs.Select(pair => pair.WheelSegmentIndex).Distinct(),
+            Is.EquivalentTo(new[] { 0, 2 }));
+        Assert.That(result.EquallyClosestPairs.Select(pair => pair.RailSegmentIndex).Distinct(),
+            Is.EquivalentTo(new[] { 0 }));
+        Assert.That(result.EquallyClosestPairs.All(pair => Math.Abs(pair.DistanceMetres - 1d) <= 1e-12d), Is.True);
     }
 
     [Test]
