@@ -37,7 +37,7 @@ public static class WheelRailContactNormalQuery
     /// segment pair reported by <paramref name="contact"/>.
     /// </summary>
     /// <remarks>
-    /// A nonzero measured gap yields a directed wheel-to-rail vector. At zero gap, the two
+    /// A nonzero measured gap yields a directed wheel-to-rail vector for separated or tolerance-touching boundaries. At zero gap, the two
     /// source segments must be parallel and neither witness may coincide with an interior polyline vertex. An outer open-profile endpoint
     /// is permitted when both local segments are parallel; its axis remains unoriented. Interior
     /// corners/cusps and nonparallel closest segments are reported as ambiguous. Proper crossings and collinear overlap are unavailable.
@@ -66,7 +66,7 @@ public static class WheelRailContactNormalQuery
         if (!double.IsFinite(endpointToleranceMetres) || endpointToleranceMetres < 0d)
             throw new ArgumentOutOfRangeException(nameof(endpointToleranceMetres));
 
-        if (contact.Relationship != WheelRailProfileRelationship.Touching)
+        if (contact.Relationship == WheelRailProfileRelationship.Intersecting)
             return new(WheelRailContactNormalStatus.Unavailable, null, false);
 
         var wheelPoint = new Vector3d(contact.WheelPoint.LateralMetres, contact.WheelPoint.VerticalMetres, 0d);
@@ -74,6 +74,8 @@ public static class WheelRailContactNormalQuery
         var gap = railPoint - wheelPoint;
         if (contact.MinimumDistanceMetres > 0d && gap.Magnitude > 0d)
             return new(WheelRailContactNormalStatus.GapDirection, gap.Normalized(), true);
+        if (contact.Relationship != WheelRailProfileRelationship.Touching)
+            return new(WheelRailContactNormalStatus.Unavailable, null, false);
 
         if (contact.WheelSegmentIndex < 0 || contact.WheelSegmentIndex >= wheelProfile.Points.Count - 1)
             throw new ArgumentOutOfRangeException(nameof(contact), "Wheel segment index is outside the supplied profile.");
