@@ -135,9 +135,9 @@ public sealed class TerrainHydrodynamicsGridAlignment2DTests
     public void Constructor_RejectsBasinOutsideTerrainBounds()
     {
         var terrain = CreateTerrain();
-        var snapshot = CreateSnapshot(terrain);
-        Assert.Throws<ArgumentOutOfRangeException>(() => CreateAlignment(terrain, snapshot, offsetX: 3));
-        Assert.Throws<ArgumentOutOfRangeException>(() => CreateAlignment(terrain, snapshot, offsetY: 3));
+        var snapshot = CreateSnapshot(terrain, offsetX: 0, offsetY: 0);
+        Assert.Throws<ArgumentOutOfRangeException>(() => CreateAlignment(terrain, snapshot, offsetX: 3, offsetY: 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => CreateAlignment(terrain, snapshot, offsetX: 0, offsetY: 3));
     }
 
     [Test]
