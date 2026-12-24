@@ -36,6 +36,21 @@ public sealed class WheelRailContactNormalQueryTests
     }
 
     [Test]
+    public void Evaluate_ConflictingEquallyClosestGapDirectionsAreAmbiguous()
+    {
+        var wheel = Profile(WheelRailProfileKind.Wheel,
+            new(-1d, 0d), new(2d, 0d), new(2d, 2d), new(-1d, 2d));
+        var rail = Profile(WheelRailProfileKind.Rail,
+            new(-0.5d, 1d), new(0.5d, 1d));
+
+        var result = Estimate(wheel, rail, 0d, 0d);
+
+        Assert.That(result.Status, Is.EqualTo(WheelRailContactNormalStatus.Ambiguous));
+        Assert.That(result.Direction, Is.Null);
+        Assert.That(result.IsOriented, Is.False);
+    }
+
+    [Test]
     public void Evaluate_ParallelInteriorZeroGapReturnsUnorientedNormalAxis()
     {
         var wheel = Profile(WheelRailProfileKind.Wheel, new(-1d, 0d), new(0d, 0d));
