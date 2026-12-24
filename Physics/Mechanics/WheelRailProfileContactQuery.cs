@@ -61,7 +61,6 @@ public static class WheelRailProfileContactQuery
             .Select(p => new Point(p.Z, p.Y)).ToArray();
 
         Candidate? best = null;
-        var hasEndpointTouch = false;
         var hasIntersection = false;
         for (var wi = 0; wi < wheel.Length - 1; wi++)
         for (var ri = 0; ri < rail.Length - 1; ri++)
@@ -74,9 +73,6 @@ public static class WheelRailProfileContactQuery
                 best = new Candidate(0d, witness, witness, wi, ri);
                 break;
             }
-            if (hit == SegmentHit.Endpoint)
-                hasEndpointTouch = true;
-
             // Even when within tolerance, retain the measured gap instead of forcing it to zero.
             Consider(ref best, Closest(wheel[wi], rail[ri], wi, ri));
             Consider(ref best, Closest(wheel[wi], rail[ri + 1], wi, ri));
@@ -92,7 +88,7 @@ public static class WheelRailProfileContactQuery
         var distance = Math.Sqrt(selected.DistanceSquared);
         var relationship = hasIntersection
             ? WheelRailProfileRelationship.Intersecting
-            : hasEndpointTouch || distance <= toleranceMetres
+            : distance <= toleranceMetres
                 ? WheelRailProfileRelationship.Touching
                 : WheelRailProfileRelationship.Separated;
 
