@@ -123,4 +123,15 @@ public sealed class BedSedimentInventory2DTests
         Assert.Throws<ArgumentException>(() =>
             CreateInventory(suspended: new[] { 0d, invalid, 0d, 0d }));
     }
+
+    [Test]
+    public void Constructor_RejectsOverflowingTerrainCellArea()
+    {
+        var terrainField = TerrainHeightField2D.CreatePlane(
+            2, 2, 1e200d, 1e200d, 0d, 0d,
+            "large-grid", "datum", "m", "up", 0d, 0d, 0d);
+        var terrain = new GeologicalTerrainRevision2D("terrain.large", terrainField);
+
+        Assert.Throws<ArgumentException>(() => CreateInventory(terrain: terrain));
+    }
 }
