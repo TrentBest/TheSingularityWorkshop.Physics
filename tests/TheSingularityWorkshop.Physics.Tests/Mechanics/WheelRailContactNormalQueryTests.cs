@@ -36,6 +36,19 @@ public sealed class WheelRailContactNormalQueryTests
     }
 
     [Test]
+    public void Evaluate_InteriorProjectionPreservesWheelToRailWitnessOrdering()
+    {
+        var wheel = Profile(WheelRailProfileKind.Wheel, new(-1d, 1d), new(1d, 1d));
+        var rail = Profile(WheelRailProfileKind.Rail, new(0d, -1d), new(0d, 0d));
+
+        var result = Estimate(wheel, rail, 0d, 0d);
+
+        Assert.That(result.Status, Is.EqualTo(WheelRailContactNormalStatus.GapDirection));
+        Assert.That(result.Direction!.Value.X, Is.EqualTo(0d).Within(1e-12d));
+        Assert.That(result.Direction!.Value.Y, Is.EqualTo(-1d).Within(1e-12d));
+    }
+
+    [Test]
     public void Evaluate_ConflictingEquallyClosestGapDirectionsAreAmbiguous()
     {
         var wheel = Profile(WheelRailProfileKind.Wheel,
