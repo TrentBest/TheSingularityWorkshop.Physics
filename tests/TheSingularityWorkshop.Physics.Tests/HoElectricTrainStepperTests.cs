@@ -8,7 +8,7 @@ public sealed class HoElectricTrainStepperTests
 {
     private static HoElectricTrainStepper.LocomotiveDefinition Locomotive(
         double adhesion = 0.3d, double mass = 0.08d, double rolling = 0.002d) =>
-        new("ho-loco-001", mass, 0.006d, 12d, 0.012d, 0.012d, 12d, 0.78d, 1.2d, adhesion, rolling, 0.000002d);
+        new("ho-loco-001", mass, 0.006d, 12d, 0.0002d, 0.012d, 12d, 0.78d, 1.2d, adhesion, rolling, 0.000002d);
 
     private static HoElectricTrainStepper.Consist Cars(params HoElectricTrainStepper.CarDefinition[] cars) => new(cars);
     private static HoElectricTrainStepper.TrainState AtRest => new(0, 0d, 0d, 0d, 0d, 0d);
