@@ -9,6 +9,19 @@ namespace TheSingularityWorkshop.Physics.Mechanics;
 /// </summary>
 public static class HoElectricTrainStepper
 {
+    /// <summary>Maturity classification applied to every parameter in one locomotive profile.</summary>
+    public enum ParameterMaturity
+    {
+        /// <summary>Explicit placeholder values, not fitted to a measured product.</summary>
+        Illustrative = 0,
+        /// <summary>Derived from a documented analytical relationship or source.</summary>
+        Derived = 1,
+        /// <summary>Fitted against identified measurement data and conditions.</summary>
+        Fitted = 2,
+        /// <summary>Independently validated against declared reference evidence.</summary>
+        Validated = 3
+    }
+
     /// <summary>Equivalent DC motor and driven-wheel parameters for one HO locomotive.</summary>
     public sealed record LocomotiveDefinition(
         string Id,
@@ -24,9 +37,25 @@ public static class HoElectricTrainStepper
         double RollingResistanceCoefficient,
         double DrivenWheelInertiaKgMetresSquared)
     {
+        /// <summary>Stable identity for the complete parameter set.</summary>
+        public string ParameterSetId { get; init; } = "illustrative-ho-electric-v1";
+
+        /// <summary>Source or rationale applied to every parameter in this set.</summary>
+        public string ParameterProvenance { get; init; } =
+            "Illustrative reduced-order HO engineering defaults; not manufacturer-calibrated or measured.";
+
+        /// <summary>Maturity classification applied to every parameter in this set.</summary>
+        public ParameterMaturity Maturity { get; init; } = ParameterMaturity.Illustrative;
+
         /// <summary>Validates the explicitly supplied model-scale parameters.</summary>
         public void Validate()
         {
+            if (string.IsNullOrWhiteSpace(ParameterSetId))
+                throw new ArgumentException("Parameter-set identity is required.", nameof(ParameterSetId));
+            if (string.IsNullOrWhiteSpace(ParameterProvenance))
+                throw new ArgumentException("Parameter provenance is required.", nameof(ParameterProvenance));
+            if (!Enum.IsDefined(Maturity))
+                throw new ArgumentOutOfRangeException(nameof(Maturity));
             if (string.IsNullOrWhiteSpace(Id))
                 throw new ArgumentException("Locomotive identity is required.", nameof(Id));
             Positive(MassKg, nameof(MassKg));
@@ -143,6 +172,9 @@ public static class HoElectricTrainStepper
     /// <summary>One calculated train step with power, traction, resistance, and slip evidence.</summary>
     public sealed record StepObservation(
         TrainState State,
+        string ParameterSetId,
+        string ParameterProvenance,
+        ParameterMaturity ParameterMaturity,
         double SupplyVoltageVolts,
         double SupplyCurrentAmperes,
         double ElectricalPowerWatts,
@@ -289,6 +321,9 @@ public static class HoElectricTrainStepper
 
         return new StepObservation(
             nextState,
+            locomotive.ParameterSetId,
+            locomotive.ParameterProvenance,
+            locomotive.Maturity,
             supplyVoltageVolts,
             current,
             electricalPower,
