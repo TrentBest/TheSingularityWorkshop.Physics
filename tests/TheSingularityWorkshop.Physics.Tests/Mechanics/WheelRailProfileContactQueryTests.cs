@@ -48,6 +48,21 @@ public sealed class WheelRailProfileContactQueryTests
     }
 
     [Test]
+    public void Evaluate_DoesNotTreatDiagonalNearMissAsTouchingWhenEuclideanGapExceedsTolerance()
+    {
+        const double tolerance = 0.001d;
+        var wheel = Profile(WheelRailProfileKind.Wheel,
+            new(0d, 0d), new(1d, 0d));
+        var rail = Profile(WheelRailProfileKind.Rail,
+            new(1.0008d, 0.0008d), new(1.0018d, 0.0008d));
+
+        var result = Evaluate(wheel, rail, tolerance);
+
+        Assert.That(result.Relationship, Is.EqualTo(WheelRailProfileRelationship.Separated));
+        Assert.That(result.MinimumDistanceMetres, Is.EqualTo(Math.Sqrt(0.0008d * 0.0008d * 2d)).Within(1e-12d));
+    }
+
+    [Test]
     public void Evaluate_ClassifiesProperSegmentCrossingAsIntersecting()
     {
         var wheel = Profile(WheelRailProfileKind.Wheel,
