@@ -4,21 +4,21 @@
 
 ## Coordinate convention
 
-The returned vector is expressed in the track-local cross-section plane: X = lateral (track-local Z), Y = vertical (track-local Y), Z = 0. The direction is derived from the exact closest segment pair reported by `WheelRailProfileContactQuery`.
+The returned vector is expressed in the track-local cross-section plane: X = lateral (track-local Z), Y = vertical (track-local Y), Z = 0. Direction evidence is derived from every equally closest segment/witness pair retained by `WheelRailProfileContactQuery`.
 
 ## Outcomes
 
-- **GapDirection:** when the measured minimum distance is nonzero and the relationship is `Separated` or `Touching`, the normalized vector points from the wheel witness point toward the rail witness point. This is directed geometric evidence, not necessarily a force direction.
-- **UniqueUnorientedAxis:** at zero gap, when neither witness lies on an interior polyline vertex and the closest segments are parallel within angular tolerance, a canonical perpendicular axis is returned. Its sign is serialization stability only; it is not outward from either component.
-- **Ambiguous:** a zero-gap witness at an interior polyline corner/cusp, or nonparallel closest segments, does not justify one normal axis.
+- **GapDirection:** when the measured minimum distance is nonzero and the relationship is `Separated` or `Touching`, all equally closest witness pairs must support the same directed wheel-to-rail vector. Conflicting gap directions are **Ambiguous**. A supported vector points from the wheel witness toward the rail witness; it is geometric evidence, not necessarily a force direction.
+- **UniqueUnorientedAxis:** at zero gap, every equally closest pair must avoid interior polyline vertices, have parallel closest segments, and support the same unoriented normal axis. Its canonical sign is serialization stability only; it is not outward from either component.
+- **Ambiguous:** corner/cusp witnesses, nonparallel closest segments, or equally closest pairs with incompatible directions/axes do not justify one normal.
 - **Unavailable:** intersecting boundaries, or a zero-gap relationship other than `Touching`, do not represent a supported configuration for this estimator.
 
 Profile winding is never used to guess the material-facing side. Reversing a profile's point order therefore cannot reverse the returned unoriented axis.
 
 ## Explicit limits
 
-The estimator uses the single closest segment pair reported by the boundary query. It does not yet aggregate multiple equally close segment pairs or construct a contact patch. It does not infer which side contains material, filled-solid penetration, a physical contact normal orientation, contact force, normal load, friction, wheel support, or derailment. Corners, cusps, multiple witnesses, and profile-side conventions need richer geometry before those claims are justified.
+The query now preserves all distinct equally closest witness pairs within its documented numerical tie threshold, and the normal estimator evaluates that complete set. This avoids treating an arbitrary first segment pair as a unique contact at symmetric or multi-feature geometry. It still does not construct a contact patch or infer which side contains material, filled-solid penetration, a physical material-facing normal orientation, contact force, normal load, friction, wheel support, or derailment. Those require explicit material-side geometry and a separately validated mechanics model.
 
 ## Validation
 
-Tests cover a nonzero gap direction (including a separated pair beyond the contact tolerance), parallel zero-gap end-to-end contact, reversed profile order, endpoint/corner ambiguity, nonparallel ambiguity, and invalid tolerances.
+Tests cover a nonzero separated gap direction, conflicting equally closest gap directions, parallel zero-gap end-to-end contact, reversed profile order, endpoint/corner ambiguity, nonparallel ambiguity, and invalid tolerances.
