@@ -22,6 +22,7 @@ public sealed class BedSedimentInventory2D
     private readonly double[] _bedPoreVolumes;
     private readonly double[] _erodibleSolidVolumes;
     private readonly double[] _suspendedSedimentMasses;
+    private readonly double _cellAreaSquareMetres;
 
     /// <summary>Creates an immutable inventory aligned to an exact geological terrain revision.</summary>
     public BedSedimentInventory2D(
@@ -44,6 +45,10 @@ public sealed class BedSedimentInventory2D
         var terrain = terrainRevision.Terrain;
         if (!string.Equals(terrain.LinearUnit, "m", StringComparison.Ordinal))
             throw new ArgumentException("Bed sediment inventory requires terrain coordinates and elevations in metres.", nameof(terrainRevision));
+
+        _cellAreaSquareMetres = terrain.CellWidth * terrain.CellHeight;
+        if (!double.IsFinite(_cellAreaSquareMetres) || _cellAreaSquareMetres <= 0d)
+            throw new ArgumentException("Terrain cell area must be finite and positive in square metres.", nameof(terrainRevision));
 
         var count = checked(terrain.Width * terrain.Height);
         RequireCount(materialIds.Count, count, nameof(materialIds));
@@ -95,7 +100,7 @@ public sealed class BedSedimentInventory2D
     /// <summary>Gets grid height in cells.</summary>
     public int Height => TerrainRevision.Terrain.Height;
     /// <summary>Gets horizontal cell area in square metres.</summary>
-    public double CellAreaSquareMetres => TerrainRevision.Terrain.CellWidth * TerrainRevision.Terrain.CellHeight;
+    public double CellAreaSquareMetres => _cellAreaSquareMetres;
     /// <summary>Gets the immutable material definitions referenced by cells.</summary>
     public IReadOnlyDictionary<string, BedMaterialProperties2D> Materials { get; }
     /// <summary>Gets row-major per-cell material identities; one material identity per cell in V1.</summary>
