@@ -38,8 +38,8 @@ public sealed class WheelRailContactNormalQueryTests
     [Test]
     public void Evaluate_ParallelInteriorZeroGapReturnsUnorientedNormalAxis()
     {
-        var wheel = Profile(WheelRailProfileKind.Wheel, new(-1d, 0d), new(1d, 0d));
-        var rail = Profile(WheelRailProfileKind.Rail, new(-1d, 0d), new(1d, 0d));
+        var wheel = Profile(WheelRailProfileKind.Wheel, new(-1d, 0d), new(0d, 0d));
+        var rail = Profile(WheelRailProfileKind.Rail, new(0d, 0d), new(1d, 0d));
 
         var result = Estimate(wheel, rail, 0d, 0d);
 
@@ -52,8 +52,8 @@ public sealed class WheelRailContactNormalQueryTests
     [Test]
     public void Evaluate_ReversingProfilePointOrderDoesNotReverseUnorientedAxis()
     {
-        var wheel = Profile(WheelRailProfileKind.Wheel, new(1d, 0d), new(-1d, 0d));
-        var rail = Profile(WheelRailProfileKind.Rail, new(1d, 0d), new(-1d, 0d));
+        var wheel = Profile(WheelRailProfileKind.Wheel, new(0d, 0d), new(-1d, 0d));
+        var rail = Profile(WheelRailProfileKind.Rail, new(1d, 0d), new(0d, 0d));
 
         var result = Estimate(wheel, rail, 0d, 0d);
 
