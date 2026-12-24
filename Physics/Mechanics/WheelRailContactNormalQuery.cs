@@ -7,11 +7,11 @@ public enum WheelRailContactNormalStatus
 {
     /// <summary>A nonzero closest-point gap supplies a directed wheel-to-rail direction.</summary>
     GapDirection,
-    /// <summary>Both closest segments are smooth, parallel interior regions; only an unoriented normal axis is known.</summary>
+    /// <summary>All equally closest smooth segment pairs support the same unoriented normal axis.</summary>
     UniqueUnorientedAxis,
-    /// <summary>Corner, endpoint, or nonparallel geometry prevents a unique normal axis.</summary>
+    /// <summary>Corner, endpoint, nonparallel, or conflicting closest-pair geometry prevents one normal.</summary>
     Ambiguous,
-    /// <summary>The boundaries intersect or do not represent a touching contact candidate.</summary>
+    /// <summary>The boundaries intersect or do not represent a supported touching configuration.</summary>
     Unavailable
 }
 
@@ -33,15 +33,13 @@ public static class WheelRailContactNormalQuery
     private const double DefaultEndpointTolerance = 1e-10d;
 
     /// <summary>
-    /// Estimates a gap direction or a conservative zero-gap normal axis from the exact closest
-    /// segment pair reported by <paramref name="contact"/>.
+    /// Estimates a gap direction or conservative zero-gap normal axis from every equally closest
+    /// segment/witness pair reported by <paramref name="contact"/>.
     /// </summary>
     /// <remarks>
-    /// A nonzero measured gap yields a directed wheel-to-rail vector for separated or tolerance-touching boundaries. At zero gap, the two
-    /// source segments must be parallel and neither witness may coincide with an interior polyline vertex. An outer open-profile endpoint
-    /// is permitted when both local segments are parallel; its axis remains unoriented. Interior
-    /// corners/cusps and nonparallel closest segments are reported as ambiguous. Proper crossings and collinear overlap are unavailable.
-    /// This does not identify the material-facing side, contact force, or normal load.
+    /// A nonzero measured gap yields a directed wheel-to-rail vector for separated or tolerance-touching
+    /// boundaries. At zero gap, every equally closest pair must support the same unoriented axis; a corner,
+    /// cusp, nonparallel pair, or conflicting candidate set is ambiguous. No material-facing side is inferred.
     /// </remarks>
     public static WheelRailContactNormalResult Evaluate(
         WheelRailProfileContactResult contact,
@@ -69,46 +67,99 @@ public static class WheelRailContactNormalQuery
         if (contact.Relationship == WheelRailProfileRelationship.Intersecting)
             return new(WheelRailContactNormalStatus.Unavailable, null, false);
 
-        var wheelPoint = new Vector3d(contact.WheelPoint.LateralMetres, contact.WheelPoint.VerticalMetres, 0d);
-        var railPoint = new Vector3d(contact.RailPoint.LateralMetres, contact.RailPoint.VerticalMetres, 0d);
-        var gap = railPoint - wheelPoint;
-        if (contact.MinimumDistanceMetres > 0d && gap.Magnitude > 0d)
-            return new(WheelRailContactNormalStatus.GapDirection, gap.Normalized(), true);
-        if (contact.Relationship != WheelRailProfileRelationship.Touching)
-            return new(WheelRailContactNormalStatus.Unavailable, null, false);
-
-        if (contact.WheelSegmentIndex < 0 || contact.WheelSegmentIndex >= wheelProfile.Points.Count - 1)
-            throw new ArgumentOutOfRangeException(nameof(contact), "Wheel segment index is outside the supplied profile.");
-        if (contact.RailSegmentIndex < 0 || contact.RailSegmentIndex >= railProfile.Points.Count - 1)
-            throw new ArgumentOutOfRangeException(nameof(contact), "Rail segment index is outside the supplied profile.");
+        var pairs = contact.EquallyClosestPairs.Count > 0
+            ? contact.EquallyClosestPairs
+            : new[]
+            {
+                new WheelRailProfileClosestPair(
+                    contact.MinimumDistanceMetres,
+                    contact.WheelPoint,
+                    contact.RailPoint,
+                    contact.WheelSegmentIndex,
+                    contact.RailSegmentIndex)
+            };
 
         var wheelPoints = wheelPlacement.ToTrackLocalPoints(wheelProfile);
         var railPoints = railPlacement.ToTrackLocalPoints(railProfile);
-        var wi = contact.WheelSegmentIndex;
-        var ri = contact.RailSegmentIndex;
-        var wa = new Vector3d(wheelPoints[wi].Z, wheelPoints[wi].Y, 0d);
-        var wb = new Vector3d(wheelPoints[wi + 1].Z, wheelPoints[wi + 1].Y, 0d);
-        var ra = new Vector3d(railPoints[ri].Z, railPoints[ri].Y, 0d);
-        var rb = new Vector3d(railPoints[ri + 1].Z, railPoints[ri + 1].Y, 0d);
+        Vector3d? gapDirection = null;
+        Vector3d? normalAxis = null;
+        var sawGap = false;
+        var sawZeroGap = false;
 
-        if (AtInteriorVertex(wheelPoint, wheelPoints, endpointToleranceMetres) ||
-            AtInteriorVertex(railPoint, railPoints, endpointToleranceMetres))
-            return new(WheelRailContactNormalStatus.Ambiguous, null, false);
+        foreach (var pair in pairs)
+        {
+            var wheelPoint = new Vector3d(pair.WheelPoint.LateralMetres, pair.WheelPoint.VerticalMetres, 0d);
+            var railPoint = new Vector3d(pair.RailPoint.LateralMetres, pair.RailPoint.VerticalMetres, 0d);
+            var gap = railPoint - wheelPoint;
 
-        var wheelTangent = (wb - wa).Normalized();
-        var railTangent = (rb - ra).Normalized();
-        var cross = Math.Abs((wheelTangent.X * railTangent.Y) - (wheelTangent.Y * railTangent.X));
-        if (cross > angularTolerance)
-            return new(WheelRailContactNormalStatus.Ambiguous, null, false);
+            if (pair.DistanceMetres > 0d && gap.Magnitude > 0d)
+            {
+                if (sawZeroGap)
+                    return new(WheelRailContactNormalStatus.Ambiguous, null, false);
+                sawGap = true;
+                var direction = gap.Normalized();
+                if (gapDirection is not null && !SameOrientedDirection(gapDirection.Value, direction, angularTolerance))
+                    return new(WheelRailContactNormalStatus.Ambiguous, null, false);
+                gapDirection = direction;
+                continue;
+            }
 
-        // A normal axis is signless. Canonicalize only for stable serialization; do not
-        // imply that this sign points out of either solid.
-        var normal = new Vector3d(-wheelTangent.Y, wheelTangent.X, 0d).Normalized();
-        if (normal.X < -angularTolerance ||
-            (Math.Abs(normal.X) <= angularTolerance && normal.Y < 0d))
-            normal = -normal;
+            if (sawGap || contact.Relationship != WheelRailProfileRelationship.Touching)
+                return new(WheelRailContactNormalStatus.Ambiguous, null, false);
+            sawZeroGap = true;
 
-        return new(WheelRailContactNormalStatus.UniqueUnorientedAxis, normal, false);
+            if (pair.WheelSegmentIndex < 0 || pair.WheelSegmentIndex >= wheelProfile.Points.Count - 1)
+                throw new ArgumentOutOfRangeException(nameof(contact), "Wheel segment index is outside the supplied profile.");
+            if (pair.RailSegmentIndex < 0 || pair.RailSegmentIndex >= railProfile.Points.Count - 1)
+                throw new ArgumentOutOfRangeException(nameof(contact), "Rail segment index is outside the supplied profile.");
+
+            if (AtInteriorVertex(wheelPoint, wheelPoints, endpointToleranceMetres) ||
+                AtInteriorVertex(railPoint, railPoints, endpointToleranceMetres))
+                return new(WheelRailContactNormalStatus.Ambiguous, null, false);
+
+            var wi = pair.WheelSegmentIndex;
+            var ri = pair.RailSegmentIndex;
+            var wa = new Vector3d(wheelPoints[wi].Z, wheelPoints[wi].Y, 0d);
+            var wb = new Vector3d(wheelPoints[wi + 1].Z, wheelPoints[wi + 1].Y, 0d);
+            var ra = new Vector3d(railPoints[ri].Z, railPoints[ri].Y, 0d);
+            var rb = new Vector3d(railPoints[ri + 1].Z, railPoints[ri + 1].Y, 0d);
+
+            var wheelTangent = (wb - wa).Normalized();
+            var railTangent = (rb - ra).Normalized();
+            var cross = Math.Abs((wheelTangent.X * railTangent.Y) - (wheelTangent.Y * railTangent.X));
+            if (cross > angularTolerance)
+                return new(WheelRailContactNormalStatus.Ambiguous, null, false);
+
+            // A normal axis is signless. Canonicalize only for stable serialization; do not
+            // imply that this sign points out of either solid.
+            var normal = new Vector3d(-wheelTangent.Y, wheelTangent.X, 0d).Normalized();
+            if (normal.X < -angularTolerance ||
+                (Math.Abs(normal.X) <= angularTolerance && normal.Y < 0d))
+                normal = -normal;
+
+            if (normalAxis is not null && !SameUnorientedAxis(normalAxis.Value, normal, angularTolerance))
+                return new(WheelRailContactNormalStatus.Ambiguous, null, false);
+            normalAxis = normal;
+        }
+
+        if (sawGap)
+            return new(WheelRailContactNormalStatus.GapDirection, gapDirection, true);
+        if (sawZeroGap)
+            return new(WheelRailContactNormalStatus.UniqueUnorientedAxis, normalAxis, false);
+        return new(WheelRailContactNormalStatus.Unavailable, null, false);
+    }
+
+    private static bool SameOrientedDirection(Vector3d first, Vector3d second, double tolerance)
+    {
+        var cross = Math.Abs((first.X * second.Y) - (first.Y * second.X));
+        var dot = (first.X * second.X) + (first.Y * second.Y);
+        return cross <= tolerance && dot > 0d;
+    }
+
+    private static bool SameUnorientedAxis(Vector3d first, Vector3d second, double tolerance)
+    {
+        var cross = Math.Abs((first.X * second.Y) - (first.Y * second.X));
+        return cross <= tolerance;
     }
 
     private static bool AtInteriorVertex(Vector3d point, IReadOnlyList<Vector3d> points, double tolerance)
