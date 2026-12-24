@@ -38,9 +38,9 @@ public static class WheelRailContactNormalQuery
     /// </summary>
     /// <remarks>
     /// A nonzero measured gap yields a directed wheel-to-rail vector. At zero gap, the two
-    /// source segments must be parallel and both witnesses must lie strictly inside their
-    /// segments to yield a unique unoriented normal axis. Endpoint/corner and nonparallel
-    /// cases are reported as ambiguous. Proper crossings and collinear overlap are unavailable.
+    /// source segments must be parallel and neither witness may coincide with an interior polyline vertex. An outer open-profile endpoint
+    /// is permitted when both local segments are parallel; its axis remains unoriented. Interior
+    /// corners/cusps and nonparallel closest segments are reported as ambiguous. Proper crossings and collinear overlap are unavailable.
     /// This does not identify the material-facing side, contact force, or normal load.
     /// </remarks>
     public static WheelRailContactNormalResult Evaluate(
@@ -89,8 +89,8 @@ public static class WheelRailContactNormalQuery
         var ra = new Vector3d(railPoints[ri].Z, railPoints[ri].Y, 0d);
         var rb = new Vector3d(railPoints[ri + 1].Z, railPoints[ri + 1].Y, 0d);
 
-        if (AtEndpoint(wheelPoint, wa, wb, endpointToleranceMetres) ||
-            AtEndpoint(railPoint, ra, rb, endpointToleranceMetres))
+        if (AtInteriorVertex(wheelPoint, wheelPoints, endpointToleranceMetres) ||
+            AtInteriorVertex(railPoint, railPoints, endpointToleranceMetres))
             return new(WheelRailContactNormalStatus.Ambiguous, null, false);
 
         var wheelTangent = (wb - wa).Normalized();
@@ -109,6 +109,14 @@ public static class WheelRailContactNormalQuery
         return new(WheelRailContactNormalStatus.UniqueUnorientedAxis, normal, false);
     }
 
-    private static bool AtEndpoint(Vector3d point, Vector3d start, Vector3d end, double tolerance) =>
-        Vector3d.Distance(point, start) <= tolerance || Vector3d.Distance(point, end) <= tolerance;
+    private static bool AtInteriorVertex(Vector3d point, IReadOnlyList<Vector3d> points, double tolerance)
+    {
+        for (var index = 1; index < points.Count - 1; index++)
+        {
+            var vertex = new Vector3d(points[index].Z, points[index].Y, 0d);
+            if (Vector3d.Distance(point, vertex) <= tolerance)
+                return true;
+        }
+        return false;
+    }
 }
