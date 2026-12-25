@@ -29,9 +29,9 @@ public sealed class BedShearStress2DTests
         var result = BedShearStress2D.Calculate(snapshot, Resistance(snapshot), Evidence(1000d, "kg/m^3"), 0.01d);
 
         Assert.That(result.ShearStressMagnitudePascal[0], Is.EqualTo(20d).Within(1e-12));
-        Assert.That(result.ShearStressXMagnitudePascal[0], Is.EqualTo(-20d).Within(1e-12));
-        Assert.That(result.ShearStressYMagnitudePascal[1], Is.EqualTo(-45d).Within(1e-12));
-        Assert.That(result.ShearStressXMagnitudePascal[2], Is.EqualTo(20d).Within(1e-12));
+        Assert.That(result.ShearStressXPascal[0], Is.EqualTo(-20d).Within(1e-12));
+        Assert.That(result.ShearStressYPascal[1], Is.EqualTo(-45d).Within(1e-12));
+        Assert.That(result.ShearStressXPascal[2], Is.EqualTo(20d).Within(1e-12));
         Assert.That(result.CellStatus, Is.All.EqualTo(BedShearCellStatus2D.Calculated));
     }
 
