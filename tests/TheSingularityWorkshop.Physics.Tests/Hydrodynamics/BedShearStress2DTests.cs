@@ -13,10 +13,7 @@ public sealed class BedShearStress2DTests
     private static BathymetricShallowWaterSnapshot2D Snapshot(double[] depth, double[] velocityX, double[] velocityY)
     {
         const int width = 2, height = 2;
-        var basin = new BathymetricShallowWaterBasin2D(
-            width, height, 1d, 1d, 0.001d, depth, new double[4]);
-        // The production solver's initial state is at rest; create a snapshot fixture through the
-        // internal snapshot constructor so the analytical velocity cases are exact and controlled.
+        // Create an immutable snapshot fixture so analytical velocity cases are exact and controlled.
         return new BathymetricShallowWaterSnapshot2D(
             width, height, 1d, 1d, 0.001d, 0, 0d, depth.Sum(),
             depth, new double[4], depth, velocityX, velocityY);
