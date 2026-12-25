@@ -10,9 +10,13 @@ using TheSingularityWorkshop.Physics.Geology;
 /// </remarks>
 public sealed class HydraulicBedResistance2D
 {
+    /// <summary>Stable schema identifier for this hydraulic resistance field.</summary>
     public const string SchemaId = "physics.hydrodynamics.hydraulic-bed-resistance-2d.v1";
     private readonly MaterialPropertyEvidence[] _factors;
 
+    /// <summary>Creates a per-cell resistance field bound to one exact immutable water snapshot.</summary>
+    /// <param name="waterSnapshot">The water snapshot whose cells define this field.</param>
+    /// <param name="darcyFrictionFactors">One positive, dimensionless, evidence-bearing Darcy factor per cell.</param>
     public HydraulicBedResistance2D(
         BathymetricShallowWaterSnapshot2D waterSnapshot,
         IReadOnlyList<MaterialPropertyEvidence> darcyFrictionFactors)
@@ -34,7 +38,10 @@ public sealed class HydraulicBedResistance2D
         DarcyFrictionFactors = Array.AsReadOnly(_factors);
     }
 
+    /// <summary>Gets the stable schema identifier.</summary>
     public string Schema => SchemaId;
+    /// <summary>Gets the exact immutable water snapshot to which this field is bound.</summary>
     public BathymetricShallowWaterSnapshot2D WaterSnapshot { get; }
+    /// <summary>Gets the per-cell Darcy friction factors with their evidence metadata.</summary>
     public IReadOnlyList<MaterialPropertyEvidence> DarcyFrictionFactors { get; }
 }
