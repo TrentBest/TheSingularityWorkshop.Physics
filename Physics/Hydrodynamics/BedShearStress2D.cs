@@ -48,9 +48,9 @@ public sealed class BedShearStress2D
     public MaterialPropertyEvidence WaterDensity { get; }
     public double MinimumSupportedDepthMeters { get; }
     /// <summary>Signed X component of bed shear stress (Pa); negative opposes positive X flow.</summary>
-    public IReadOnlyList<double> ShearStressXMagnitudePascal { get; }
+    public IReadOnlyList<double> ShearStressXPascal { get; }
     /// <summary>Signed Y component of bed shear stress (Pa); negative opposes positive Y flow.</summary>
-    public IReadOnlyList<double> ShearStressYMagnitudePascal { get; }
+    public IReadOnlyList<double> ShearStressYPascal { get; }
     /// <summary>Non-negative bed-shear magnitude (Pa); zero when not calculated.</summary>
     public IReadOnlyList<double> ShearStressMagnitudePascal { get; }
     public IReadOnlyList<BedShearCellStatus2D> CellStatus { get; }
