@@ -21,6 +21,7 @@ public enum BedShearCellStatus2D
 /// </remarks>
 public sealed class BedShearStress2D
 {
+    /// <summary>Stable schema identifier for this bed-shear observation.</summary>
     public const string SchemaId = "physics.hydrodynamics.bed-shear-stress-2d.v1";
     private readonly double[] _x;
     private readonly double[] _y;
@@ -43,9 +44,13 @@ public sealed class BedShearStress2D
         CellStatus = Array.AsReadOnly(_status);
     }
 
+    /// <summary>Gets the stable schema identifier.</summary>
     public string Schema => SchemaId;
+    /// <summary>Gets the exact immutable water snapshot used for this observation.</summary>
     public BathymetricShallowWaterSnapshot2D WaterSnapshot { get; }
+    /// <summary>Gets the evidence-bearing water density used in the closure.</summary>
     public MaterialPropertyEvidence WaterDensity { get; }
+    /// <summary>Gets the caller-declared minimum supported wet depth, in metres.</summary>
     public double MinimumSupportedDepthMeters { get; }
     /// <summary>Signed X component of bed shear stress (Pa); negative opposes positive X flow.</summary>
     public IReadOnlyList<double> ShearStressXPascal { get; }
@@ -53,6 +58,7 @@ public sealed class BedShearStress2D
     public IReadOnlyList<double> ShearStressYPascal { get; }
     /// <summary>Non-negative bed-shear magnitude (Pa); zero when not calculated.</summary>
     public IReadOnlyList<double> ShearStressMagnitudePascal { get; }
+    /// <summary>Gets the per-cell wet/dry calculation status.</summary>
     public IReadOnlyList<BedShearCellStatus2D> CellStatus { get; }
 
     /// <summary>Calculates per-cell Darcy-Weisbach bed shear from one exact snapshot and resistance field.</summary>
