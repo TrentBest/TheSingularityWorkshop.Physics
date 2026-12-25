@@ -36,6 +36,55 @@ public sealed class LimerinosGrainRoughnessTests
     }
 
     [Test]
+    public void ResistanceFactory_BuildsOneEvidenceBearingFactorPerExactSnapshotCell()
+    {
+        var depth = Enumerable.Repeat(0.5d, 4).ToArray();
+        var snapshot = new BathymetricShallowWaterSnapshot2D(
+            2, 2, 1d, 1d, 0.001d, 0, 0d, depth.Sum(),
+            depth, new double[4], depth, new double[4], new double[4]);
+        var radii = new[] { 0.4d, 0.5d, 0.6d, 0.7d };
+        var diameters = new[] { 0.02d, 0.03d, 0.04d, 0.05d }
+            .Select((value, index) => new MaterialPropertyEvidence(
+                value, "m", $"measured:D84-cell-{index}", MaterialEvidenceKind.Measured)).ToArray();
+        var applicability = Enumerable.Range(0, 4)
+            .Select(index => new LimerinosApplicability2D(
+                0.4d, true, true, true, true, true, $"survey:reach-cell-{index}")).ToArray();
+
+        var resistance = HydraulicBedResistance2D.FromLimerinosGrainRoughness(
+            snapshot, radii, diameters, applicability);
+
+        Assert.That(resistance.WaterSnapshot, Is.SameAs(snapshot));
+        Assert.That(resistance.DarcyFrictionFactors, Has.Count.EqualTo(4));
+        for (var i = 0; i < 4; i++)
+        {
+            var expected = LimerinosGrainRoughnessResult2D.Calculate(
+                radii[i], diameters[i], applicability[i]).DarcyFrictionFactor;
+            Assert.That(resistance.DarcyFrictionFactors[i].Value, Is.EqualTo(expected.Value).Within(expected.Value * 1e-13));
+            Assert.That(resistance.DarcyFrictionFactors[i].EvidenceKind, Is.EqualTo(MaterialEvidenceKind.PublishedReference));
+            Assert.That(resistance.DarcyFrictionFactors[i].EvidenceReference, Does.Contain($"measured:D84-cell-{i}"));
+        }
+    }
+
+    [Test]
+    public void ResistanceFactory_RejectsIncompletePerCellInputs()
+    {
+        var depth = Enumerable.Repeat(0.5d, 4).ToArray();
+        var snapshot = new BathymetricShallowWaterSnapshot2D(
+            2, 2, 1d, 1d, 0.001d, 0, 0d, depth.Sum(),
+            depth, new double[4], depth, new double[4], new double[4]);
+        var d84 = Enumerable.Repeat(
+            new MaterialPropertyEvidence(0.03d, "m", "measured:D84", MaterialEvidenceKind.Measured), 4).ToArray();
+        var applicability = Enumerable.Repeat(Applicability(), 4).ToArray();
+
+        Assert.Throws<ArgumentException>(() => HydraulicBedResistance2D.FromLimerinosGrainRoughness(
+            snapshot, new[] { 0.5d }, d84, applicability));
+        Assert.Throws<ArgumentException>(() => HydraulicBedResistance2D.FromLimerinosGrainRoughness(
+            snapshot, Enumerable.Repeat(0.5d, 4).ToArray(), d84.Take(3).ToArray(), applicability));
+        Assert.Throws<ArgumentException>(() => HydraulicBedResistance2D.FromLimerinosGrainRoughness(
+            snapshot, Enumerable.Repeat(0.5d, 4).ToArray(), d84, applicability.Take(3).ToArray()));
+    }
+
+    [Test]
     public void Calculate_RejectsOutsidePublishedGeometryAndParticleSizeRanges()
     {
         var d84 = new MaterialPropertyEvidence(0.05d, "m", "measured:D84", MaterialEvidenceKind.Measured);
