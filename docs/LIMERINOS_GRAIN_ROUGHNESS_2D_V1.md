@@ -50,3 +50,15 @@ Tests reproduce the published SI equation and independently apply the Darcy conv
 - Limerinos, J. T. (1970). *Determination of the Manning coefficient from measured bed roughness in natural channels*. USGS Water-Supply Paper 1898-B. https://doi.org/10.3133/wsp1898B
 - USACE HEC-RAS Hydraulic Reference Manual, section on Limerinos (1970) applicability and reported data range: https://www.hec.usace.army.mil/software/hec-ras/documentation/HEC-RAS_6.0_Reference_Manual.pdf
 - USACE HEC-RAS 2D Sediment Technical Reference, Limerinos applicability (high in-bank, straight gravel-bed, Fr < 1): https://www.hec.usace.army.mil/confluence/rasdocs/d2sd/ras2dsedtr/6.4/model-description/bedform-geometry-and-hydraulic-roughness/bed-roughness-predictors
+
+## Per-cell resistance-field construction
+
+`HydraulicBedResistance2D.FromLimerinosGrainRoughness` builds a complete row-major Darcy-factor field bound to the exact `BathymetricShallowWaterSnapshot2D`. It requires three explicit per-cell inputs, each with exactly `Width × Height` entries:
+
+- independently established hydraulic radius in metres;
+- evidence-bearing D84 in metres;
+- caller-declared Limerinos applicability with a reach evidence reference.
+
+No hydraulic radius is inferred from depth, and no reach condition is inferred from water state. A missing cell input or any cell outside the empirical envelope rejects the whole field; no partial resistance observation is returned. The resulting factor at each cell retains its D84 and reach-declaration provenance. The exact snapshot identity is preserved for the subsequent bed-shear calculation.
+
+Tests verify per-cell correspondence, provenance retention, snapshot binding, and rejection of incomplete arrays. This is still a closure assembly step, not a coupled hydraulic calibration or erosion model.
