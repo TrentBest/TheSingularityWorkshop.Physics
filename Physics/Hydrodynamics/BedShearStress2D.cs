@@ -37,8 +37,8 @@ public sealed class BedShearStress2D
         WaterDensity = waterDensity;
         MinimumSupportedDepthMeters = minimumDepth;
         _x = x; _y = y; _magnitude = magnitude; _status = status;
-        ShearStressXMagnitudePascal = Array.AsReadOnly(_x);
-        ShearStressYMagnitudePascal = Array.AsReadOnly(_y);
+        ShearStressXPascal = Array.AsReadOnly(_x);
+        ShearStressYPascal = Array.AsReadOnly(_y);
         ShearStressMagnitudePascal = Array.AsReadOnly(_magnitude);
         CellStatus = Array.AsReadOnly(_status);
     }
@@ -47,9 +47,9 @@ public sealed class BedShearStress2D
     public BathymetricShallowWaterSnapshot2D WaterSnapshot { get; }
     public MaterialPropertyEvidence WaterDensity { get; }
     public double MinimumSupportedDepthMeters { get; }
-    /// <summary>Signed X component of bed shear (Pa); negative opposes positive X flow.</summary>
+    /// <summary>Signed X component of bed shear stress (Pa); negative opposes positive X flow.</summary>
     public IReadOnlyList<double> ShearStressXMagnitudePascal { get; }
-    /// <summary>Signed Y component of bed shear (Pa); negative opposes positive Y flow.</summary>
+    /// <summary>Signed Y component of bed shear stress (Pa); negative opposes positive Y flow.</summary>
     public IReadOnlyList<double> ShearStressYMagnitudePascal { get; }
     /// <summary>Non-negative bed-shear magnitude (Pa); zero when not calculated.</summary>
     public IReadOnlyList<double> ShearStressMagnitudePascal { get; }
