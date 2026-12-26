@@ -98,10 +98,10 @@ public sealed class SedimentMassBalance2D
             var material = inventory.Materials[inventory.MaterialIds[i]];
             var density = material.SolidDensity
                 ?? throw new InvalidOperationException($"Cell {i} material '{material.MaterialId}' has no evidence-backed solid density.");
-            if (!string.Equals(density.Value.Unit, "kg/m^3", StringComparison.Ordinal) || density.Value.Value <= 0d)
+            if (!string.Equals(density.Unit, "kg/m^3", StringComparison.Ordinal) || density.Value <= 0d)
                 throw new InvalidOperationException($"Cell {i} material '{material.MaterialId}' requires positive solid density in kg/m^3.");
 
-            var bedMass = inventory.BedSolidVolumeCubicMetres[i] * density.Value.Value;
+            var bedMass = inventory.BedSolidVolumeCubicMetres[i] * density.Value;
             var cellMass = bedMass + inventory.SuspendedSedimentMassKilograms[i];
             if (!double.IsFinite(bedMass) || !double.IsFinite(cellMass))
                 throw new ArithmeticException($"Sediment mass conversion overflowed at cell {i}.");
