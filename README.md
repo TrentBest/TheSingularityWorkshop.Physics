@@ -257,3 +257,5 @@ Timeline history contracts (checkpoint envelopes, ordered event records, and val
 ## Material evidence instrument
 
 The Physics Observatory includes a selectable Material Evidence Instrument backed by a fixture generated from the actual `MaterialDefinition`, `PropertyValueRecord`, and `MaterialPropertyProfile` APIs. Its Ceramosteel specimen is explicitly fictional and illustrative; the demo index is not a physical property, and unknown conductivity remains null rather than zero. See [the fixture contract](docs/materials/MATERIAL_PROPERTY_PROFILE_PAGES_FIXTURE.md) and [the Pages client](site/README.md).
+
+**Sediment transfer accounting:** [face-resolved transfer ledger v1](docs/SEDIMENT_TRANSFER_LEDGER_2D_V1.md) records conservative adjacent-cell exchanges and explicit boundary inflow/outflow, retains donor material identity, and jointly limits donor outflows against initial suspended mass. It is bookkeeping only—not a transport solver or inventory mutator.
