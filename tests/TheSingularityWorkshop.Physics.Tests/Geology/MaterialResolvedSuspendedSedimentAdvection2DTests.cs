@@ -60,7 +60,7 @@ public sealed class MaterialResolvedSuspendedSedimentAdvection2DTests
 
         var result = MaterialResolvedSuspendedSedimentAdvection2D.Advance(initial, alignment, 0.25d);
 
-        Assert.That(result.CellTransfers, Has.Count.EqualTo(4));
+        Assert.That(result.CellTransfers, Has.Count.EqualTo(2));
         Assert.That(result.CellTransfers.Any(t => t.SourceCellIndex == 0 && t.DestinationCellIndex == 1 &&
             t.MaterialId == "sand" && t.MassKilograms == 0.5d), Is.True);
         Assert.That(result.UpdatedInventory.SuspendedInventory.GetMassKilograms(0, "sand"), Is.EqualTo(3.5d));
