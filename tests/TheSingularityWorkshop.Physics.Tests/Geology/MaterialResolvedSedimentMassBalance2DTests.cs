@@ -114,14 +114,27 @@ public sealed class MaterialResolvedSedimentMassBalance2DTests
     }
 
     [Test]
-    public void Evaluate_RejectsDensityWithWrongUnit()
+    public void MaterialDefinition_RejectsDensityWithWrongUnitBeforeAudit()
     {
-        var invalid = Inventory("terrain.1", new[] { 1d, 1d, 1d, 1d },
-            Array.Empty<SuspendedSedimentFraction2D>(),
-            new Dictionary<string, BedMaterialProperties2D> { ["gravel"] = Material("gravel", 2650d, "g/cm^3") },
-            SuspendedMaterials());
+        Assert.Throws<ArgumentException>(() => Material("gravel", 2650d, "g/cm^3"));
+    }
+
+    [Test]
+    public void Evaluate_RejectsConflictingDensityForSameMaterialAcrossBedAndSuspension()
+    {
+        var terrain = Terrain("terrain.1");
+        var bed = new BedSedimentInventory2D(terrain,
+            new[] { "gravel", "gravel", "gravel", "gravel" },
+            new Dictionary<string, BedMaterialProperties2D> { ["gravel"] = Material("gravel", 2650d) },
+            new[] { 1d, 1d, 1d, 1d }, new[] { 0d, 0d, 0d, 0d },
+            new[] { 1d, 1d, 1d, 1d }, new[] { 0d, 0d, 0d, 0d });
+        var suspended = new SuspendedSedimentInventory2D(terrain,
+            new Dictionary<string, BedMaterialProperties2D> { ["gravel"] = Material("gravel", 2700d) },
+            new[] { new SuspendedSedimentFraction2D(0, "gravel", 1d) });
+        var conflicting = new MaterialResolvedSedimentInventory2D(bed, suspended);
+
         Assert.Throws<InvalidOperationException>(() =>
-            MaterialResolvedSedimentMassBalance2D.Evaluate(invalid, invalid, 0d, 0d, 0d));
+            MaterialResolvedSedimentMassBalance2D.Evaluate(conflicting, conflicting, 0d, 0d, 0d));
     }
 
     [Test]
