@@ -88,7 +88,7 @@ public sealed class MaterialResolvedSedimentSurfaceMassBalance2DTests
     {
         var initial = CreateState("terrain.initial", 10d, 0d);
         var final = CreateState("terrain.final", 5d, 5d);
-        var wrongSettled = new SettledSedimentInventory2D(initial.Terrain,
+        var wrongSettled = new SettledSedimentInventory2D(final.Terrain,
             final.Materials, final.Settled.Fractions);
 
         Assert.Throws<ArgumentException>(() =>
