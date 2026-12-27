@@ -203,6 +203,27 @@ public sealed class BathymetricShallowWaterRebase2DTests
                 CreateAlignment(terrain, snapshot), target));
     }
 
+
+    [Test]
+    public void CreateCandidate_RepeatedInputsProduceIdenticalHydrostaticAndMomentumResults()
+    {
+        var terrain = CreateTerrain();
+        var snapshot = CreateSnapshot(terrain, new[] { 1d, 0.8d, 0.6d, 0.4d });
+        var alignment = CreateAlignment(terrain, snapshot);
+        var target = CreateTarget(terrain, "terrain.deterministic", new[] { 0d, 0.2d, 0.4d, 0.6d });
+
+        var first = BathymetricShallowWaterRebase2D.CreateCandidate(alignment, target);
+        var second = BathymetricShallowWaterRebase2D.CreateCandidate(alignment, target);
+
+        Assert.That(second.RemapPath, Is.EqualTo(first.RemapPath));
+        Assert.That(second.TargetHydrostaticLevelMeters, Is.EqualTo(first.TargetHydrostaticLevelMeters));
+        Assert.That(second.DepthMeters, Is.EqualTo(first.DepthMeters));
+        Assert.That(second.BedElevationMeters, Is.EqualTo(first.BedElevationMeters));
+        Assert.That(second.MomentumXMetersSquaredPerSecond, Is.EqualTo(first.MomentumXMetersSquaredPerSecond));
+        Assert.That(second.MomentumYMetersSquaredPerSecond, Is.EqualTo(first.MomentumYMetersSquaredPerSecond));
+        Assert.That(second.VolumeResidualCubicMeters, Is.EqualTo(first.VolumeResidualCubicMeters));
+    }
+
     [Test]
     public void CreateCandidate_RejectsTargetCandidateFromDifferentSourceRevision()
     {
