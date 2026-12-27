@@ -65,6 +65,42 @@ public sealed class BathymetricShallowWaterBasin2D
         EnsureStableTimeStep();
     }
 
+    /// <summary>
+    /// Restores a new fixed-bed solver from a previously validated immutable state transfer.
+    /// Momentum values are depth-integrated discharge per unit width (m²/s), not velocity.
+    /// </summary>
+    internal static BathymetricShallowWaterBasin2D Restore(
+        int width, int height, double cellWidth, double cellHeight, double timeStep,
+        IReadOnlyList<double> depth, IReadOnlyList<double> bed,
+        IReadOnlyList<double> momentumX, IReadOnlyList<double> momentumY,
+        double gravity, long stepCount)
+    {
+        ArgumentNullException.ThrowIfNull(momentumX);
+        ArgumentNullException.ThrowIfNull(momentumY);
+        if (stepCount < 0) throw new ArgumentOutOfRangeException(nameof(stepCount));
+        var basin = new BathymetricShallowWaterBasin2D(
+            width, height, cellWidth, cellHeight, timeStep, depth, bed, gravity);
+        var count = checked(width * height);
+        if (momentumX.Count != count || momentumY.Count != count)
+            throw new ArgumentException("Momentum fields must match width × height.");
+        var qx = new double[count];
+        var qy = new double[count];
+        for (var i = 0; i < count; i++)
+        {
+            if (!double.IsFinite(momentumX[i]) || !double.IsFinite(momentumY[i]))
+                throw new ArgumentException("Restored momentum values must be finite.");
+            if (depth[i] == 0d && (momentumX[i] != 0d || momentumY[i] != 0d))
+                throw new ArgumentException("A dry restored cell cannot carry non-zero momentum.");
+            qx[i] = momentumX[i];
+            qy[i] = momentumY[i];
+        }
+        basin._qx = qx;
+        basin._qy = qy;
+        basin.StepCount = stepCount;
+        basin.EnsureStableTimeStep();
+        return basin;
+    }
+
     /// <summary>Number of cells along X.</summary>
     public int Width { get; }
     /// <summary>Number of cells along Y.</summary>
@@ -101,7 +137,7 @@ public sealed class BathymetricShallowWaterBasin2D
         }
 
         return new BathymetricShallowWaterSnapshot2D(
-            Width, Height, _dx, _dy, _dt, StepCount, SimulationTime, WaterVolume,
+            Width, Height, _dx, _dy, _dt, _gravity, StepCount, SimulationTime, WaterVolume,
             depth, bed, freeSurface, velocityX, velocityY);
     }
 
