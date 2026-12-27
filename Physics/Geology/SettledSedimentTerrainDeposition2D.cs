@@ -3,6 +3,7 @@ using System.Text.Json;
 
 namespace TheSingularityWorkshop.Physics.Geology;
 
+/// <summary>Returns the immutable terrain candidate and audit totals produced by sediment deposition.</summary>
 public sealed class SettledSedimentTerrainDepositionResult2D
 {
     internal SettledSedimentTerrainDepositionResult2D(
