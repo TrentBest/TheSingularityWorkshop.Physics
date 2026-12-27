@@ -72,7 +72,7 @@ public sealed class SettledSedimentTerrainDeposition2DTests
     }
 
     [Test]
-    public void CreateCandidate_RejectsNonMetreTerrain()
+    public void SettledInventory_RejectsNonMetreTerrainBeforeDepositionCanBeAttempted()
     {
         var terrain = new GeologicalTerrainRevision2D("terrain.feet",
             TerrainHeightField2D.CreatePlane(2, 2, 2d, 3d, 0d, 0d,
@@ -81,13 +81,9 @@ public sealed class SettledSedimentTerrainDeposition2DTests
             "sand",
             solidDensity: new MaterialPropertyEvidence(2650d, "kg/m^3", "lab:sand-density", MaterialEvidenceKind.Measured),
             porosity: new MaterialPropertyEvidence(0.25d, "1", "lab:sand-porosity", MaterialEvidenceKind.Measured));
-        var inventory = new SettledSedimentInventory2D(terrain,
-            new Dictionary<string, BedMaterialProperties2D> { ["sand"] = material },
-            new[] { new SettledSedimentFraction2D(0, "sand", 1d) });
 
-        Assert.Throws<ArgumentException>(() =>
-            SettledSedimentTerrainDeposition2D.CreateCandidate(
-                inventory, "terrain.deposited", "event.deposit.001",
-                new GeologicalTimeInterval(100d, 99d, 0d, 1d, 0)));
+        Assert.Throws<ArgumentException>(() => new SettledSedimentInventory2D(terrain,
+            new Dictionary<string, BedMaterialProperties2D> { ["sand"] = material },
+            new[] { new SettledSedimentFraction2D(0, "sand", 1d) }));
     }
 }
