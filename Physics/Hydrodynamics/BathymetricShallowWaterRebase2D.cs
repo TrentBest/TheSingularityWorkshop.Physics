@@ -192,11 +192,11 @@ public static class BathymetricShallowWaterRebase2D
                 throw new InvalidOperationException("The source alignment did not map a valid basin cell.");
             var targetBed = targetTerrain.SampleCell(terrainX, terrainY);
             var oldBed = source.BedElevationMeters[i];
-            var depth = source.DepthMeters[i];
-            if (!double.IsFinite(targetBed) || !double.IsFinite(depth) || depth < 0d)
+            var sourceCellDepth = source.DepthMeters[i];
+            if (!double.IsFinite(targetBed) || !double.IsFinite(sourceCellDepth) || sourceCellDepth < 0d)
                 throw new ArithmeticException("Source depth and target bed values must be finite and depth must be non-negative.");
             bed[i] = targetBed;
-            sourceDepth[i] = depth;
+            sourceDepth[i] = sourceCellDepth;
             var delta = targetBed - oldBed;
             if (!double.IsFinite(delta))
                 throw new ArithmeticException($"Target bed displacement is not finite in cell {i}.");
@@ -204,13 +204,13 @@ public static class BathymetricShallowWaterRebase2D
             else if (delta != bedDelta) uniformBedTranslation = false;
             if (delta != 0d) bedUnchanged = false;
 
-            var adjusted = depth - sourceDepthCompensation;
+            var adjusted = sourceCellDepth - sourceDepthCompensation;
             var nextSum = sourceDepthSum + adjusted;
             sourceDepthCompensation = (nextSum - sourceDepthSum) - adjusted;
             sourceDepthSum = nextSum;
 
-            momentumX[i] = depth * source.VelocityXMetersPerSecond[i];
-            momentumY[i] = depth * source.VelocityYMetersPerSecond[i];
+            momentumX[i] = sourceCellDepth * source.VelocityXMetersPerSecond[i];
+            momentumY[i] = sourceCellDepth * source.VelocityYMetersPerSecond[i];
             if (!double.IsFinite(momentumX[i]) || !double.IsFinite(momentumY[i]))
                 throw new ArithmeticException("Reconstructed source momentum is not finite.");
         }
