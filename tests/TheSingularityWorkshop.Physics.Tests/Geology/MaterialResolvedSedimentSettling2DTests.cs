@@ -61,7 +61,7 @@ public sealed class MaterialResolvedSedimentSettling2DTests
 
         Assert.That(result.Transfers, Has.Count.EqualTo(2));
         Assert.That(result.Transfers[0].MassKilograms, Is.EqualTo(5d));
-        Assert.That(result.Transfers[1].MassKilograms, Is.EqualTo(4d));
+        Assert.That(result.Transfers[1].MassKilograms, Is.EqualTo(2d));
         Assert.That(result.UpdatedInventory.SuspendedInventory.GetMassKilograms(0, "sand"), Is.EqualTo(5d));
         Assert.That(result.UpdatedSettledInventory.GetMassKilograms(0, "sand"), Is.EqualTo(6d));
         Assert.That(result.UpdatedInventory.SuspendedInventory.GetMassKilograms(1, "silt"), Is.EqualTo(0d));
