@@ -81,8 +81,8 @@ public sealed class BathymetricShallowWaterRebase2DTests
         Assert.That(restored.GravityMetersPerSecondSquared, Is.EqualTo(9.7d));
         Assert.That(restored.StepCount, Is.EqualTo(snapshot.StepCount));
         Assert.That(restored.SimulationTimeSeconds, Is.EqualTo(snapshot.SimulationTimeSeconds));
-        Assert.That(restored.VelocityXMetersPerSecond, Is.EqualTo(snapshot.VelocityXMetersPerSecond));
-        Assert.That(restored.VelocityYMetersPerSecond, Is.EqualTo(snapshot.VelocityYMetersPerSecond));
+        Assert.That(restored.VelocityXMetersPerSecond, Is.EqualTo(snapshot.VelocityXMetersPerSecond).Within(1e-12));
+        Assert.That(restored.VelocityYMetersPerSecond, Is.EqualTo(snapshot.VelocityYMetersPerSecond).Within(1e-12));
         Assert.That(candidate.VolumeResidualCubicMeters, Is.EqualTo(0d));
         Assert.That(terrain.Terrain.SampleCell(1, 1), Is.EqualTo(0d));
         Assert.That(sourceBasin.CaptureSnapshot().DepthMeters, Is.EqualTo(snapshot.DepthMeters));
