@@ -62,7 +62,7 @@ public sealed class MaterialResolvedSedimentTransferApplication2DTests
         Assert.Throws<ArgumentException>(() =>
             MaterialResolvedSedimentTransferApplication2D.Apply(
                 initial, 1d,
-                new[] { new SedimentCellTransfer2D(0, 1, "sand", 2d) },
+                new[] { new SedimentCellTransfer2D(0, 1, "sand", 2.1d) },
                 new[] { new SedimentBoundaryTransfer2D(0, SedimentBoundaryTransferDirection2D.Inflow, "sand", 1d) }));
     }
 
