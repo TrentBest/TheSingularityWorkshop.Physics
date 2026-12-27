@@ -62,4 +62,4 @@ A dry cell containing positive suspended mass is rejected: a suspended concentra
 
 ## Validation
 
-Focused tests cover positive and negative X transport, per-material identity preservation, closed-domain suspended-mass conservation, non-square cell geometry, donor Courant rejection, dry-cell rejection, and exact terrain-revision binding. The independent material-resolved mass-balance audit remains the whole-state conservation gate for later bed-exchange work.
+Focused tests cover positive and negative X transport, positive Y transport on non-square cells, per-material identity preservation, closed-domain suspended-mass conservation, donor Courant rejection, dry-cell rejection, and exact terrain-revision binding. The independent material-resolved mass-balance audit remains the whole-state conservation gate for later bed-exchange work.
