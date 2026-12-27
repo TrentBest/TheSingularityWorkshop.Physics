@@ -8,7 +8,7 @@
 
 For each cell/material fraction:
 
-[
+\[
 V_s = \frac{M}{\rho_s}
 \qquad
 V_b = \frac{V_s}{1-\phi}
@@ -16,16 +16,16 @@ V_b = \frac{V_s}{1-\phi}
 V_p = V_b - V_s
 \qquad
 \Delta z = \frac{\sum_m V_{b,m}}{A_{cell}}
-]
+\]
 
 where:
 
-- (M) is settled mass in kg;
-- (ho_s) is evidence-backed solid density in kg/m³;
-- (phi) is evidence-backed bed porosity in [0,1);
-- (V_s), (V_p), and (V_b) are solid, pore, and bulk deposit volumes in m³;
-- (A_{cell}) is terrain cell plan area in m²;
-- (Delta z) is bulk deposit thickness in metres.
+- \(M\) is settled mass in kg;
+- \(\rho_s\) is evidence-backed solid density in kg/m³;
+- \(\phi\) is evidence-backed bed porosity in [0,1);
+- \(V_s\), \(V_p\), and \(V_b\) are solid, pore, and bulk deposit volumes in m³;
+- \(A_{cell}\) is terrain cell plan area in m²;
+- \(\Delta z\) is bulk deposit thickness in metres.
 
 Each material contribution remains separately addressable in the result. Per-cell volume arrays are deterministic row-major sums of those contributions.
 
