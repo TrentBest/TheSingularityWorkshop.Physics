@@ -198,6 +198,8 @@ public static class BathymetricShallowWaterRebase2D
             bed[i] = targetBed;
             sourceDepth[i] = depth;
             var delta = targetBed - oldBed;
+            if (!double.IsFinite(delta))
+                throw new ArithmeticException($"Target bed displacement is not finite in cell {i}.");
             if (i == 0) bedDelta = delta;
             else if (delta != bedDelta) uniformBedTranslation = false;
             if (delta != 0d) bedUnchanged = false;
@@ -214,8 +216,8 @@ public static class BathymetricShallowWaterRebase2D
         }
 
         var sourceVolume = sourceDepthSum * area;
-        if (!double.IsFinite(sourceVolume))
-            throw new ArithmeticException("Source water volume is not finite.");
+        if (!double.IsFinite(sourceVolume) || !double.IsFinite(source.WaterVolumeCubicMeters) || source.WaterVolumeCubicMeters < 0d)
+            throw new ArithmeticException("Source water volume is not finite and non-negative.");
         var sourceVolumeAllowance = volumeToleranceCubicMeters +
             (32d * 2.2204460492503131e-16d * Math.Max(1d, Math.Abs(source.WaterVolumeCubicMeters)));
         if (Math.Abs(sourceVolume - source.WaterVolumeCubicMeters) > sourceVolumeAllowance)
@@ -246,7 +248,7 @@ public static class BathymetricShallowWaterRebase2D
         var volumeResidual = targetVolume - sourceVolume;
         var floatingAllowance = 64d * 2.2204460492503131e-16d *
             Math.Max(1d, Math.Max(Math.Abs(sourceVolume), Math.Abs(targetVolume)));
-        if (!double.IsFinite(targetVolume) || Math.Abs(volumeResidual) > volumeToleranceCubicMeters + floatingAllowance)
+        if (!double.IsFinite(targetVolume) || targetVolume < 0d || Math.Abs(volumeResidual) > volumeToleranceCubicMeters + floatingAllowance)
             throw new ArithmeticException("Hydrostatic remap failed the declared water-volume residual tolerance.");
 
         var velocityX = new double[count];
@@ -262,11 +264,15 @@ public static class BathymetricShallowWaterRebase2D
                     magnitudeY > momentumToleranceSquareMetersPerSecond)
                     throw new InvalidOperationException($"Hydrostatic remap would strand non-zero momentum in dry target cell {i}.");
                 discardedMomentum += magnitudeX + magnitudeY;
+                if (!double.IsFinite(discardedMomentum))
+                    throw new ArithmeticException("Negligible discarded momentum accounting overflowed.");
                 momentumX[i] = 0d;
                 momentumY[i] = 0d;
             }
             else
             {
+                if (!double.IsFinite(bed[i] + depth[i]))
+                    throw new ArithmeticException($"Target free-surface elevation is not finite in cell {i}.");
                 velocityX[i] = momentumX[i] / depth[i];
                 velocityY[i] = momentumY[i] / depth[i];
                 if (!double.IsFinite(velocityX[i]) || !double.IsFinite(velocityY[i]))
