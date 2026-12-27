@@ -15,7 +15,7 @@ public sealed class MaterialResolvedSedimentSettling2DTests
         SuspendedSedimentFraction2D[]? fractions = null)
     {
         const int width = 2;
-        const int height = 1;
+        const int height = 2;
         var terrain = new GeologicalTerrainRevision2D("terrain.settling",
             TerrainHeightField2D.CreatePlane(width, height, 1d, 1d, 0d, 0d,
                 "rail-layout-local", "layout-datum", "m", "up", 0d, 0d, 0d));
@@ -25,8 +25,8 @@ public sealed class MaterialResolvedSedimentSettling2DTests
             ["silt"] = new("silt", settlingVelocity: siltSettlingVelocity)
         };
         var bed = new BedSedimentInventory2D(terrain,
-            new[] { "sand", "sand" }, materials,
-            new[] { 1d, 1d }, new double[2], new[] { 1d, 1d }, new double[2]);
+            new[] { "sand", "sand", "sand", "sand" }, materials,
+            new[] { 1d, 1d, 1d, 1d }, new double[4], new[] { 1d, 1d, 1d, 1d }, new double[4]);
         var suspended = new SuspendedSedimentInventory2D(terrain, materials,
             fractions ?? new[]
             {
@@ -36,10 +36,10 @@ public sealed class MaterialResolvedSedimentSettling2DTests
         var inventory = new MaterialResolvedSedimentInventory2D(bed, suspended);
         var settled = new SettledSedimentInventory2D(terrain, materials,
             new[] { new SettledSedimentFraction2D(0, "sand", 1d) });
-        var h = depths ?? new[] { 2d, 1d };
+        var h = depths ?? new[] { 2d, 1d, 1d, 1d };
         var snapshot = new BathymetricShallowWaterSnapshot2D(
             width, height, 1d, 1d, 0.01d, 0, 0d, h.Sum(),
-            h, new[] { 0d, 0d }, h, new double[2], new double[2]);
+            h, new double[4], h, new double[4], new double[4]);
         var alignment = new TerrainHydrodynamicsGridAlignment2D(
             terrain, snapshot, 0, 0, "rail-layout-local", "layout-datum", "up");
         return (inventory, settled, alignment);
@@ -102,7 +102,7 @@ public sealed class MaterialResolvedSedimentSettling2DTests
     public void Advance_RejectsSuspendedMassInDryCell()
     {
         var velocity = new MaterialPropertyEvidence(0.1d, "m/s", "lab:settling", MaterialEvidenceKind.Measured);
-        var (initial, settled, alignment) = CreateCase(velocity, velocity, depths: new[] { 0d, 1d });
+        var (initial, settled, alignment) = CreateCase(velocity, velocity, depths: new[] { 0d, 1d, 1d, 1d });
         Assert.Throws<ArgumentException>(() =>
             MaterialResolvedSedimentSettling2D.Advance(initial, settled, alignment, 1d));
     }
@@ -113,7 +113,7 @@ public sealed class MaterialResolvedSedimentSettling2DTests
         var velocity = new MaterialPropertyEvidence(0.1d, "m/s", "lab:settling", MaterialEvidenceKind.Measured);
         var (initial, _, alignment) = CreateCase(velocity, velocity);
         var otherTerrain = new GeologicalTerrainRevision2D("terrain.other-settling",
-            TerrainHeightField2D.CreatePlane(2, 1, 1d, 1d, 0d, 0d,
+            TerrainHeightField2D.CreatePlane(2, 2, 1d, 1d, 0d, 0d,
                 "rail-layout-local", "layout-datum", "m", "up", 0d, 0d, 0d));
         var otherSettled = new SettledSedimentInventory2D(otherTerrain,
             initial.SuspendedInventory.Materials, Array.Empty<SettledSedimentFraction2D>());
