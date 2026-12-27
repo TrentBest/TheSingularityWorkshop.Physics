@@ -147,14 +147,16 @@ public sealed class MaterialResolvedSedimentSurfaceMassBalance2D
         SettledSedimentInventory2D initial,
         SettledSedimentInventory2D final)
     {
-        foreach (var fraction in initial.Fractions)
+        var usedMaterialIds = initial.Fractions.Select(fraction => fraction.MaterialId)
+            .Concat(final.Fractions.Select(fraction => fraction.MaterialId))
+            .Distinct(StringComparer.Ordinal);
+        foreach (var materialId in usedMaterialIds)
         {
-            if (!final.Materials.TryGetValue(fraction.MaterialId, out var finalMaterial))
+            if (!initial.Materials.TryGetValue(materialId, out var initialMaterial) ||
+                !final.Materials.TryGetValue(materialId, out var finalMaterial))
                 continue;
-            if (!final.Fractions.Any(candidate => string.Equals(candidate.MaterialId, fraction.MaterialId, StringComparison.Ordinal)))
-                continue;
-            var first = RequireDensity(initial.Materials[fraction.MaterialId], fraction.MaterialId);
-            ValidateConsistentDensity(fraction.MaterialId, first, finalMaterial.SolidDensity);
+            var initialDensity = RequireDensity(initialMaterial, materialId);
+            ValidateConsistentDensity(materialId, initialDensity, finalMaterial.SolidDensity);
         }
     }
 
