@@ -59,6 +59,15 @@ The restored state must pass the existing solver's finite-state and 2D CFL valid
 
 No bed movement is integrated into `BathymetricShallowWaterBasin2D.Advance`. No erosion, deposition physics, sediment transport, bed shear, morphodynamic coupling, transient moving-boundary flux, momentum redistribution, resampling, rotated-grid transform, or multi-basin water exchange is included.
 
+## Implemented API surface
+
+- `BathymetricShallowWaterRebase2D.CreateCandidate` accepts the exact source `TerrainHydrodynamicsGridAlignment2D`, a `GeologicalTerrainCandidate2D` derived from that exact source revision, and explicit volume/momentum tolerances.
+- `BathymetricShallowWaterRebaseCandidate2D` exposes source/target revision identities, the exact source snapshot and mapping, target bed/depth/velocity/momentum observations, policy identity/version, target geological-event provenance, volume residual/tolerance, and negligible-momentum accounting.
+- `CreateBasin()` creates a new fixed-bed `BathymetricShallowWaterBasin2D` from the validated state. It retains the source timestep, gravity, and step count. It does not mutate or replace the source basin.
+- Snapshot gravity is captured explicitly so restoration does not silently substitute the solver default.
+
+The candidate builder invokes the same solver-state restoration seam before returning, which applies the fixed-bed solver's existing finite-state and CFL checks. Callers still decide when to commit the terrain revision and adopt the new basin as authoritative state; this library operation performs neither action.
+
 ## Required verification
 
 Tests cover unchanged-bed exact identity; uniform uplift/deposition; spatially varying bed changes; partially wet and fully dry states; zero water volume; per-cell momentum preservation; rejection of stranded non-zero momentum; volume residual and convergence failures; CFL rejection; stale/mismatched source and target revisions; mapping mismatches; deterministic repeated results; and source immutability.
