@@ -147,8 +147,8 @@ public sealed class BathymetricShallowWaterRebase2DTests
         sourceBasin.Advance();
         var snapshot = sourceBasin.CaptureSnapshot();
         var alignment = CreateAlignment(terrain, snapshot);
-        var noChange = CreateTarget(terrain, "terrain.r1", new double[4]);
-        var preserved = BathymetricShallowWaterRebase2D.CreateCandidate(alignment, noChange);
+        var translated = CreateTarget(terrain, "terrain.r1", new[] { 0.25d, 0.25d, 0.25d, 0.25d });
+        var preserved = BathymetricShallowWaterRebase2D.CreateCandidate(alignment, translated);
 
         for (var i = 0; i < 4; i++)
         {
@@ -170,6 +170,31 @@ public sealed class BathymetricShallowWaterRebase2DTests
         Assert.That(sourceBasin.CaptureSnapshot().DepthMeters, Is.EqualTo(snapshot.DepthMeters));
     }
 
+
+    [Test]
+    public void CreateCandidate_RejectsCflViolationWhenMomentumIsConcentratedIntoShallowWetCell()
+    {
+        var terrain = CreateTerrain();
+        var basin = new BathymetricShallowWaterBasin2D(
+            2, 2, 1d, 1d, 0.001d,
+            new[] { 1d, 0.5d, 0.25d, 0.1d }, new double[4], 9.7d);
+        basin.Advance();
+        var snapshot = basin.CaptureSnapshot();
+        var movingCell = Enumerable.Range(0, 4).First(i =>
+            Math.Abs(snapshot.DepthMeters[i] * snapshot.VelocityXMetersPerSecond[i]) > 1e-12d ||
+            Math.Abs(snapshot.DepthMeters[i] * snapshot.VelocityYMetersPerSecond[i]) > 1e-12d);
+        var depthSum = snapshot.DepthMeters.Sum();
+        const double targetShallowDepth = 1e-8d;
+        var raisedBed = (depthSum - (4d * targetShallowDepth)) / 3d;
+        var deltas = new double[4];
+        deltas[movingCell] = raisedBed;
+        var target = CreateTarget(terrain, "terrain.cfl", deltas);
+
+        Assert.Throws<InvalidOperationException>(() =>
+            BathymetricShallowWaterRebase2D.CreateCandidate(
+                CreateAlignment(terrain, snapshot), target));
+    }
+
     [Test]
     public void CreateCandidate_RejectsTargetCandidateFromDifferentSourceRevision()
     {
@@ -183,7 +208,7 @@ public sealed class BathymetricShallowWaterRebase2DTests
     }
 
     [Test]
-    public void CreateCandidate_RejectsInvalidTolerancesAndUnstableRestoredState()
+    public void CreateCandidate_RejectsInvalidTolerances()
     {
         var terrain = CreateTerrain();
         var snapshot = CreateSnapshot(terrain);
