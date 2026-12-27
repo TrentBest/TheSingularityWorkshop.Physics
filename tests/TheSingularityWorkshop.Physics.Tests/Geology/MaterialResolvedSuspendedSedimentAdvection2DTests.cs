@@ -95,6 +95,19 @@ public sealed class MaterialResolvedSuspendedSedimentAdvection2DTests
     }
 
     [Test]
+    public void Advance_UsesYFaceLengthForVerticalTransportOnNonSquareCells()
+    {
+        var (initial, alignment) = CreateCase(velocityX: new double[6],
+            velocityY: Enumerable.Repeat(1d, 6).ToArray());
+
+        var result = MaterialResolvedSuspendedSedimentAdvection2D.Advance(initial, alignment, 0.25d);
+
+        Assert.That(result.CellTransfers.Any(t => t.SourceCellIndex == 0 && t.DestinationCellIndex == 3 &&
+            t.MaterialId == "sand" && t.MassKilograms == 1d / 3d), Is.True);
+        Assert.That(TotalSuspended(result.UpdatedInventory), Is.EqualTo(TotalSuspended(initial)).Within(1e-12));
+    }
+
+    [Test]
     public void Advance_RejectsCourantNumberAboveDeclaredLimitWithoutChangingInput()
     {
         var (initial, alignment) = CreateCase();
