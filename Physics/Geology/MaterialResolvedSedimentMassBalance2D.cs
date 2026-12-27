@@ -147,30 +147,51 @@ public sealed class MaterialResolvedSedimentMassBalance2D
             !string.Equals(a.PositiveVerticalDirection, b.PositiveVerticalDirection, StringComparison.Ordinal))
             throw new ArgumentException("Initial and final inventories must use the same grid geometry and spatial conventions.");
         
-        // A material identity is a physical identity across the compared states. If both states
-        // provide density evidence for that identity, conflicting values cannot be reconciled.
-        foreach (var pair in initial.BedInventory.Materials)
-            ValidateConsistentDensity(pair.Key, pair.Value, final);
-        foreach (var pair in initial.SuspendedInventory.Materials)
-            ValidateConsistentDensity(pair.Key, pair.Value, final);
+        // A material identity is physical across both components and both states. Check every
+        // definition pair sharing an ID, including bed-vs-suspension definitions within one state.
+        ValidateInventoryMaterialDensities(initial);
+        ValidateInventoryMaterialDensities(final);
+        foreach (var pair in EnumerateMaterials(initial))
+        {
+            foreach (var other in EnumerateMaterials(final))
+            {
+                if (string.Equals(pair.Key, other.Key, StringComparison.Ordinal))
+                    ValidateConsistentDensity(pair.Key, pair.Value, other.Value);
+            }
+        }
+    }
+
+    private static IEnumerable<KeyValuePair<string, BedMaterialProperties2D>> EnumerateMaterials(
+        MaterialResolvedSedimentInventory2D inventory)
+    {
+        foreach (var pair in inventory.BedInventory.Materials)
+            yield return pair;
+        foreach (var pair in inventory.SuspendedInventory.Materials)
+            yield return pair;
+    }
+
+    private static void ValidateInventoryMaterialDensities(MaterialResolvedSedimentInventory2D inventory)
+    {
+        var definitions = EnumerateMaterials(inventory).ToArray();
+        for (var i = 0; i < definitions.Length; i++)
+        {
+            for (var j = i + 1; j < definitions.Length; j++)
+            {
+                if (string.Equals(definitions[i].Key, definitions[j].Key, StringComparison.Ordinal))
+                    ValidateConsistentDensity(definitions[i].Key, definitions[i].Value, definitions[j].Value);
+            }
+        }
     }
 
     private static void ValidateConsistentDensity(
         string materialId,
-        BedMaterialProperties2D initialMaterial,
-        MaterialResolvedSedimentInventory2D final)
+        BedMaterialProperties2D first,
+        BedMaterialProperties2D second)
     {
-        BedMaterialProperties2D? finalMaterial = null;
-        if (final.BedInventory.Materials.TryGetValue(materialId, out var bedMaterial))
-            finalMaterial = bedMaterial;
-        else if (final.SuspendedInventory.Materials.TryGetValue(materialId, out var suspendedMaterial))
-            finalMaterial = suspendedMaterial;
-
-        if (finalMaterial is null || initialMaterial.SolidDensity is not { } a ||
-            finalMaterial.SolidDensity is not { } b)
+        if (first.SolidDensity is not { } a || second.SolidDensity is not { } b)
             return;
         if (!string.Equals(a.Unit, b.Unit, StringComparison.Ordinal) || a.Value != b.Value)
-            throw new InvalidOperationException($"Material '{materialId}' has conflicting solid-density definitions across the audited states.");
+            throw new InvalidOperationException($"Material '{materialId}' has conflicting solid-density definitions.");
     }
 
     private static void ValidateNonNegativeFinite(double value, string parameterName)
