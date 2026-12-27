@@ -45,7 +45,7 @@
 
 **Material-resolved sediment settling:** [well-mixed-column settling v1](docs/MATERIAL_RESOLVED_SUSPENDED_SEDIMENT_SETTLING_2D_V1.md) uses evidence-backed per-material settling velocities to conservatively move suspended mass into a separate surface-deposit inventory. It preserves substrate and terrain state; it does not infer deposit thickness or alter elevation.
 
-**Settled sediment layer geometry:** [mass-to-volume and cell-average deposit thickness v1](docs/SETTLED_SEDIMENT_LAYER_GEOMETRY_2D_V1.md) converts settled mass using evidence-backed solid density and porosity, preserving per-material solid/pore/bulk volumes. It is a read-only geometric projection, not a terrain mutation or compaction model.
+**Settled sediment layer geometry:** [mass-to-volume and cell-average deposit thickness v1](docs/SETTLED_SEDIMENT_LAYER_GEOMETRY_2D_V1.md) converts settled mass using evidence-backed solid density and porosity, preserving per-material solid/pore/bulk volumes. It is a read-only geometric projection, not a terrain mutation or compaction model. The follow-on [revisioned terrain-deposition candidate v1](docs/SETTLED_SEDIMENT_TERRAIN_DEPOSITION_2D_V1.md) maps cell bulk thickness onto a positive-up terrain snapshot, records mass/volume and event provenance, and waits for explicit optimistic revision-store commit.
 
 **Terrain / hydrodynamics alignment:** [explicit grid-alignment contract v1](docs/TERRAIN_HYDRODYNAMICS_GRID_ALIGNMENT_2D_V1.md) binds an immutable shallow-water snapshot to an exact terrain revision using declared frame/datum conventions, integer cell offsets, exact spacing, and bed-elevation checks. Rotated/reprojected grids remain unsupported rather than silently approximated.
 
