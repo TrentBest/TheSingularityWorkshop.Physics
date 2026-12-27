@@ -1,3 +1,5 @@
+using TheSingularityWorkshop.Physics.Hydrodynamics;
+
 namespace TheSingularityWorkshop.Physics.Geology;
 
 /// <summary>Conservative first-order upwind advection of material-resolved suspended sediment.</summary>
@@ -169,7 +171,7 @@ public sealed class MaterialResolvedSedimentAdvectionResult2D
     internal MaterialResolvedSedimentAdvectionResult2D(
         MaterialResolvedSedimentInventory2D initialInventory,
         MaterialResolvedSedimentInventory2D updatedInventory,
-        Hydrodynamics.BathymetricShallowWaterSnapshot2D waterSnapshot,
+        BathymetricShallowWaterSnapshot2D waterSnapshot,
         double deltaTimeSeconds,
         double maximumCourantNumber,
         IReadOnlyList<SedimentCellTransfer2D> transfers)
@@ -188,7 +190,7 @@ public sealed class MaterialResolvedSedimentAdvectionResult2D
     /// <summary>Gets the new immutable inventory after conservative internal transfers.</summary>
     public MaterialResolvedSedimentInventory2D UpdatedInventory { get; }
     /// <summary>Gets the exact immutable water observation used to calculate face discharge.</summary>
-    public Hydrodynamics.BathymetricShallowWaterSnapshot2D WaterSnapshot { get; }
+    public BathymetricShallowWaterSnapshot2D WaterSnapshot { get; }
     /// <summary>Gets the represented physical interval, seconds.</summary>
     public double DeltaTimeSeconds { get; }
     /// <summary>Gets the maximum donor-cell water-volume Courant number.</summary>
