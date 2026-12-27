@@ -21,6 +21,19 @@ public sealed class BathymetricShallowWaterSnapshot2D
 
     internal BathymetricShallowWaterSnapshot2D(
         int width, int height, double cellWidthMeters, double cellHeightMeters,
+        double timeStepSeconds, long stepCount, double simulationTimeSeconds,
+        double waterVolumeCubicMeters, IReadOnlyList<double> depthMeters,
+        IReadOnlyList<double> bedElevationMeters, IReadOnlyList<double> freeSurfaceElevationMeters,
+        IReadOnlyList<double> velocityXMetersPerSecond, IReadOnlyList<double> velocityYMetersPerSecond)
+        : this(width, height, cellWidthMeters, cellHeightMeters, timeStepSeconds,
+            9.80665d, stepCount, simulationTimeSeconds, waterVolumeCubicMeters,
+            depthMeters, bedElevationMeters, freeSurfaceElevationMeters,
+            velocityXMetersPerSecond, velocityYMetersPerSecond)
+    {
+    }
+
+    internal BathymetricShallowWaterSnapshot2D(
+        int width, int height, double cellWidthMeters, double cellHeightMeters,
         double timeStepSeconds, double gravityMetersPerSecondSquared, long stepCount, double simulationTimeSeconds,
         double waterVolumeCubicMeters, IReadOnlyList<double> depthMeters,
         IReadOnlyList<double> bedElevationMeters, IReadOnlyList<double> freeSurfaceElevationMeters,
