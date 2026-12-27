@@ -62,7 +62,11 @@ public sealed class BathymetricShallowWaterRebase2DTests
     public void CreateCandidate_UnchangedBedPreservesExactStateAndRestoresNewBasin()
     {
         var terrain = CreateTerrain();
-        var snapshot = CreateSnapshot(terrain, new[] { 1d, 0.8d, 0.6d, 0.4d });
+        var sourceBasin = new BathymetricShallowWaterBasin2D(
+            2, 2, 1d, 1d, 0.001d,
+            new[] { 1d, 0.8d, 0.6d, 0.4d }, new double[4], 9.7d);
+        sourceBasin.Advance();
+        var snapshot = sourceBasin.CaptureSnapshot();
         var alignment = CreateAlignment(terrain, snapshot);
         var target = CreateTarget(terrain, "terrain.r1", new double[4]);
 
@@ -75,9 +79,13 @@ public sealed class BathymetricShallowWaterRebase2DTests
         Assert.That(restored.DepthMeters, Is.EqualTo(snapshot.DepthMeters));
         Assert.That(restored.FreeSurfaceElevationMeters, Is.EqualTo(snapshot.FreeSurfaceElevationMeters));
         Assert.That(restored.GravityMetersPerSecondSquared, Is.EqualTo(9.7d));
+        Assert.That(restored.StepCount, Is.EqualTo(snapshot.StepCount));
+        Assert.That(restored.SimulationTimeSeconds, Is.EqualTo(snapshot.SimulationTimeSeconds));
+        Assert.That(restored.VelocityXMetersPerSecond, Is.EqualTo(snapshot.VelocityXMetersPerSecond));
+        Assert.That(restored.VelocityYMetersPerSecond, Is.EqualTo(snapshot.VelocityYMetersPerSecond));
         Assert.That(candidate.VolumeResidualCubicMeters, Is.EqualTo(0d));
         Assert.That(terrain.Terrain.SampleCell(1, 1), Is.EqualTo(0d));
-        Assert.That(snapshot.DepthMeters, Is.EqualTo(new[] { 1d, 0.8d, 0.6d, 0.4d }));
+        Assert.That(sourceBasin.CaptureSnapshot().DepthMeters, Is.EqualTo(snapshot.DepthMeters));
     }
 
     [Test]
