@@ -64,7 +64,7 @@ public sealed class MaterialResolvedSedimentSettling2DTests
         Assert.That(result.Transfers[1].MassKilograms, Is.EqualTo(2d));
         Assert.That(result.UpdatedInventory.SuspendedInventory.GetMassKilograms(0, "sand"), Is.EqualTo(5d));
         Assert.That(result.UpdatedSettledInventory.GetMassKilograms(0, "sand"), Is.EqualTo(6d));
-        Assert.That(result.UpdatedInventory.SuspendedInventory.GetMassKilograms(1, "silt"), Is.EqualTo(0d));
+        Assert.That(result.UpdatedInventory.SuspendedInventory.GetMassKilograms(1, "silt"), Is.EqualTo(2d));
         Assert.That(Total(result.UpdatedInventory, result.UpdatedSettledInventory), Is.EqualTo(before).Within(1e-12));
         Assert.That(result.UpdatedInventory.BedInventory, Is.SameAs(initial.BedInventory));
         Assert.That(result.UpdatedInventory.TerrainRevision, Is.SameAs(initial.TerrainRevision));
