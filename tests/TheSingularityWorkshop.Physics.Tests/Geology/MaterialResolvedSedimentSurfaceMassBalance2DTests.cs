@@ -116,12 +116,19 @@ public sealed class MaterialResolvedSedimentSurfaceMassBalance2DTests
     public void Evaluate_RejectsConflictingSettledMaterialDensity()
     {
         var initial = CreateState("terrain.initial", 10d, 0d);
-        var final = CreateState("terrain.final", 5d, 5d,
-            new MaterialPropertyEvidence(2700d, "kg/m^3", "lab:conflicting-sand-density", MaterialEvidenceKind.Measured));
+        var final = CreateState("terrain.final", 5d, 5d);
+        var conflictingMaterials = new Dictionary<string, BedMaterialProperties2D>(StringComparer.Ordinal)
+        {
+            ["gravel"] = final.Materials["gravel"],
+            ["sand"] = new("sand", solidDensity: new MaterialPropertyEvidence(
+                2700d, "kg/m^3", "lab:conflicting-sand-density", MaterialEvidenceKind.Measured))
+        };
+        var conflictingSettled = new SettledSedimentInventory2D(
+            final.Terrain, conflictingMaterials, final.Settled.Fractions);
 
         Assert.Throws<InvalidOperationException>(() =>
             MaterialResolvedSedimentSurfaceMassBalance2D.Evaluate(
-                initial.Inventory, initial.Settled, final.Inventory, final.Settled,
+                initial.Inventory, initial.Settled, final.Inventory, conflictingSettled,
                 0d, 0d, 1e-12));
     }
 
