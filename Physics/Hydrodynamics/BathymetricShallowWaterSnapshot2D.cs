@@ -21,7 +21,7 @@ public sealed class BathymetricShallowWaterSnapshot2D
 
     internal BathymetricShallowWaterSnapshot2D(
         int width, int height, double cellWidthMeters, double cellHeightMeters,
-        double timeStepSeconds, long stepCount, double simulationTimeSeconds,
+        double timeStepSeconds, double gravityMetersPerSecondSquared, long stepCount, double simulationTimeSeconds,
         double waterVolumeCubicMeters, IReadOnlyList<double> depthMeters,
         IReadOnlyList<double> bedElevationMeters, IReadOnlyList<double> freeSurfaceElevationMeters,
         IReadOnlyList<double> velocityXMetersPerSecond, IReadOnlyList<double> velocityYMetersPerSecond)
@@ -31,6 +31,7 @@ public sealed class BathymetricShallowWaterSnapshot2D
         CellWidthMeters = cellWidthMeters;
         CellHeightMeters = cellHeightMeters;
         TimeStepSeconds = timeStepSeconds;
+        GravityMetersPerSecondSquared = gravityMetersPerSecondSquared;
         StepCount = stepCount;
         SimulationTimeSeconds = simulationTimeSeconds;
         WaterVolumeCubicMeters = waterVolumeCubicMeters;
@@ -69,6 +70,8 @@ public sealed class BathymetricShallowWaterSnapshot2D
     public double CellHeightMeters { get; }
     /// <summary>Gets the configured fixed timestep in seconds.</summary>
     public double TimeStepSeconds { get; }
+    /// <summary>Gets the solver's gravitational acceleration in metres per second squared.</summary>
+    public double GravityMetersPerSecondSquared { get; }
     /// <summary>Gets the number of committed solver steps at capture time.</summary>
     public long StepCount { get; }
     /// <summary>Gets elapsed solver time in seconds at capture time.</summary>
