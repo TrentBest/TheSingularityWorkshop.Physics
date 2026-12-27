@@ -41,6 +41,8 @@
 
 **Sediment conservation foundation:** [sediment mass balance v1](docs/SEDIMENT_MASS_BALANCE_2D_V1.md) independently audits bed-solid mass (using evidence-backed density) plus suspended sediment, with explicit integrated boundary imports/exports and a caller-declared residual tolerance. Pore volume is excluded; the audit reports imbalance without correcting it.
 
+**Whole-state sediment conservation:** [bed, suspension, and settled surface mass balance v1](docs/MATERIAL_RESOLVED_SEDIMENT_SURFACE_MASS_BALANCE_2D_V1.md) audits the new settled-surface store alongside bed solids and suspended fractions, preserving explicit boundary exchange and evidence-backed density identity without repairing residuals.
+
 **Material-resolved sediment settling:** [well-mixed-column settling v1](docs/MATERIAL_RESOLVED_SUSPENDED_SEDIMENT_SETTLING_2D_V1.md) uses evidence-backed per-material settling velocities to conservatively move suspended mass into a separate surface-deposit inventory. It preserves substrate and terrain state; it does not infer deposit thickness or alter elevation.
 
 **Terrain / hydrodynamics alignment:** [explicit grid-alignment contract v1](docs/TERRAIN_HYDRODYNAMICS_GRID_ALIGNMENT_2D_V1.md) binds an immutable shallow-water snapshot to an exact terrain revision using declared frame/datum conventions, integer cell offsets, exact spacing, and bed-elevation checks. Rotated/reprojected grids remain unsupported rather than silently approximated.
