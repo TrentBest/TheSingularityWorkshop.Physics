@@ -307,7 +307,7 @@ public static class BathymetricShallowWaterRebase2D
 
             var residual = volume - targetVolume;
             var allowance = volumeToleranceCubicMeters +
-                (32d * double.Epsilon * Math.Max(1d, Math.Abs(targetVolume)));
+                (32d * 2.2204460492503131e-16d * Math.Max(1d, Math.Abs(targetVolume)));
             if (Math.Abs(residual) <= allowance)
                 return middle;
         }
