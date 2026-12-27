@@ -28,7 +28,7 @@ public sealed class BathymetricShallowWaterRebaseCandidate2D
         double[] momentumY,
         double[] velocityX,
         double[] velocityY,
-        double targetFreeSurfaceElevationMetres,
+        double? targetHydrostaticLevelMetres,
         double sourceWaterVolumeCubicMetres,
         double targetWaterVolumeCubicMetres,
         double volumeResidualCubicMetres,
@@ -49,7 +49,7 @@ public sealed class BathymetricShallowWaterRebaseCandidate2D
         MomentumYMetersSquaredPerSecond = Array.AsReadOnly(_momentumY);
         VelocityXMetersPerSecond = Array.AsReadOnly(_velocityX);
         VelocityYMetersPerSecond = Array.AsReadOnly(_velocityY);
-        TargetFreeSurfaceElevationMeters = targetFreeSurfaceElevationMetres;
+        TargetHydrostaticLevelMeters = targetHydrostaticLevelMetres;
         SourceWaterVolumeCubicMeters = sourceWaterVolumeCubicMetres;
         TargetWaterVolumeCubicMeters = targetWaterVolumeCubicMetres;
         VolumeResidualCubicMeters = volumeResidualCubicMetres;
@@ -59,6 +59,8 @@ public sealed class BathymetricShallowWaterRebaseCandidate2D
 
     /// <summary>Stable identity of the candidate schema.</summary>
     public const string SchemaId = "physics.hydrodynamics.bathymetric-shallow-water-rebase-candidate-2d.v1";
+    /// <summary>Gets the stable candidate schema identity.</summary>
+    public string Schema => SchemaId;
     /// <summary>Exact source terrain/snapshot alignment used by the rebase.</summary>
     public TerrainHydrodynamicsGridAlignment2D SourceAlignment { get; }
     /// <summary>Uncommitted target terrain candidate to which the water state is aligned.</summary>
@@ -73,8 +75,8 @@ public sealed class BathymetricShallowWaterRebaseCandidate2D
     public string PolicyVersion => BathymetricShallowWaterRebase2D.PolicyVersion;
     /// <summary>Describes whether the bed was unchanged, translated uniformly, or hydrostatically re-equilibrated.</summary>
     public string RemapPath { get; }
-    /// <summary>Common target free-surface elevation in metres; zero-volume states use the minimum target bed.</summary>
-    public double TargetFreeSurfaceElevationMeters { get; }
+    /// <summary>Common target free-surface elevation in metres for a spatial hydrostatic solve; null for exact-state, uniform-translation, and zero-volume fast paths.</summary>
+    public double? TargetHydrostaticLevelMeters { get; }
     /// <summary>Source water volume in cubic metres.</summary>
     public double SourceWaterVolumeCubicMeters { get; }
     /// <summary>Target water volume in cubic metres.</summary>
@@ -197,17 +199,16 @@ public static class BathymetricShallowWaterRebase2D
         if (!double.IsFinite(sourceVolume))
             throw new ArithmeticException("Source water volume is not finite.");
         var sourceVolumeAllowance = volumeToleranceCubicMeters +
-            (32d * double.Epsilon * Math.Max(1d, Math.Abs(source.WaterVolumeCubicMeters)));
+            (32d * 2.2204460492503131e-16d * Math.Max(1d, Math.Abs(source.WaterVolumeCubicMeters)));
         if (Math.Abs(sourceVolume - source.WaterVolumeCubicMeters) > sourceVolumeAllowance)
             throw new ArgumentException("Snapshot water-volume accounting does not match its cell depths.", nameof(sourceAlignment));
 
         var depth = new double[count];
-        var targetEta = bed.Min();
+        double? targetEta = null;
         string remapPath;
         if (bedUnchanged || uniformBedTranslation)
         {
             Array.Copy(sourceDepth, depth, count);
-            targetEta = source.FreeSurfaceElevationMeters[0] + bedDelta;
             remapPath = bedUnchanged ? "unchanged-bed-exact-state" : "uniform-bed-translation";
         }
         else if (sourceVolume == 0d)
@@ -216,15 +217,16 @@ public static class BathymetricShallowWaterRebase2D
         }
         else
         {
-            targetEta = SolveHydrostaticLevel(bed, sourceVolume / area, volumeToleranceCubicMeters, area);
+            var hydrostaticLevel = SolveHydrostaticLevel(bed, sourceVolume / area, volumeToleranceCubicMeters, area);
+            targetEta = hydrostaticLevel;
             for (var i = 0; i < count; i++)
-                depth[i] = Math.Max(0d, targetEta - bed[i]);
+                depth[i] = Math.Max(0d, hydrostaticLevel - bed[i]);
             remapPath = "spatial-bed-change-hydrostatic-equilibrium";
         }
 
         var targetVolume = Sum(depth) * area;
         var volumeResidual = targetVolume - sourceVolume;
-        var floatingAllowance = 64d * double.Epsilon *
+        var floatingAllowance = 64d * 2.2204460492503131e-16d *
             Math.Max(1d, Math.Max(Math.Abs(sourceVolume), Math.Abs(targetVolume)));
         if (!double.IsFinite(targetVolume) || Math.Abs(volumeResidual) > volumeToleranceCubicMeters + floatingAllowance)
             throw new ArithmeticException("Hydrostatic remap failed the declared water-volume residual tolerance.");
@@ -313,7 +315,7 @@ public static class BathymetricShallowWaterRebase2D
         var eta = low + ((high - low) * 0.5d);
         var finalVolume = SumDepthAtLevel(bed, eta) * cellArea;
         var finalAllowance = volumeToleranceCubicMeters +
-            (64d * double.Epsilon * Math.Max(1d, Math.Abs(targetVolume)));
+            (64d * 2.2204460492503131e-16d * Math.Max(1d, Math.Abs(targetVolume)));
         if (!double.IsFinite(eta) || !double.IsFinite(finalVolume) ||
             Math.Abs(finalVolume - targetVolume) > finalAllowance)
             throw new ArithmeticException("Hydrostatic water-level solve did not converge within the declared volume tolerance.");
