@@ -32,6 +32,8 @@ public sealed class BathymetricShallowWaterRebaseCandidate2D
         double sourceWaterVolumeCubicMetres,
         double targetWaterVolumeCubicMetres,
         double volumeResidualCubicMetres,
+        double volumeToleranceCubicMetres,
+        double momentumToleranceSquareMetersPerSecond,
         double discardedNegligibleMomentumMagnitudeSquareMetresPerSecond,
         string remapPath)
     {
@@ -53,6 +55,8 @@ public sealed class BathymetricShallowWaterRebaseCandidate2D
         SourceWaterVolumeCubicMeters = sourceWaterVolumeCubicMetres;
         TargetWaterVolumeCubicMeters = targetWaterVolumeCubicMetres;
         VolumeResidualCubicMeters = volumeResidualCubicMetres;
+        VolumeToleranceCubicMeters = volumeToleranceCubicMetres;
+        MomentumToleranceSquareMetersPerSecond = momentumToleranceSquareMetersPerSecond;
         DiscardedNegligibleMomentumMagnitudeSquareMetersPerSecond = discardedNegligibleMomentumMagnitudeSquareMetresPerSecond;
         RemapPath = remapPath;
     }
@@ -65,6 +69,16 @@ public sealed class BathymetricShallowWaterRebaseCandidate2D
     public TerrainHydrodynamicsGridAlignment2D SourceAlignment { get; }
     /// <summary>Uncommitted target terrain candidate to which the water state is aligned.</summary>
     public GeologicalTerrainCandidate2D TargetTerrainCandidate { get; }
+    /// <summary>Exact immutable source water snapshot retained by the source alignment.</summary>
+    public BathymetricShallowWaterSnapshot2D SourceWaterSnapshot => SourceAlignment.WaterSnapshot;
+    /// <summary>Source snapshot schema identity.</summary>
+    public string SourceSnapshotSchema => SourceAlignment.WaterSnapshot.Schema;
+    /// <summary>Explicit terrain-cell X offset for the basin mapping.</summary>
+    public int TerrainOffsetX => SourceAlignment.TerrainOffsetX;
+    /// <summary>Explicit terrain-cell Y offset for the basin mapping.</summary>
+    public int TerrainOffsetY => SourceAlignment.TerrainOffsetY;
+    /// <summary>Geological event that produced the target terrain candidate.</summary>
+    public GeologicalEventRecord TargetGeologicalEvent => TargetTerrainCandidate.GeologicalEvent;
     /// <summary>Source terrain revision identity.</summary>
     public string SourceTerrainRevisionId => SourceAlignment.TerrainRevision.RevisionId;
     /// <summary>Target terrain revision identity requested by the geological candidate.</summary>
@@ -83,6 +97,10 @@ public sealed class BathymetricShallowWaterRebaseCandidate2D
     public double TargetWaterVolumeCubicMeters { get; }
     /// <summary>Signed target-minus-source water-volume residual in cubic metres.</summary>
     public double VolumeResidualCubicMeters { get; }
+    /// <summary>Caller-declared maximum absolute water-volume residual in cubic metres.</summary>
+    public double VolumeToleranceCubicMeters { get; }
+    /// <summary>Caller-declared per-component negligible momentum threshold in square metres per second.</summary>
+    public double MomentumToleranceSquareMetersPerSecond { get; }
     /// <summary>Sum of magnitudes of momentum components discarded only within the declared negligible-momentum tolerance.</summary>
     public double DiscardedNegligibleMomentumMagnitudeSquareMetersPerSecond { get; }
     /// <summary>Target row-major bed elevations in metres.</summary>
@@ -259,6 +277,7 @@ public static class BathymetricShallowWaterRebase2D
         var candidate = new BathymetricShallowWaterRebaseCandidate2D(
             sourceAlignment, targetTerrainCandidate, bed, depth, momentumX, momentumY,
             velocityX, velocityY, targetEta, sourceVolume, targetVolume, volumeResidual,
+            volumeToleranceCubicMeters, momentumToleranceSquareMetersPerSecond,
             discardedMomentum, remapPath);
 
         // Run the exact target solver's state and CFL validation before returning a candidate.
