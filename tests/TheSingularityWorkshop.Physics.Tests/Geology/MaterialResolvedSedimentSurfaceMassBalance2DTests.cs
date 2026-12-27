@@ -77,7 +77,7 @@ public sealed class MaterialResolvedSedimentSurfaceMassBalance2DTests
 
         var result = MaterialResolvedSedimentSurfaceMassBalance2D.Evaluate(
             initial.Inventory, initial.Settled, final.Inventory, final.Settled,
-            2d, 0d, 1e-12);
+            1d, 0d, 1e-12);
 
         Assert.That(result.IsBalanced, Is.True);
         Assert.That(result.ResidualKilograms, Is.EqualTo(0d).Within(1e-12));
