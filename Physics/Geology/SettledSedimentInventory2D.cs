@@ -17,10 +17,12 @@ public readonly record struct SettledSedimentFraction2D(int CellIndex, string Ma
 /// </remarks>
 public sealed class SettledSedimentInventory2D
 {
+    /// <summary>Stable schema identity for the settled surface-sediment inventory.</summary>
     public const string SchemaId = "physics.geology.settled-sediment-inventory-2d.v1";
 
     private readonly IReadOnlyDictionary<(int CellIndex, string MaterialId), double> _massByCellAndMaterial;
 
+    /// <summary>Creates an immutable settled inventory bound to an exact terrain revision.</summary>
     public SettledSedimentInventory2D(
         GeologicalTerrainRevision2D terrainRevision,
         IReadOnlyDictionary<string, BedMaterialProperties2D> materials,
@@ -65,13 +67,20 @@ public sealed class SettledSedimentInventory2D
         _massByCellAndMaterial = new ReadOnlyDictionary<(int CellIndex, string MaterialId), double>(masses);
     }
 
+    /// <summary>Gets the stable inventory schema identity.</summary>
     public string Schema => SchemaId;
+    /// <summary>Gets the exact immutable terrain revision defining the grid.</summary>
     public GeologicalTerrainRevision2D TerrainRevision { get; }
+    /// <summary>Gets the number of cells along X.</summary>
     public int Width => TerrainRevision.Terrain.Width;
+    /// <summary>Gets the number of cells along Y.</summary>
     public int Height => TerrainRevision.Terrain.Height;
+    /// <summary>Gets the immutable material definitions referenced by settled fractions.</summary>
     public IReadOnlyDictionary<string, BedMaterialProperties2D> Materials { get; }
+    /// <summary>Gets immutable sparse per-cell, per-material settled masses in kilograms.</summary>
     public IReadOnlyList<SettledSedimentFraction2D> Fractions { get; }
 
+    /// <summary>Gets settled mass for a cell/material pair, or zero when the pair is absent.</summary>
     public double GetMassKilograms(int cellIndex, string materialId)
     {
         if (cellIndex < 0 || cellIndex >= checked(Width * Height))
@@ -99,10 +108,15 @@ public sealed class MaterialResolvedSedimentSettlingResult2D
         Transfers = Array.AsReadOnly(transfers.ToArray());
     }
 
+    /// <summary>Gets the updated bed-plus-suspended inventory.</summary>
     public MaterialResolvedSedimentInventory2D UpdatedInventory { get; }
+    /// <summary>Gets the updated material-resolved surface-deposit inventory.</summary>
     public SettledSedimentInventory2D UpdatedSettledInventory { get; }
+    /// <summary>Gets the exact immutable water observation used by the calculation.</summary>
     public BathymetricShallowWaterSnapshot2D WaterSnapshot { get; }
+    /// <summary>Gets the represented physical interval in seconds.</summary>
     public double DeltaTimeSeconds { get; }
+    /// <summary>Gets the immutable per-cell, per-material integrated settling transfers in kilograms.</summary>
     public IReadOnlyList<SettledSedimentFraction2D> Transfers { get; }
 }
 
@@ -115,10 +129,14 @@ public sealed class MaterialResolvedSedimentSettlingResult2D
 /// </remarks>
 public static class MaterialResolvedSedimentSettling2D
 {
+    /// <summary>Stable identity of this settling model.</summary>
     public const string ModelIdentity = "physics.geology.material-resolved-sediment-settling-2d";
+    /// <summary>Version of this settling model contract.</summary>
     public const string ModelVersion = "1.0.0";
+    /// <summary>Stable identity of the well-mixed-column settling algorithm.</summary>
     public const string AlgorithmIdentity = "well-mixed-column-kinematic-settling";
 
+    /// <summary>Advances one settling interval without mutating the input inventories or terrain.</summary>
     public static MaterialResolvedSedimentSettlingResult2D Advance(
         MaterialResolvedSedimentInventory2D initialInventory,
         SettledSedimentInventory2D initialSettledInventory,
@@ -184,9 +202,10 @@ public static class MaterialResolvedSedimentSettling2D
                 continue;
 
             // Compare against depth / time first so a very large settling distance safely means full capture.
-            var fractionSettled = velocity >= depth / deltaTimeSeconds
+            var depthPerSecond = depth / deltaTimeSeconds;
+            var fractionSettled = velocity >= depthPerSecond
                 ? 1d
-                : (velocity / (depth / deltaTimeSeconds));
+                : velocity / depthPerSecond;
             if (fractionSettled <= 0d)
                 continue;
 
