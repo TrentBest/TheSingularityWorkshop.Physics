@@ -157,6 +157,31 @@ public sealed class TerrainHydrodynamicsGridAlignment2DTests
         Assert.That(alignment.TerrainRevision, Is.SameAs(terrain));
     }
 
+
+    [Test]
+    public void Constructor_RejectsWaterSnapshotBoundToPreviousTerrainAfterDepositionCommit()
+    {
+        var source = CreateTerrain();
+        var sourceSnapshot = CreateSnapshot(source);
+        var store = new GeologicalTerrainRevisionStore2D(source);
+        var eventRecord = new GeologicalEventRecord(
+            "terrain-deposition-event", "geology.sediment.deposition",
+            new GeologicalTimeInterval(1_000_000d, 999_999d, 0d, 1d, 1),
+            source.RevisionId, "terrain.rev.2",
+            "physics.geology.test-deposition", "1.0",
+            "test.uniform-deposition", "1.0", "{\"thicknessMetres\":1}",
+            "Test terrain deposition");
+        var candidate = GeologicalTerrainCandidate2D.Create(
+            source, "terrain.rev.2", eventRecord,
+            terrain => terrain.ApplyRadialBrush(102d, 203d, 2d, 1d));
+
+        Assert.That(store.TryCommit(candidate, source.RevisionId, out var committed), Is.True);
+        Assert.That(committed.RevisionId, Is.EqualTo("terrain.rev.2"));
+        Assert.Throws<ArgumentException>(() => new TerrainHydrodynamicsGridAlignment2D(
+            committed, sourceSnapshot, 1, 1,
+            "rail-layout-local", "layout-datum", "up"));
+    }
+
     [Test]
     public void Constructor_RejectsInvalidBedElevationTolerance()
     {
