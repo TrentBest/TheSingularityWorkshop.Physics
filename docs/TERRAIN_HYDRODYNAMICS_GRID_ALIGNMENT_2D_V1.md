@@ -24,10 +24,10 @@ It proves dimensions/spacing, declared frame and datum identity, in-bounds integ
 
 V1 does not support rotated or reflected grids, different projections, regridding, interpolation, non-integer offsets, vertical datum transformations, or different cell resolutions. Such mappings require a separate explicit transform/resampling contract; they must not be approximated by silently accepting near-equal spacing.
 
-The alignment binds one immutable water snapshot. After the shallow-water model advances or receives rainfall, capture a new snapshot and construct a new alignment object. No live mutable solver state is retained.
+The alignment binds one immutable water snapshot to one exact terrain revision. After the shallow-water model advances or receives rainfall, capture a new snapshot and construct a new alignment object. A committed terrain revision also invalidates an older alignment unless its bed samples still agree with the new terrain within the declared tolerance; a pre-deposition water snapshot must not be relabelled as aligned to a changed bed. The V1 fixed-bed solver has no moving-bed rebase operation, so this rejection is intentional: bed evolution and water-state remapping require a separate, validated coupling contract. No live mutable solver state is retained.
 
 ## Validation
 
-Tests cover exact terrain/snapshot binding, offset mapping, out-of-grid queries, coordinate-frame mismatch, vertical-datum mismatch, positive-vertical mismatch, non-metre terrain, spacing mismatch, out-of-bounds basin placement, bed-elevation mismatch, tolerance acceptance, and invalid tolerance.
+Tests cover exact terrain/snapshot binding, offset mapping, out-of-grid queries, coordinate-frame mismatch, vertical-datum mismatch, positive-vertical mismatch, non-metre terrain, spacing mismatch, out-of-bounds basin placement, bed-elevation mismatch, tolerance acceptance, invalid tolerance, and rejection of a water snapshot after its source terrain revision has been advanced.
 
 This contract is not a sediment solver and does not change the fixed-bed shallow-water model. It is the explicit spatial bridge required before the next hydraulic bed-shear and sediment-coupling work.
