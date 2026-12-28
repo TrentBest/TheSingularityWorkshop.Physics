@@ -114,6 +114,8 @@ public sealed class SettledSedimentIncrementalDepositionResult2D
         var candidate = Deposition.Candidate;
         if (!string.Equals(committedRevision.ParentRevisionId, candidate.SourceRevision.RevisionId, StringComparison.Ordinal) ||
             !string.Equals(committedRevision.RevisionId, candidate.ResultRevisionId, StringComparison.Ordinal) ||
+            !ReferenceEquals(committedRevision.Terrain, candidate.Terrain) ||
+            !ReferenceEquals(committedRevision.AppliedEvent, candidate.GeologicalEvent) ||
             !string.Equals(committedRevision.AppliedEvent?.EventTypeId, SettledSedimentTerrainDeposition2D.EventTypeIdentity, StringComparison.Ordinal) ||
             !string.Equals(committedRevision.AppliedEvent?.SourceRevisionId, candidate.SourceRevision.RevisionId, StringComparison.Ordinal) ||
             !string.Equals(committedRevision.AppliedEvent?.ResultRevisionId, candidate.ResultRevisionId, StringComparison.Ordinal))
