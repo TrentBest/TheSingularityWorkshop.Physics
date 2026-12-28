@@ -51,17 +51,16 @@ public sealed record WheelRailProfilePlacement
         var vertical = (point.VerticalMetres * cosine) - (point.LateralMetres * sine);
         var lateral = (point.VerticalMetres * sine) + (point.LateralMetres * cosine);
 
-        var transformed = new Vector3d(
-            LongitudinalOffsetMetres,
-            VerticalOffsetMetres + vertical,
-            LateralOffsetMetres + lateral);
-        if (!double.IsFinite(transformed.X) ||
-            !double.IsFinite(transformed.Y) ||
-            !double.IsFinite(transformed.Z))
+        var transformedX = LongitudinalOffsetMetres;
+        var transformedY = VerticalOffsetMetres + vertical;
+        var transformedZ = LateralOffsetMetres + lateral;
+        if (!double.IsFinite(transformedX) ||
+            !double.IsFinite(transformedY) ||
+            !double.IsFinite(transformedZ))
             throw new InvalidOperationException(
                 "The placed profile point cannot be represented by finite track-local coordinates.");
 
-        return transformed;
+        return new Vector3d(transformedX, transformedY, transformedZ);
     }
 
     /// <summary>Transforms one profile point through the placement and sampled track frame into world metres.</summary>
