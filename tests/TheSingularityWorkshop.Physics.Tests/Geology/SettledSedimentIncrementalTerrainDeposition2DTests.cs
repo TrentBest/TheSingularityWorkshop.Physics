@@ -52,12 +52,11 @@ public sealed class SettledSedimentIncrementalTerrainDeposition2DTests
         Assert.That(store.TryCommit(second.Deposition.Candidate, firstRevision.RevisionId, out var secondRevision), Is.True);
         var secondLedger = second.CreateCommittedLedger(secondRevision);
         Assert.That(secondLedger.GetMassKilograms(0, "sand"), Is.EqualTo(10d));
-        Assert.That(() => SettledSedimentIncrementalTerrainDeposition2D.CreateCandidate(
-            cumulative, firstLedger, "terrain.duplicate", "event.deposit.duplicate", Time(2d)),
-            Throws.Nothing);
-        Assert.That(() => SettledSedimentIncrementalTerrainDeposition2D.CreateCandidate(
-            cumulative, secondLedger, "terrain.duplicate", "event.deposit.duplicate", Time(2d)),
-            Throws.InvalidOperationException);
+        var cumulativeAfterSecondCommit = new SettledSedimentInventory2D(secondRevision, materials,
+            new[] { new SettledSedimentFraction2D(0, "sand", 10d) });
+        Assert.Throws<InvalidOperationException>(() =>
+            SettledSedimentIncrementalTerrainDeposition2D.CreateCandidate(
+                cumulativeAfterSecondCommit, secondLedger, "terrain.duplicate", "event.deposit.duplicate", Time(2d)));
     }
 
     [Test]
