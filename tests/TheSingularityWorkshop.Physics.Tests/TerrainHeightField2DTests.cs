@@ -76,6 +76,30 @@ public sealed class TerrainHeightField2DTests
     }
 
     [Test]
+    public void HorizontalAndVerticalUnitsCanBeDeclaredIndependently()
+    {
+        var terrain = TerrainHeightField2D.CreatePlane(
+            width: 2,
+            height: 2,
+            cellWidth: 10d,
+            cellHeight: 10d,
+            originX: 727000d,
+            originY: 4352000d,
+            coordinateFrameId: "EPSG:26910",
+            verticalDatum: "UNVERIFIED:USGS-3DEP-IMAGE-SERVICE",
+            linearUnit: "metre",
+            positiveVerticalDirection: "unverified-up",
+            baseElevation: 1000d,
+            slopeX: 0d,
+            slopeY: 0d,
+            verticalUnit: "unknown");
+
+        Assert.That(terrain.LinearUnit, Is.EqualTo("metre"));
+        Assert.That(terrain.VerticalUnit, Is.EqualTo("unknown"));
+        Assert.That(terrain.ApplyRadialBrush(727000d, 4352000d, 1d, 2d).VerticalUnit, Is.EqualTo("unknown"));
+    }
+
+    [Test]
     public void Constructor_RejectsNonFiniteSamplesAndWrongSampleCount()
     {
         Assert.Throws<ArgumentException>(() => new TerrainHeightField2D(2, 2, 1d, 1d, 0d, 0d,
