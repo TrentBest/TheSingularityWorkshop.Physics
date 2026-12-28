@@ -144,6 +144,17 @@ public sealed class WheelRailProfileContactQueryTests
     }
 
     [Test]
+    public void Evaluate_RejectsPlacedSegmentsWhoseSquaredLengthUnderflows()
+    {
+        var wheel = Profile(WheelRailProfileKind.Wheel,
+            new(0d, 0d), new(1e-200d, 0d));
+        var rail = Profile(WheelRailProfileKind.Rail,
+            new(0d, 1d), new(1e-200d, 1d));
+
+        Assert.Throws<InvalidOperationException>(() => Evaluate(wheel, rail));
+    }
+
+    [Test]
     public void Evaluate_RejectsWrongProfileKindsAndInvalidTolerance()
     {
         var wheel = Profile(WheelRailProfileKind.Wheel, new(0d, 0d), new(1d, 0d));
