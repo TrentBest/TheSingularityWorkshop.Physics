@@ -62,3 +62,27 @@ The route overlay must be clipped to the heightfield's cell-centre sample domain
 - Y: 4352271.245942787 to 4357994.456592786 m.
 
 The FSM_REST workflow now produces a four-edge, 78-vertex Donner route trace in EPSG:26910 clipped to exactly that domain. Physics tests exercise the generic draper; the Experiences integration will next pass the real route segment and this fixture through the browser-hosted runtime.
+
+
+## Full-resolution Float32 source contract
+
+The bounded USGS acquisition is now durable in FSM_REST `development`:
+- original raster: `data/terrain/donner-summit-3dep-dem.tif`;
+- source response/provenance: `data/terrain/donner-summit-terrain-evidence.json`;
+- Physics-ready v2 sample: `data/terrain/donner-summit-heightfield.v2.json`.
+
+The acquisition workflow is [FSM_REST run 52237580978](https://github.com/TrentBest/TheSingularityWorkshop.FSM_REST/actions/runs/52237580978). It verifies the original TIFF digest, validates EPSG:26910 and Float32 samples, rejects nodata/non-finite values, converts the raster's north-to-south row order to Physics' south-to-north convention, and writes a zlib-compressed Float32 payload. The raster has 512×550 samples and approximately 10.4248 m horizontal pixel spacing.
+
+The v2 grid intentionally keeps horizontal and vertical metadata separate:
+- `linearUnit=metre` for EPSG:26910 horizontal coordinates;
+- `verticalUnit=unknown`;
+- `verticalDatum=UNVERIFIED:USGS-3DEP-IMAGE-SERVICE-vertical-datum-not-declared`;
+- `positiveVerticalDirection=unverified-up`.
+
+The GeoTIFF does not declare vertical unit or datum. Do not infer NAVD88, metres vertically, or an authoritative rail elevation profile from the service product. The original TIFF SHA-256 is `c79611e80b293952a3667f0bab32fb19c82439cad029453462e940af533d07a6`.
+
+## Independent horizontal and vertical units
+
+`TerrainHeightField2D` now exposes `LinearUnit` for the horizontal coordinate frame and `VerticalUnit` for elevation values. The constructor and plane/ramp/bowl factories accept an optional vertical unit; omission preserves the prior behavior by defaulting vertical unit to `LinearUnit`. Terrain edits preserve both units. `TerrainDrapedPolyline` carries both units through route sampling.
+
+This change allows the actual 3DEP grid to be sampled without falsely asserting that its elevation values are metres. The existing 64×64 fixture remains compatible and retains its legacy declared unit; the full-resolution v2 source is the current Model Railway browser input.
