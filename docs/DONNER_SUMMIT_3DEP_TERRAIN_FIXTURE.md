@@ -86,3 +86,6 @@ The GeoTIFF does not declare vertical unit or datum. Do not infer NAVD88, metres
 `TerrainHeightField2D` now exposes `LinearUnit` for the horizontal coordinate frame and `VerticalUnit` for elevation values. The constructor and plane/ramp/bowl factories accept an optional vertical unit; omission preserves the prior behavior by defaulting vertical unit to `LinearUnit`. Terrain edits preserve both units. `TerrainDrapedPolyline` carries both units through route sampling.
 
 This change allows the actual 3DEP grid to be sampled without falsely asserting that its elevation values are metres. The existing 64×64 fixture remains compatible and retains its legacy declared unit; the full-resolution v2 source is the current Model Railway browser input.
+
+
+When horizontal and vertical units differ, `GetSurfaceNormal(x, y)` now fails closed. Callers must supply an explicit `verticalToHorizontalUnitScale` to the overload before calculating a physically meaningful normal. The unknown-unit Donner v2 raster therefore cannot silently generate metre-scaled slopes or normals.
