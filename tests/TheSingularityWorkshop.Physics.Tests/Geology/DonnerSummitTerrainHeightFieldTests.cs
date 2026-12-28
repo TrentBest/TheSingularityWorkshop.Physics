@@ -78,6 +78,11 @@ public sealed class DonnerSummitTerrainHeightFieldTests
                 Assert.That(field.PositiveVerticalDirection, Is.EqualTo("up"));
                 Assert.That(field.CellWidth, Is.EqualTo(84.55664388786084).Within(1e-9));
                 Assert.That(field.CellHeight, Is.EqualTo(90.84461349204713).Within(1e-9));
+                var sampleBounds = grid.GetProperty("sampleBounds");
+                Assert.That(sampleBounds.GetProperty("minX").GetDouble(), Is.EqualTo(field.OriginX).Within(1e-9));
+                Assert.That(sampleBounds.GetProperty("minY").GetDouble(), Is.EqualTo(field.OriginY).Within(1e-9));
+                Assert.That(sampleBounds.GetProperty("maxX").GetDouble(), Is.EqualTo(field.OriginX + (field.Width - 1) * field.CellWidth).Within(1e-9));
+                Assert.That(sampleBounds.GetProperty("maxY").GetDouble(), Is.EqualTo(field.OriginY + (field.Height - 1) * field.CellHeight).Within(1e-9));
             });
         }
     }
