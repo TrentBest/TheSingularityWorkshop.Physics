@@ -165,15 +165,31 @@ public sealed class TerrainHeightField2D
         return double.IsFinite(elevation);
     }
 
-    /// <summary>Returns the upward-facing unit normal using one-sided boundary and centred interior differences.</summary>
+    /// <summary>Returns the upward-facing unit normal when horizontal and vertical units match.</summary>
     public Vector3d GetSurfaceNormal(int x, int y)
     {
+        if (!string.Equals(LinearUnit, VerticalUnit, StringComparison.Ordinal))
+            throw new InvalidOperationException(
+                "Terrain surface normals require matching horizontal/vertical units or an explicit vertical-to-horizontal unit scale.");
+        return GetSurfaceNormal(x, y, 1d);
+    }
+
+    /// <summary>
+    /// Returns the upward-facing unit normal using an explicit vertical-to-horizontal unit scale.
+    /// </summary>
+    /// <param name="x">Sample column.</param>
+    /// <param name="y">Sample row.</param>
+    /// <param name="verticalToHorizontalUnitScale">Multiplier converting one vertical unit into horizontal coordinate units.</param>
+    public Vector3d GetSurfaceNormal(int x, int y, double verticalToHorizontalUnitScale)
+    {
         _ = GetIndex(x, y);
+        if (!double.IsFinite(verticalToHorizontalUnitScale) || verticalToHorizontalUnitScale <= 0d)
+            throw new ArgumentOutOfRangeException(nameof(verticalToHorizontalUnitScale));
         var left = x == 0 ? x : x - 1; var right = x == Width - 1 ? x : x + 1;
         var down = y == 0 ? y : y - 1; var up = y == Height - 1 ? y : y + 1;
-        var dx = (_elevations[y * Width + right] - _elevations[y * Width + left]) /
+        var dx = ((_elevations[y * Width + right] - _elevations[y * Width + left]) * verticalToHorizontalUnitScale) /
                  ((right - left) * CellWidth);
-        var dy = (_elevations[up * Width + x] - _elevations[down * Width + x]) /
+        var dy = ((_elevations[up * Width + x] - _elevations[down * Width + x]) * verticalToHorizontalUnitScale) /
                  ((up - down) * CellHeight);
         var length = Math.Sqrt((dx * dx) + (dy * dy) + 1d);
         return new Vector3d(-dx / length, -dy / length, 1d / length);
