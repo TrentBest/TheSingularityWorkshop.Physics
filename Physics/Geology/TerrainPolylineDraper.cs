@@ -48,6 +48,7 @@ public static class TerrainPolylineDraper
     /// <param name="coordinateFrameId">Explicit coordinate-frame identity supplied by the route source.</param>
     /// <param name="surfaceOffset">Optional display offset along the height field's positive vertical direction.</param>
     /// <param name="requireVerifiedVerticalDatum">When true, rejects fields whose datum is explicitly unverified.</param>
+    /// <param name="maximumHorizontalStep">Optional maximum distance between sampled vertices; zero preserves the source vertices.</param>
     public static TerrainDrapedPolyline Drape(
         TerrainHeightField2D heightField,
         IReadOnlyList<TerrainPolylineVertex2D> routeVertices,
@@ -144,7 +145,12 @@ public static class TerrainPolylineDraper
             var length = Math.Sqrt((dx * dx) + (dy * dy));
             if (!double.IsFinite(length))
                 throw new ArithmeticException($"Route segment {index - 1} has a non-finite horizontal length.");
-            var subdivisions = Math.Max(1, (int)Math.Ceiling(length / maximumHorizontalStep));
+            var requiredSubdivisions = Math.Ceiling(length / maximumHorizontalStep);
+            if (!double.IsFinite(requiredSubdivisions) || requiredSubdivisions > maximumGeneratedVertices)
+                throw new ArgumentOutOfRangeException(
+                    nameof(maximumHorizontalStep),
+                    $"Densification would exceed {maximumGeneratedVertices} vertices.");
+            var subdivisions = Math.Max(1, (int)requiredSubdivisions);
             if ((long)result.Count + subdivisions > maximumGeneratedVertices)
                 throw new ArgumentOutOfRangeException(
                     nameof(maximumHorizontalStep),
