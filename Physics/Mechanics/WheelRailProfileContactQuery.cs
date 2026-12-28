@@ -169,6 +169,10 @@ public static class WheelRailProfileContactQuery
         var dx = b.X - a.X;
         var dy = b.Y - a.Y;
         var lengthSquared = (dx * dx) + (dy * dy);
+        if (!double.IsFinite(lengthSquared) || lengthSquared <= 0d)
+            throw new InvalidOperationException(
+                "A placed profile segment has a length that cannot be represented by the contact query's squared-distance arithmetic.");
+
         var t = Math.Clamp((((p.X - a.X) * dx) + ((p.Y - a.Y) * dy)) / lengthSquared, 0d, 1d);
         var q = new Point(a.X + (t * dx), a.Y + (t * dy));
         return pointIsWheel
