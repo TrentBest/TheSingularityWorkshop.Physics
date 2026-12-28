@@ -144,6 +144,20 @@ public sealed class WheelRailProfileContactQueryTests
     }
 
     [Test]
+    public void Evaluate_RejectsPlacementTransformThatOverflowsTrackLocalCoordinates()
+    {
+        var wheel = Profile(WheelRailProfileKind.Wheel,
+            new(double.MaxValue, 0d), new(double.MaxValue / 2d, 0d));
+        var rail = Profile(WheelRailProfileKind.Rail,
+            new(0d, 1d), new(1d, 1d));
+
+        Assert.Throws<InvalidOperationException>(() =>
+            WheelRailProfileContactQuery.Evaluate(
+                wheel, new WheelRailProfilePlacement(0d, double.MaxValue, 0d, 0d),
+                rail, new WheelRailProfilePlacement(0d, 0d, 0d, 0d), 1e-9d));
+    }
+
+    [Test]
     public void Evaluate_RejectsPlacedSegmentsWhoseSquaredLengthUnderflows()
     {
         var wheel = Profile(WheelRailProfileKind.Wheel,
