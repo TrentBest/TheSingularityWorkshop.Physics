@@ -19,7 +19,7 @@ public sealed class SettledSedimentDepositionLedger2D
     {
         TerrainRevision = terrainRevision;
         Materials = new System.Collections.ObjectModel.ReadOnlyDictionary<string, BedMaterialProperties2D>(
-            new Dictionary<string, BedMaterialProperties2D>(materials, StringComparer.Ordinal));
+            materials.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal));
         var masses = new Dictionary<(int CellIndex, string MaterialId), double>();
         var cellCount = checked(terrainRevision.Terrain.Width * terrainRevision.Terrain.Height);
         foreach (var fraction in fractions)
