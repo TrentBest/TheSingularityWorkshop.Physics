@@ -54,9 +54,9 @@ public static class MaterialResolvedSedimentDepositionRebase2D
         if (!ReferenceEquals(sourceRevision, sourceSettledInventory.TerrainRevision))
             throw new ArgumentException("Bed, suspended, and settled state must share the exact source terrain revision.", nameof(sourceSettledInventory));
         if (!string.Equals(committedRevision.ParentRevisionId, sourceRevision.RevisionId, StringComparison.Ordinal) ||
-            !string.Equals(committedRevision.GeologicalEvent.EventTypeId, SettledSedimentTerrainDeposition2D.EventTypeIdentity, StringComparison.Ordinal) ||
-            !string.Equals(committedRevision.GeologicalEvent.SourceRevisionId, sourceRevision.RevisionId, StringComparison.Ordinal) ||
-            !string.Equals(committedRevision.GeologicalEvent.ResultRevisionId, committedRevision.RevisionId, StringComparison.Ordinal))
+            !string.Equals(committedRevision.AppliedEvent?.EventTypeId, SettledSedimentTerrainDeposition2D.EventTypeIdentity, StringComparison.Ordinal) ||
+            !string.Equals(committedRevision.AppliedEvent?.SourceRevisionId, sourceRevision.RevisionId, StringComparison.Ordinal) ||
+            !string.Equals(committedRevision.AppliedEvent?.ResultRevisionId, committedRevision.RevisionId, StringComparison.Ordinal))
             throw new ArgumentException("The target revision must be the committed child produced by settled-sediment terrain deposition from the exact source revision.", nameof(committedRevision));
 
         EnsureSameGrid(sourceRevision.Terrain, committedRevision.Terrain);
