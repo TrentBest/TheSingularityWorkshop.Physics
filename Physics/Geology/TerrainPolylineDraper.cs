@@ -30,6 +30,8 @@ public sealed record TerrainDrapedPolyline(
     string LinearUnit,
     string PositiveVerticalDirection,
     double SurfaceOffset,
+    int SourceVertexCount,
+    double MaximumHorizontalStep,
     double HorizontalLength,
     double MinimumTerrainElevation,
     double MaximumTerrainElevation,
@@ -51,7 +53,8 @@ public static class TerrainPolylineDraper
         IReadOnlyList<TerrainPolylineVertex2D> routeVertices,
         string coordinateFrameId,
         double surfaceOffset = 0d,
-        bool requireVerifiedVerticalDatum = false)
+        bool requireVerifiedVerticalDatum = false,
+        double maximumHorizontalStep = 0d)
     {
         ArgumentNullException.ThrowIfNull(heightField);
         ArgumentNullException.ThrowIfNull(routeVertices);
@@ -65,6 +68,8 @@ public static class TerrainPolylineDraper
                 nameof(coordinateFrameId));
         if (!double.IsFinite(surfaceOffset))
             throw new ArgumentOutOfRangeException(nameof(surfaceOffset));
+        if (!double.IsFinite(maximumHorizontalStep) || maximumHorizontalStep < 0d)
+            throw new ArgumentOutOfRangeException(nameof(maximumHorizontalStep));
 
         var verticalDatumVerified =
             !heightField.VerticalDatum.StartsWith("UNVERIFIED:", StringComparison.OrdinalIgnoreCase)
@@ -73,18 +78,21 @@ public static class TerrainPolylineDraper
             throw new InvalidOperationException(
                 $"Terrain vertical datum '{heightField.VerticalDatum}' is not verified.");
 
-        var vertices = new TerrainDrapedPolylineVertex[routeVertices.Count];
+        var sampleVertices = maximumHorizontalStep > 0d
+            ? Densify(routeVertices, maximumHorizontalStep)
+            : routeVertices;
+        var vertices = new TerrainDrapedPolylineVertex[sampleVertices.Count];
         var horizontalMeasure = 0d;
         var minimumElevation = double.PositiveInfinity;
         var maximumElevation = double.NegativeInfinity;
-        for (var index = 0; index < routeVertices.Count; index++)
+        for (var index = 0; index < sampleVertices.Count; index++)
         {
-            var point = routeVertices[index];
+            var point = sampleVertices[index];
             if (!double.IsFinite(point.X) || !double.IsFinite(point.Y))
                 throw new ArgumentException($"Route vertex {index} contains a non-finite coordinate.", nameof(routeVertices));
             if (index > 0)
             {
-                var previous = routeVertices[index - 1];
+                var previous = sampleVertices[index - 1];
                 var dx = point.X - previous.X;
                 var dy = point.Y - previous.Y;
                 horizontalMeasure += Math.Sqrt((dx * dx) + (dy * dy));
@@ -113,9 +121,43 @@ public static class TerrainPolylineDraper
             heightField.LinearUnit,
             heightField.PositiveVerticalDirection,
             surfaceOffset,
+            routeVertices.Count,
+            maximumHorizontalStep,
             horizontalMeasure,
             minimumElevation,
             maximumElevation,
             Array.AsReadOnly(vertices));
     }
+    private static IReadOnlyList<TerrainPolylineVertex2D> Densify(
+        IReadOnlyList<TerrainPolylineVertex2D> source,
+        double maximumHorizontalStep)
+    {
+        const int maximumGeneratedVertices = 1_000_000;
+        var result = new List<TerrainPolylineVertex2D>(source.Count);
+        result.Add(source[0]);
+        for (var index = 1; index < source.Count; index++)
+        {
+            var start = source[index - 1];
+            var end = source[index];
+            var dx = end.X - start.X;
+            var dy = end.Y - start.Y;
+            var length = Math.Sqrt((dx * dx) + (dy * dy));
+            if (!double.IsFinite(length))
+                throw new ArithmeticException($"Route segment {index - 1} has a non-finite horizontal length.");
+            var subdivisions = Math.Max(1, (int)Math.Ceiling(length / maximumHorizontalStep));
+            if ((long)result.Count + subdivisions > maximumGeneratedVertices)
+                throw new ArgumentOutOfRangeException(
+                    nameof(maximumHorizontalStep),
+                    $"Densification would exceed {maximumGeneratedVertices} vertices.");
+            for (var step = 1; step <= subdivisions; step++)
+            {
+                var fraction = step / (double)subdivisions;
+                result.Add(new TerrainPolylineVertex2D(
+                    start.X + (dx * fraction),
+                    start.Y + (dy * fraction)));
+            }
+        }
+        return result;
+    }
+
 }
