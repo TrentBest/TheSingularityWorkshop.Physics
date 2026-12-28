@@ -19,7 +19,8 @@ public sealed class TerrainHeightField2D
     public TerrainHeightField2D(
         int width, int height, double cellWidth, double cellHeight,
         double originX, double originY, string coordinateFrameId, string verticalDatum,
-        string linearUnit, string positiveVerticalDirection, IReadOnlyList<double> elevations)
+        string linearUnit, string positiveVerticalDirection, IReadOnlyList<double> elevations,
+        string? verticalUnit = null)
     {
         if (width < 2) throw new ArgumentOutOfRangeException(nameof(width), "At least two samples are required on X.");
         if (height < 2) throw new ArgumentOutOfRangeException(nameof(height), "At least two samples are required on Y.");
@@ -30,6 +31,7 @@ public sealed class TerrainHeightField2D
         RequireText(coordinateFrameId, nameof(coordinateFrameId));
         RequireText(verticalDatum, nameof(verticalDatum));
         RequireText(linearUnit, nameof(linearUnit));
+        RequireText(verticalUnit ?? linearUnit, nameof(verticalUnit));
         RequireText(positiveVerticalDirection, nameof(positiveVerticalDirection));
         ArgumentNullException.ThrowIfNull(elevations);
         if (elevations.Count != checked(width * height))
@@ -38,6 +40,7 @@ public sealed class TerrainHeightField2D
         Width = width; Height = height; CellWidth = cellWidth; CellHeight = cellHeight;
         OriginX = originX; OriginY = originY; CoordinateFrameId = coordinateFrameId;
         VerticalDatum = verticalDatum; LinearUnit = linearUnit;
+        VerticalUnit = verticalUnit ?? linearUnit;
         PositiveVerticalDirection = positiveVerticalDirection;
         _elevations = new double[elevations.Count];
         for (var i = 0; i < elevations.Count; i++)
@@ -68,8 +71,10 @@ public sealed class TerrainHeightField2D
     public string CoordinateFrameId { get; }
     /// <summary>Caller-defined elevation reference.</summary>
     public string VerticalDatum { get; }
-    /// <summary>Caller-defined linear unit used by horizontal and vertical values.</summary>
+    /// <summary>Caller-defined horizontal coordinate unit; retained as LinearUnit for compatibility.</summary>
     public string LinearUnit { get; }
+    /// <summary>Caller-defined vertical elevation unit, independent of the horizontal coordinate unit.</summary>
+    public string VerticalUnit { get; }
     /// <summary>Direction represented by increasing elevation.</summary>
     public string PositiveVerticalDirection { get; }
     /// <summary>Returns a defensive copy of the row-major elevations.</summary>
@@ -81,7 +86,7 @@ public sealed class TerrainHeightField2D
     public static TerrainHeightField2D CreatePlane(
         int width, int height, double cellWidth, double cellHeight, double originX, double originY,
         string coordinateFrameId, string verticalDatum, string linearUnit, string positiveVerticalDirection,
-        double baseElevation, double slopeX, double slopeY)
+        double baseElevation, double slopeX, double slopeY, string? verticalUnit = null)
     {
         RequireFinite(baseElevation, nameof(baseElevation));
         RequireFinite(slopeX, nameof(slopeX));
@@ -95,14 +100,14 @@ public sealed class TerrainHeightField2D
             values[y * width + x] = value;
         }
         return new(width, height, cellWidth, cellHeight, originX, originY,
-            coordinateFrameId, verticalDatum, linearUnit, positiveVerticalDirection, values);
+            coordinateFrameId, verticalDatum, linearUnit, positiveVerticalDirection, values, verticalUnit);
     }
 
     /// <summary>Creates a linear X-axis ramp between two elevations across the sampled width.</summary>
     public static TerrainHeightField2D CreateRamp(
         int width, int height, double cellWidth, double cellHeight, double originX, double originY,
         string coordinateFrameId, string verticalDatum, string linearUnit, string positiveVerticalDirection,
-        double startElevation, double endElevation)
+        double startElevation, double endElevation, string? verticalUnit = null)
     {
         RequireFinite(startElevation, nameof(startElevation));
         RequireFinite(endElevation, nameof(endElevation));
@@ -110,14 +115,15 @@ public sealed class TerrainHeightField2D
         var slope = (endElevation - startElevation) / ((width - 1) * cellWidth);
         return CreatePlane(width, height, cellWidth, cellHeight, originX, originY,
             coordinateFrameId, verticalDatum, linearUnit, positiveVerticalDirection,
-            startElevation, slope, 0d);
+            startElevation, slope, 0d, verticalUnit);
     }
 
     /// <summary>Creates a parabolic bowl with zero depth at radius and maximum depth at its centre.</summary>
     public static TerrainHeightField2D CreateBowl(
         int width, int height, double cellWidth, double cellHeight, double originX, double originY,
         string coordinateFrameId, string verticalDatum, string linearUnit, string positiveVerticalDirection,
-        double rimElevation, double depth, double centerX, double centerY, double radius)
+        double rimElevation, double depth, double centerX, double centerY, double radius,
+        string? verticalUnit = null)
     {
         RequireFinite(rimElevation, nameof(rimElevation));
         RequireFinite(depth, nameof(depth));
@@ -138,7 +144,7 @@ public sealed class TerrainHeightField2D
                 throw new ArithmeticException("Bowl generation produced a non-finite elevation.");
         }
         return new(width, height, cellWidth, cellHeight, originX, originY,
-            coordinateFrameId, verticalDatum, linearUnit, positiveVerticalDirection, values);
+            coordinateFrameId, verticalDatum, linearUnit, positiveVerticalDirection, values, verticalUnit);
     }
 
     /// <summary>Attempts bilinear elevation sampling in world coordinates; returns false outside the grid.</summary>
@@ -248,7 +254,7 @@ public sealed class TerrainHeightField2D
 
         var result = new TerrainHeightField2D(
             Width, Height, CellWidth, CellHeight, OriginX, OriginY,
-            CoordinateFrameId, VerticalDatum, LinearUnit, PositiveVerticalDirection, next);
+            CoordinateFrameId, VerticalDatum, LinearUnit, PositiveVerticalDirection, next, VerticalUnit);
         TerrainChangedRegion2D? changedRegion = changedSampleCount == 0
             ? null
             : new TerrainChangedRegion2D(minX, minY, maxX, maxY);
