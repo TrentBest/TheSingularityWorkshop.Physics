@@ -278,3 +278,6 @@ The Physics Observatory includes a selectable Material Evidence Instrument backe
 
 
 **Material-resolved sediment deposition rebase:** [V1 contract](docs/MATERIAL_RESOLVED_SEDIMENT_DEPOSITION_REBASE_2D_V1.md) rebinds bed, suspended, and settled material inventories to the exact committed terrain-deposition revision without changing mass, substrate volumes, material identities, or evidence references. Settled surface mass remains separate from the one-material-per-cell substrate inventory so it is counted exactly once. The caller still owns coordinated publication of terrain and sediment state; the terrain revision store is not a multi-state transaction coordinator.
+
+
+**Incremental settled-sediment deposition:** [V1 watermark contract](docs/SETTLED_SEDIMENT_INCREMENTAL_TERRAIN_DEPOSITION_2D_V1.md) tracks cumulative per-cell/per-material mass already represented by terrain geometry. New terrain candidates add only positive mass deltas, and the watermark advances only after the exact candidate is committed, preventing repeated terrain elevation increments while preserving the settled surface mass ledger.
