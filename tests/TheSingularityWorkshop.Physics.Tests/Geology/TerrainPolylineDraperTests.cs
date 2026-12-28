@@ -63,6 +63,34 @@ public sealed class TerrainPolylineDraperTests
     }
 
     [Test]
+    public void DrapedTracePreservesIndependentVerticalUnit()
+    {
+        var field = TerrainHeightField2D.CreatePlane(
+            width: 3,
+            height: 3,
+            cellWidth: 10d,
+            cellHeight: 10d,
+            originX: 0d,
+            originY: 0d,
+            coordinateFrameId: "EPSG:26910",
+            verticalDatum: "UNVERIFIED:USGS-3DEP-IMAGE-SERVICE",
+            linearUnit: "metre",
+            positiveVerticalDirection: "unverified-up",
+            baseElevation: 1000d,
+            slopeX: 0d,
+            slopeY: 0d,
+            verticalUnit: "unknown");
+        TerrainPolylineVertex2D[] route = [new(0d, 0d), new(20d, 20d)];
+
+        var draped = TerrainPolylineDraper.Drape(field, route, "EPSG:26910");
+
+        Assert.That(draped.LinearUnit, Is.EqualTo("metre"));
+        Assert.That(draped.VerticalUnit, Is.EqualTo("unknown"));
+        Assert.That(draped.VerticalDatum, Does.StartWith("UNVERIFIED:"));
+        Assert.That(draped.IsVerticalDatumVerified, Is.False);
+    }
+
+    [Test]
     public void RequiresMatchingHorizontalCoordinateFrame()
     {
         var field = CreateHeightField();
