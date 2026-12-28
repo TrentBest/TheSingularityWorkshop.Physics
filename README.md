@@ -35,6 +35,8 @@
 
 **Terrain and geological query evidence:** [2D terrain elevation queries](docs/TERRAIN_ELEVATION_QUERY_EVIDENCE_2D.md) and [3D revision-bound material/provenance queries](docs/GEOLOGICAL_VOXEL_QUERY_EVIDENCE_3D.md) expose exact-revision observations with explicit unsupported/invalid outcomes; neither treats missing sparse samples as empty space or material IDs as physical properties.
 
+**Real-world terrain evidence:** [Donner Summit 3DEP fixture](docs/DONNER_SUMMIT_3DEP_TERRAIN_FIXTURE.md) records the first source-backed USGS elevation grid normalized into the existing Physics `TerrainHeightField2D` contract, with EPSG:26910 and explicit unresolved vertical-datum status.
+
 **Terrain evolution foundation:** [evidence-backed bed-material properties v1](docs/BED_MATERIAL_PROPERTIES_2D_V1.md) preserves unknown density, porosity, grain-size, critical-shear, erodibility, and settling parameters as unknown; every supplied value carries explicit units and evidence provenance. This is a material-definition contract only—not yet an erosion, sediment-transport, deposition, or weathering solver.
 
 **Sediment inventory foundation:** [revision-bound per-cell bed and suspended-sediment inventory v1](docs/BED_SEDIMENT_INVENTORY_2D_V1.md) keeps bed solid volume, pore volume, erodible solid volume, and suspended sediment mass separate, aligned to an exact metre-based terrain revision. It is an immutable inventory only; it does not yet perform erosion, transport, deposition, or terrain mutation.
