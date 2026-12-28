@@ -2,7 +2,7 @@
 
 ## Status
 
-<badge>Source-backed coarse heightfield sample</badge>
+**Status:** Source-backed coarse heightfield sample
 
 This fixture is the first real-world elevation sample for the Sacramento–Ogden Model Railway corridor. It was acquired by the FSM_REST bounded USGS 3DEP workflow and normalized into the existing Physics `TerrainHeightField2D` contract. It is not a second terrain authority, a renderer mesh, or a full-resolution terrain tile.
 
