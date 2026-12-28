@@ -250,4 +250,41 @@ public sealed class BathymetricShallowWaterRebase2DTests
             BathymetricShallowWaterRebase2D.CreateCandidate(
                 CreateAlignment(terrain, snapshot), target, momentumToleranceSquareMetersPerSecond: double.NaN));
     }
+
+    [Test]
+    public void CreateCandidate_CommittedTerrainAndRestoredBasinAlignToTheSameExactRevision()
+    {
+        var source = CreateTerrain();
+        var sourceSnapshot = CreateSnapshot(source, new[] { 1d, 0.8d, 0.6d, 0.4d });
+        var sourceAlignment = CreateAlignment(source, sourceSnapshot);
+        var store = new GeologicalTerrainRevisionStore2D(source);
+        var target = CreateTarget(source, "terrain.committed", new[] { 2d, 2d, 2d, 2d });
+
+        var waterCandidate = BathymetricShallowWaterRebase2D.CreateCandidate(
+            sourceAlignment, target);
+        Assert.That(store.Current, Is.SameAs(source),
+            "Building the water candidate must not commit terrain.");
+
+        Assert.That(store.TryCommit(target, source.RevisionId, out var committed), Is.True);
+        Assert.That(store.Current, Is.SameAs(committed));
+        Assert.That(committed.RevisionId, Is.EqualTo(waterCandidate.TargetTerrainRevisionId));
+        Assert.That(committed.ParentRevisionId, Is.EqualTo(source.RevisionId));
+
+        var rebasedBasin = waterCandidate.CreateBasin();
+        var rebasedSnapshot = rebasedBasin.CaptureSnapshot();
+        var targetAlignment = CreateAlignment(committed, rebasedSnapshot);
+
+        Assert.That(targetAlignment.TerrainRevision, Is.SameAs(committed));
+        Assert.That(targetAlignment.WaterSnapshot, Is.SameAs(rebasedSnapshot));
+        Assert.That(rebasedSnapshot.BedElevationMeters,
+            Is.EqualTo(waterCandidate.BedElevationMeters));
+        Assert.That(rebasedSnapshot.DepthMeters,
+            Is.EqualTo(sourceSnapshot.DepthMeters));
+        Assert.That(rebasedSnapshot.WaterVolumeCubicMeters,
+            Is.EqualTo(sourceSnapshot.WaterVolumeCubicMeters).Within(1e-12));
+        Assert.That(rebasedSnapshot.GravityMetersPerSecondSquared,
+            Is.EqualTo(sourceSnapshot.GravityMetersPerSecondSquared));
+        Assert.That(rebasedSnapshot.StepCount, Is.EqualTo(sourceSnapshot.StepCount));
+    }
+
 }
