@@ -71,3 +71,18 @@ The candidate builder invokes the same solver-state restoration seam before retu
 ## Required verification
 
 Tests cover unchanged-bed exact identity; uniform uplift/deposition; spatially varying bed changes; partially wet and fully dry states; zero water volume; per-cell momentum preservation; rejection of stranded non-zero momentum; volume residual and convergence failures; CFL rejection; stale/mismatched source and target revisions; mapping mismatches; deterministic repeated results; and source immutability.
+
+## Caller commit and adoption sequence
+
+The library deliberately does not own a combined terrain-and-water transaction. The application that owns the authoritative world state must coordinate the existing revision store and basin reference. The supported successful sequence is:
+
+1. Retain the exact source alignment and build the terrain candidate from its source revision.
+2. Build the `BathymetricShallowWaterRebaseCandidate2D` from that same alignment and terrain candidate. Candidate construction performs the target-state restoration/CFL validation before any terrain commit.
+3. Commit the terrain candidate through the existing `GeologicalTerrainRevisionStore2D.TryCommit`, using the expected source revision ID. If optimistic commit fails, discard the water candidate; do not adopt its basin.
+4. Create the new fixed-bed basin from the already validated water candidate.
+5. Capture its snapshot and construct a new `TerrainHydrodynamicsGridAlignment2D` using the exact committed terrain revision and that new snapshot.
+6. Only after the new alignment succeeds, let the application publish/adopt the committed terrain, basin, and alignment as one coordinated world-state transition.
+
+The integration regression test `CreateCandidate_CommittedTerrainAndRestoredBasinAlignToTheSameExactRevision` exercises this complete successful path, including source immutability, revision parentage, target bed equality, preserved water volume, gravity, and solver clock. The stale-snapshot regression separately proves that the pre-commit snapshot cannot be rebound to the committed revision.
+
+`GeologicalTerrainRevisionStore2D` is an in-memory optimistic terrain commit point, not a transaction coordinator for the water solver or an application-wide world-state swap. Applications with concurrent readers/writers must serialize or otherwise coordinate publication of the terrain/basin/alignment tuple. This V1 API does not promise rollback of an already committed terrain revision if an application fails to publish its corresponding basin; callers should complete all candidate validation first and keep the commit/adoption operation inside their own world-state coordination boundary.
