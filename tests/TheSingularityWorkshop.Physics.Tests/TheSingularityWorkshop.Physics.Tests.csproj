@@ -27,5 +27,6 @@
     <None Include="../../docs/records/cpu-world-two-sphere-reference.json" Link="Records/cpu-world-two-sphere-reference.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../docs/records/sparse-material-voxel-volume-example.json" Link="Records/sparse-material-voxel-volume-example.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../docs/records/analytical-ellipsoid-volume-example.json" Link="Records/analytical-ellipsoid-volume-example.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../samples/DonnerSummitTerrain/donner-summit-heightfield.v1.json" Link="Fixtures/donner-summit-heightfield.v1.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
