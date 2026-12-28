@@ -8,8 +8,8 @@ namespace TheSingularityWorkshop.Physics.Geology;
 /// <remarks>
 /// X varies fastest in row-major storage. The origin identifies the centre of sample (0,0);
 /// positive X/Y follow the caller's named coordinate frame, and elevation increases in the
-/// caller-declared vertical direction. Coordinates and elevations use the same caller-declared
-/// linear unit. This height field cannot represent caves, overhangs, or multiple surfaces.
+/// caller-declared vertical direction. Horizontal coordinates and vertical elevations retain
+/// separate caller-declared units. This height field cannot represent caves, overhangs, or multiple surfaces.
 /// </remarks>
 public sealed class TerrainHeightField2D
 {
