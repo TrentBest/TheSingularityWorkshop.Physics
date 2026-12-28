@@ -275,3 +275,6 @@ The Physics Observatory includes a selectable Material Evidence Instrument backe
 
 
 **Material-resolved suspended-sediment advection:** [V1 transport contract](docs/MATERIAL_RESOLVED_SUSPENDED_SEDIMENT_ADVECTION_2D_V1.md) adds a conservative first-order upwind finite-volume step over a closed domain. It reconstructs interior face discharge from aligned cell-centred water depth and velocity, preserves each transported material identity, enforces a donor-volume Courant limit, and returns an immutable updated inventory plus integrated transfers. It does not yet erode, settle, deposit, change bed elevation, or alter the fixed-bed water solver.
+
+
+**Material-resolved sediment deposition rebase:** [V1 contract](docs/MATERIAL_RESOLVED_SEDIMENT_DEPOSITION_REBASE_2D_V1.md) rebinds bed, suspended, and settled material inventories to the exact committed terrain-deposition revision without changing mass, substrate volumes, material identities, or evidence references. Settled surface mass remains separate from the one-material-per-cell substrate inventory so it is counted exactly once. The caller still owns coordinated publication of terrain and sediment state; the terrain revision store is not a multi-state transaction coordinator.
