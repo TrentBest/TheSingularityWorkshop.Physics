@@ -43,3 +43,22 @@ The coarse grid deliberately preserves the datum uncertainty in the Physics obje
 `tests/TheSingularityWorkshop.Physics.Tests/Geology/DonnerSummitTerrainHeightFieldTests.cs` decompresses the fixture, verifies its SHA-256, constructs the existing `TerrainHeightField2D`, and exercises bilinear elevation sampling, bounds rejection and surface-normal queries.
 
 This proves that real source-derived elevation data fits the current Physics heightfield contract. It does not yet create a terrain mesh or connect the route line to the surface. The original 10.42 m raster remains the higher-resolution source for later tiled ingestion; this 64 × 64 grid is only the first coarse visual/physics integration sample.
+
+
+## Terrain-draped reference polylines
+
+`Physics/Geology/TerrainPolylineDraper.cs` adds a reusable consumer for source-backed horizontal route geometry. It requires an explicit coordinate-frame ID matching the `TerrainHeightField2D`, samples each ordered route vertex through the existing bilinear field API, accumulates horizontal measure, and returns terrain elevation plus an optional display offset.
+
+The result preserves:
+- horizontal coordinate frame and linear unit;
+- vertical datum string and an explicit `IsVerticalDatumVerified` flag;
+- sampled terrain elevation separately from offset display elevation;
+- horizontal route measure and elevation range.
+
+Callers may require a verified vertical datum for authoritative use. The Donner 3DEP fixture remains tagged `UNVERIFIED:USGS-3DEP-CONUS-DYNAMIC-MOSAIC`, so preview draping is allowed but the result remains explicitly non-authoritative. This is a geographic reference trace sampled on terrain, not a surveyed rail elevation profile.
+
+The route overlay must be clipped to the heightfield's cell-centre sample domain, not the outer GeoTIFF pixel bounds. For this 64×64 fixture the sample domain is:
+- X: 727526.4651368331 to 732853.5337017684 m;
+- Y: 4352271.245942787 to 4357994.456592786 m.
+
+The FSM_REST workflow now produces a four-edge, 78-vertex Donner route trace in EPSG:26910 clipped to exactly that domain. Physics tests exercise the generic draper; the Experiences integration will next pass the real route segment and this fixture through the browser-hosted runtime.
