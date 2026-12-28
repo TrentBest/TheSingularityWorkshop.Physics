@@ -96,6 +96,8 @@ public sealed class TerrainHeightField2DTests
 
         Assert.That(terrain.LinearUnit, Is.EqualTo("metre"));
         Assert.That(terrain.VerticalUnit, Is.EqualTo("unknown"));
+        Assert.Throws<InvalidOperationException>(() => terrain.GetSurfaceNormal(0, 0));
+        Assert.DoesNotThrow(() => terrain.GetSurfaceNormal(0, 0, verticalToHorizontalUnitScale: 1d));
         Assert.That(terrain.ApplyRadialBrush(727000d, 4352000d, 1d, 2d).VerticalUnit, Is.EqualTo("unknown"));
     }
 
