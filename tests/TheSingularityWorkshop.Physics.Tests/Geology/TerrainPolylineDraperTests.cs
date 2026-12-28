@@ -48,6 +48,8 @@ public sealed class TerrainPolylineDraperTests
             Assert.That(draped.LinearUnit, Is.EqualTo("metre"));
             Assert.That(draped.PositiveVerticalDirection, Is.EqualTo("up"));
             Assert.That(draped.SurfaceOffset, Is.EqualTo(0.5d));
+            Assert.That(draped.SourceVertexCount, Is.EqualTo(3));
+            Assert.That(draped.MaximumHorizontalStep, Is.EqualTo(0d));
             Assert.That(draped.HorizontalLength, Is.EqualTo(Math.Sqrt(800d)).Within(1e-9));
             Assert.That(draped.MinimumTerrainElevation, Is.EqualTo(100d).Within(1e-9));
             Assert.That(draped.MaximumTerrainElevation, Is.EqualTo(106d).Within(1e-9));
