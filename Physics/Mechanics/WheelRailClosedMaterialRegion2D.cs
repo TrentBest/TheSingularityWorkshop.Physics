@@ -94,7 +94,12 @@ public sealed class WheelRailClosedMaterialRegion2D
         if (!double.IsFinite(dx) || !double.IsFinite(dy))
             throw new ArithmeticException("The boundary edge direction is outside the finite binary64 range.");
 
-        var length = Math.Hypot(dx, dy);
+        var scale = Math.Max(Math.Abs(dx), Math.Abs(dy));
+        if (scale <= 0d)
+            throw new ArithmeticException("The boundary edge length cannot be represented as a positive finite value.");
+        var scaledX = dx / scale;
+        var scaledY = dy / scale;
+        var length = scale * Math.Sqrt((scaledX * scaledX) + (scaledY * scaledY));
         if (!double.IsFinite(length) || length <= 0d)
             throw new ArithmeticException("The boundary edge length cannot be represented as a positive finite value.");
 
