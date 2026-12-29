@@ -75,14 +75,18 @@ public sealed class WheelRailCrossSectionPenetrationDepthQueryTests
     }
 
     [Test]
-    public void Evaluate_UsesMinimumTranslationNotIntersectionLengthForContainment()
+    public void Evaluate_ReportsAmbiguousMinimumTranslationForSymmetricContainment()
     {
         var result = WheelRailCrossSectionPenetrationDepthQuery.Evaluate(
             Place(Rectangle(0d, 0d, 4d, 4d)),
             Place(Rectangle(1d, 1d, 2d, 2d)));
 
-        Assert.That(result.Status, Is.EqualTo(WheelRailCrossSectionPenetrationStatus.InteriorOverlap));
+        Assert.That(result.Status,
+            Is.EqualTo(WheelRailCrossSectionPenetrationStatus.AmbiguousMinimumTranslationAxis));
         Assert.That(result.PenetrationDepthMetres, Is.EqualTo(2d).Within(1e-12d));
+        Assert.That(result.MinimumTranslationAxis, Is.EqualTo(default(Vector2d)));
+        Assert.That(result.AxisRegion, Is.Null);
+        Assert.That(result.AxisEdgeIndex, Is.Null);
     }
 
     [Test]
