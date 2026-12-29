@@ -58,6 +58,11 @@ public static class WheelRailMaterialContactNormalQuery
         if (!double.IsFinite(contactPoint.X) || !double.IsFinite(contactPoint.Y))
             throw new ArgumentOutOfRangeException(nameof(contactPoint), "The contact point must have finite coordinates.");
 
+        // Validate caller-selected feature indices independently of whether the regions
+        // happen to touch or share a longitudinal station.
+        var wheelNormal = wheel.Region.GetOutwardUnitNormal(wheelEdgeIndex);
+        var railNormal = rail.Region.GetOutwardUnitNormal(railEdgeIndex);
+
         if (wheel.LongitudinalOffsetMetres != rail.LongitudinalOffsetMetres)
             return Unavailable(WheelRailMaterialContactNormalStatus.DifferentLongitudinalStation);
 
@@ -65,8 +70,6 @@ public static class WheelRailMaterialContactNormalQuery
             WheelRailMaterialRegionRelationship.BoundaryTouching)
             return Unavailable(WheelRailMaterialContactNormalStatus.RegionsNotBoundaryTouching);
 
-        var wheelNormal = wheel.Region.GetOutwardUnitNormal(wheelEdgeIndex);
-        var railNormal = rail.Region.GetOutwardUnitNormal(railEdgeIndex);
         if (wheel.Region.Locate(contactPoint) != WheelRailMaterialRegionPointLocation.Boundary ||
             rail.Region.Locate(contactPoint) != WheelRailMaterialRegionPointLocation.Boundary ||
             !IsOnSelectedEdge(wheel.Region, wheelEdgeIndex, contactPoint) ||
@@ -95,9 +98,7 @@ public static class WheelRailMaterialContactNormalQuery
 
         var start = region.Vertices[edgeIndex];
         var end = region.Vertices[(edgeIndex + 1) % region.EdgeCount];
-        var cross = ((end.X - start.X) * (point.Y - start.Y)) -
-                    ((end.Y - start.Y) * (point.X - start.X));
-        return cross == 0d &&
+        return Geometry2d.Orient(start, end, point) == Orientation2d.Collinear &&
                point.X >= Math.Min(start.X, end.X) && point.X <= Math.Max(start.X, end.X) &&
                point.Y >= Math.Min(start.Y, end.Y) && point.Y <= Math.Max(start.Y, end.Y);
     }
