@@ -80,7 +80,7 @@ public static class WheelRailMaterialRegionRelationshipQuery
             ? WheelRailMaterialRegionRelationship.BoundaryTouching
             : WheelRailMaterialRegionRelationship.Separated;
     }
-}
-
     private static Vector2d Midpoint(Vector2d first, Vector2d second) =>
         new(first.X / 2d + second.X / 2d, first.Y / 2d + second.Y / 2d);
+
+}
