@@ -29,3 +29,13 @@ This is geometry evidence only. It does not calculate wheel/rail contact patches
 - No tolerance is applied. A caller must not interpret exact geometric classification as measurement certainty or a physical contact threshold.
 
 The relationship query is still cross-sectional geometry evidence only. It does not establish longitudinal extent, 3D solid intersection, a contact patch, a contact normal between bodies, penetration response, force, load, friction, support, or derailment.
+
+## Explicit material-side contact-normal candidate
+
+- `WheelRailMaterialContactNormalQuery.Evaluate` accepts a caller-selected wheel edge, rail edge, and shared cross-section point.
+- The regions must be exactly at the same longitudinal station and must classify as `BoundaryTouching`.
+- The supplied point must lie exactly on both selected edges. No geometric distance tolerance is silently introduced.
+- The selected outward normals must oppose one another within an explicit angular tolerance. Only then is the wheel's outward normal returned as the oriented wheel-to-rail direction.
+- Corner features with non-opposing selected normals are rejected. The caller must select a physically justified feature pair; this query does not smooth corners or choose among competing contact features.
+
+This is a validated normal candidate for one explicitly selected feature pair, not a contact manifold or a force law. It does not calculate contact patch area, penetration depth, normal load, suspension response, friction, adhesion, or derailment.
