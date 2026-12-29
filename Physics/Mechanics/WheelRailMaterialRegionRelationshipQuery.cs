@@ -60,11 +60,20 @@ public static class WheelRailMaterialRegionRelationshipQuery
         }
 
         // Strict containment and coincident boundaries have no proper edge crossing.
-        // Test both vertex sets and the declared interior witnesses to detect those cases.
+        // Test vertices, interior witnesses, and one point in the open span of every edge.
+        // With no proper boundary crossings, each open edge span is wholly inside or outside
+        // the other simple polygon; an edge-interior sample therefore detects vertex-only
+        // boundary configurations whose material sectors overlap.
         if (a.Vertices.Any(point => b.Locate(point) == WheelRailMaterialRegionPointLocation.Inside) ||
             b.Vertices.Any(point => a.Locate(point) == WheelRailMaterialRegionPointLocation.Inside) ||
             b.Locate(a.InteriorWitness) == WheelRailMaterialRegionPointLocation.Inside ||
-            a.Locate(b.InteriorWitness) == WheelRailMaterialRegionPointLocation.Inside)
+            a.Locate(b.InteriorWitness) == WheelRailMaterialRegionPointLocation.Inside ||
+            Enumerable.Range(0, a.EdgeCount).Any(i =>
+                b.Locate(Midpoint(a.Vertices[i], a.Vertices[(i + 1) % a.EdgeCount])) ==
+                WheelRailMaterialRegionPointLocation.Inside) ||
+            Enumerable.Range(0, b.EdgeCount).Any(i =>
+                a.Locate(Midpoint(b.Vertices[i], b.Vertices[(i + 1) % b.EdgeCount])) ==
+                WheelRailMaterialRegionPointLocation.Inside))
             return WheelRailMaterialRegionRelationship.InteriorOverlap;
 
         return boundaryContact
@@ -72,3 +81,6 @@ public static class WheelRailMaterialRegionRelationshipQuery
             : WheelRailMaterialRegionRelationship.Separated;
     }
 }
+
+    private static Vector2d Midpoint(Vector2d first, Vector2d second) =>
+        new(first.X / 2d + second.X / 2d, first.Y / 2d + second.Y / 2d);
