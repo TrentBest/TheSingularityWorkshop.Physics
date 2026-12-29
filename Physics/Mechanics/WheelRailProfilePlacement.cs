@@ -63,6 +63,34 @@ public sealed record WheelRailProfilePlacement
         return new Vector3d(transformedX, transformedY, transformedZ);
     }
 
+    /// <summary>Transforms an explicit closed material region into the track-local cross-section plane.</summary>
+    /// <remarks>
+    /// The returned cross-section uses X=track-local lateral (Z) and Y=track-local vertical (Y).
+    /// LongitudinalOffsetMetres is retained separately by the result; callers must compare only
+    /// regions at the same longitudinal station. No longitudinal extent or 3D solid is inferred.
+    /// </remarks>
+    public WheelRailPlacedMaterialRegion2D ToTrackLocalCrossSection(
+        WheelRailClosedMaterialRegion2D region)
+    {
+        ArgumentNullException.ThrowIfNull(region);
+        var cosine = Math.Cos(RollRadians);
+        var sine = Math.Sin(RollRadians);
+
+        Vector2d Transform(Vector2d point)
+        {
+            var vertical = (point.Y * cosine) - (point.X * sine);
+            var lateral = (point.Y * sine) + (point.X * cosine);
+            return new Vector2d(
+                LateralOffsetMetres + lateral,
+                VerticalOffsetMetres + vertical);
+        }
+
+        var vertices = region.Vertices.Select(Transform).ToArray();
+        var witness = Transform(region.InteriorWitness);
+        var transformed = new WheelRailClosedMaterialRegion2D(vertices, witness);
+        return new WheelRailPlacedMaterialRegion2D(transformed, LongitudinalOffsetMetres);
+    }
+
     /// <summary>Transforms one profile point through the placement and sampled track frame into world metres.</summary>
     public Vector3d ToWorldPoint(WheelRailProfilePoint point, TrackLocalFrame trackFrame)
     {
