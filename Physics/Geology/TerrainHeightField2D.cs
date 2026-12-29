@@ -154,8 +154,22 @@ public sealed class TerrainHeightField2D
         if (!double.IsFinite(worldX) || !double.IsFinite(worldY)) return false;
         var gx = (worldX - OriginX) / CellWidth;
         var gy = (worldY - OriginY) / CellHeight;
-        if (!double.IsFinite(gx) || !double.IsFinite(gy) || gx < 0d || gy < 0d ||
-            gx > Width - 1d || gy > Height - 1d) return false;
+        if (!double.IsFinite(gx) || !double.IsFinite(gy)) return false;
+
+        // Projected GIS coordinates and serialized cell-centre bounds can differ by a few
+        // floating-point ULPs after independent arithmetic. Accept only that numerical noise
+        // at the outermost sample centres; meaningful out-of-grid coordinates still fail.
+        const double machineEpsilon = 2.2204460492503131e-16;
+        var toleranceX = 8d * machineEpsilon
+            * Math.Max(Math.Abs(worldX), Math.Abs(OriginX)) / CellWidth;
+        var toleranceY = 8d * machineEpsilon
+            * Math.Max(Math.Abs(worldY), Math.Abs(OriginY)) / CellHeight;
+        var maximumGridX = Width - 1d;
+        var maximumGridY = Height - 1d;
+        if (gx < -toleranceX || gy < -toleranceY
+            || gx > maximumGridX + toleranceX || gy > maximumGridY + toleranceY) return false;
+        gx = Math.Clamp(gx, 0d, maximumGridX);
+        gy = Math.Clamp(gy, 0d, maximumGridY);
         var x0 = (int)Math.Floor(gx); var y0 = (int)Math.Floor(gy);
         var x1 = Math.Min(x0 + 1, Width - 1); var y1 = Math.Min(y0 + 1, Height - 1);
         var tx = gx - x0; var ty = gy - y0;
