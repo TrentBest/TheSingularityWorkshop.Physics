@@ -19,3 +19,13 @@ The open WheelRailCrossSectionProfile remains an open boundary polyline. It is n
 ## Limits
 
 This is geometry evidence only. It does not calculate wheel/rail contact patches, solid penetration response, normal load, contact force, friction, adhesion, suspension, lateral flange force, wheel support, or derailment. Those remain separate mechanics work requiring validated contact and dynamics contracts.
+
+## Track-local placement and relationship query
+
+- `WheelRailProfilePlacement.ToTrackLocalCrossSection(region)` applies the same rigid roll and lateral/vertical datum offsets used for open profile placement.
+- The transformed 2D axes are X=track-local lateral (the track-local Z/binormal axis) and Y=track-local vertical (the track-local Y/normal axis).
+- `WheelRailPlacedMaterialRegion2D` retains the longitudinal datum separately. The relationship query compares only regions whose longitudinal offsets are exactly equal; different stations return `DifferentLongitudinalStation` rather than pretending a 2D cross-section establishes a 3D relationship.
+- `WheelRailMaterialRegionRelationshipQuery.Classify` distinguishes `Separated`, `BoundaryTouching`, and `InteriorOverlap`. It uses exact represented-coordinate segment intersection and polygon point-location predicates, including containment and coincident-boundary cases.
+- No tolerance is applied. A caller must not interpret exact geometric classification as measurement certainty or a physical contact threshold.
+
+The relationship query is still cross-sectional geometry evidence only. It does not establish longitudinal extent, 3D solid intersection, a contact patch, a contact normal between bodies, penetration response, force, load, friction, support, or derailment.
