@@ -37,5 +37,7 @@ The relationship query is still cross-sectional geometry evidence only. It does 
 - The supplied point must lie exactly on both selected edges. No geometric distance tolerance is silently introduced.
 - The selected outward normals must oppose one another within an explicit angular tolerance. Only then is the wheel's outward normal returned as the oriented wheel-to-rail direction.
 - Corner features with non-opposing selected normals are rejected. The caller must select a physically justified feature pair; this query does not smooth corners or choose among competing contact features.
+- Both selected edge indices are validated before relationship classification, so invalid caller input is reported consistently even when the regions are separated or at different stations.
+- Selected-edge membership uses the shared exact-sign orientation predicate plus closed coordinate bounds; it does not use a raw floating-point cross-product equality.
 
 This is a validated normal candidate for one explicitly selected feature pair, not a contact manifold or a force law. It does not calculate contact patch area, penetration depth, normal load, suspension response, friction, adhesion, or derailment.
