@@ -89,6 +89,28 @@ public sealed class WheelRailMaterialContactNormalQueryTests
     }
 
     [Test]
+    public void Evaluate_RejectsInvalidWheelEdgeIndexBeforeRelationshipClassification()
+    {
+        var wheel = Place(Rectangle(0d, 0d, 1d, 1d));
+        var rail = Place(Rectangle(3d, 0d, 4d, 1d));
+
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            WheelRailMaterialContactNormalQuery.Evaluate(
+                wheel, 4, rail, 3, P(1d, 0.5d)));
+    }
+
+    [Test]
+    public void Evaluate_RejectsInvalidRailEdgeIndexEvenAtDifferentLongitudinalStation()
+    {
+        var wheel = Place(Rectangle(0d, 0d, 1d, 1d), longitudinal: 0d);
+        var rail = Place(Rectangle(1d, 0d, 2d, 1d), longitudinal: 0.001d);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            WheelRailMaterialContactNormalQuery.Evaluate(
+                wheel, 1, rail, -1, P(1d, 0.5d)));
+    }
+
+    [Test]
     public void Evaluate_RejectsInvalidAngularTolerance()
     {
         var wheel = Place(Rectangle(0d, 0d, 1d, 1d));
