@@ -106,9 +106,10 @@ public sealed class TerrainHeightField2DTests
     {
         const double originX = 727526.4651368331d;
         const double originY = 4352271.245942787d;
-        const double cell = 10.424791712202023d;
+        const double cellWidth = 10.424791712202023d;
+        const double cellHeight = 10.424791712202131d;
         var terrain = TerrainHeightField2D.CreatePlane(
-            512, 550, cell, cell, originX, originY,
+            512, 550, cellWidth, cellHeight, originX, originY,
             "EPSG:26910", "UNVERIFIED:test", "metre", "unverified-up",
             100d, 0d, 0d, "unknown");
 
