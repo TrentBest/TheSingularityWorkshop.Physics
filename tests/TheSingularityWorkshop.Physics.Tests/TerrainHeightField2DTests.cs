@@ -102,6 +102,27 @@ public sealed class TerrainHeightField2DTests
     }
 
     [Test]
+    public void Sampling_ClampsOnlyFloatingPointNoiseAtTheOuterCellCentres()
+    {
+        const double originX = 727526.4651368331d;
+        const double originY = 4352271.245942787d;
+        const double cell = 10.424791712202023d;
+        var terrain = TerrainHeightField2D.CreatePlane(
+            512, 550, cell, cell, originX, originY,
+            "EPSG:26910", "UNVERIFIED:test", "metre", "unverified-up",
+            100d, 0d, 0d, "unknown");
+
+        // This is the same independently serialized maximum sample-centre coordinate used
+        // by the Donner Summit DEM metadata; recomputing its grid index can round just above 511.
+        var serializedMaxX = 732853.5337017684d;
+        var serializedMaxY = 4357994.456592786d;
+        Assert.That(terrain.TrySampleElevation(serializedMaxX, serializedMaxY, out var edge), Is.True);
+        Assert.That(edge, Is.EqualTo(100d));
+        Assert.That(terrain.TrySampleElevation(serializedMaxX + 1e-6d, serializedMaxY, out _), Is.False);
+        Assert.That(terrain.TrySampleElevation(originX - 1e-6d, originY, out _), Is.False);
+    }
+
+    [Test]
     public void Constructor_RejectsNonFiniteSamplesAndWrongSampleCount()
     {
         Assert.Throws<ArgumentException>(() => new TerrainHeightField2D(2, 2, 1d, 1d, 0d, 0d,
