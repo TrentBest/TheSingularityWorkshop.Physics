@@ -60,6 +60,21 @@ public sealed class WheelRailCrossSectionPenetrationDepthQueryTests
     }
 
     [Test]
+    public void Evaluate_ReportsDistinctTiedMinimumAxesAsAmbiguous()
+    {
+        var result = WheelRailCrossSectionPenetrationDepthQuery.Evaluate(
+            Place(Rectangle(0d, 0d, 2d, 2d)),
+            Place(Rectangle(1d, 1d, 3d, 3d)));
+
+        Assert.That(result.Status,
+            Is.EqualTo(WheelRailCrossSectionPenetrationStatus.AmbiguousMinimumTranslationAxis));
+        Assert.That(result.PenetrationDepthMetres, Is.EqualTo(1d).Within(1e-12d));
+        Assert.That(result.AxisRegion, Is.Null);
+        Assert.That(result.AxisEdgeIndex, Is.Null);
+        Assert.That(result.MinimumTranslationAxis, Is.EqualTo(default(Vector2d)));
+    }
+
+    [Test]
     public void Evaluate_UsesMinimumTranslationNotIntersectionLengthForContainment()
     {
         var result = WheelRailCrossSectionPenetrationDepthQuery.Evaluate(
