@@ -17,7 +17,7 @@ public sealed class WheelRailCrossSectionPenetrationDepthQueryTests
 
     private static WheelRailPlacedMaterialRegion2D Place(
         WheelRailClosedMaterialRegion2D region, double station = 0d) =>
-        new WheelRailProfilePlacement(longitudinalOffsetMetres: station)
+        new WheelRailProfilePlacement(station, 0d, 0d, 0d)
             .ToTrackLocalCrossSection(region);
 
     [Test]
