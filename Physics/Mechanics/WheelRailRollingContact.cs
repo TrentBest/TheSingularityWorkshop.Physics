@@ -67,18 +67,21 @@ public static class WheelRailRollingContact
         if (!double.IsFinite(initialSlip))
             throw new OverflowException("Initial wheel/rail slip is outside the finite numeric range.");
 
+        var maximumImpulse = normalLoadNewtons * adhesionCoefficient * deltaTimeSeconds;
+        if (!double.IsFinite(maximumImpulse))
+            throw new OverflowException("Wheel/rail adhesion impulse bound is outside the finite numeric range.");
+
         if (initialSlip == 0d)
             return new Result(
                 vehicleSpeedMetresPerSecond, wheelAngularVelocityRadiansPerSecond,
-                0d, 0d, 0d, 0d, normalLoadNewtons * adhesionCoefficient * deltaTimeSeconds,
+                0d, 0d, 0d, 0d, maximumImpulse,
                 0d, 0d, Regime.NoSlip);
 
         var effectiveInverseMass = (1d / vehicleMassKg) +
             ((wheelRadiusMetres * wheelRadiusMetres) / wheelsetRotationalInertiaKgMetresSquared);
         var requiredImpulse = -initialSlip / effectiveInverseMass;
-        var maximumImpulse = normalLoadNewtons * adhesionCoefficient * deltaTimeSeconds;
         if (!double.IsFinite(effectiveInverseMass) || effectiveInverseMass <= 0d ||
-            !double.IsFinite(requiredImpulse) || !double.IsFinite(maximumImpulse))
+            !double.IsFinite(requiredImpulse))
             throw new OverflowException("Wheel/rail impulse calculation is outside the finite numeric range.");
 
         var appliedImpulse = Math.CopySign(Math.Min(Math.Abs(requiredImpulse), maximumImpulse), requiredImpulse);
