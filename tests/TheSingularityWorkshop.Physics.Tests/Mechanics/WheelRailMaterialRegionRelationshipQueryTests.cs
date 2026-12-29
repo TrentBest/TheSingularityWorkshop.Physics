@@ -47,6 +47,17 @@ public sealed class WheelRailMaterialRegionRelationshipQueryTests
     }
 
     [Test]
+    public void Classify_ReturnsBoundaryTouchingForSingleSharedVertex()
+    {
+        var first = Place(Rectangle(0d, 0d, 1d, 1d));
+        var second = Place(Rectangle(1d, 1d, 2d, 2d));
+
+        Assert.That(
+            WheelRailMaterialRegionRelationshipQuery.Classify(first, second),
+            Is.EqualTo(WheelRailMaterialRegionRelationship.BoundaryTouching));
+    }
+
+    [Test]
     public void Classify_ReturnsInteriorOverlapForCrossingBoundaries()
     {
         var first = Place(Rectangle(0d, 0d, 2d, 2d));
