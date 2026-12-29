@@ -191,12 +191,10 @@ public static class WheelRailCrossSectionPenetrationDepthQuery
                 bestRegion = source;
                 bestEdge = edge;
             }
-            else if (depth == bestDepth &&
-                     (axisX < 0d || (axisX == 0d && axisY < 0d)
-                         ? new Vector2d(-axisX, -axisY)
-                         : new Vector2d(axisX, axisY)) != bestAxis)
+            else if (depth == bestDepth)
             {
-                // Equal-depth but geometrically distinct axes do not identify one stable face.
+                // A second edge candidate at the same minimum depth leaves reference-feature
+                // identity unresolved, even when its unoriented axis is parallel to the first.
                 ambiguousMinimumAxis = true;
             }
         }
