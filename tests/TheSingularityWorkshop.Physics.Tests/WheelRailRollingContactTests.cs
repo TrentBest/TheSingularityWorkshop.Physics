@@ -67,6 +67,19 @@ public sealed class WheelRailRollingContactTests
     }
 
     [Test]
+    public void Resolve_RejectsOverflowingAdhesionBoundEvenWhenAlreadyRolling()
+    {
+        Assert.Throws<OverflowException>(() =>
+            WheelRailRollingContact.Resolve(
+                2d, 0.5d, 0.25d,
+                normalLoadNewtons: 1e308,
+                adhesionCoefficient: 1e308,
+                vehicleSpeedMetresPerSecond: 1d,
+                wheelAngularVelocityRadiansPerSecond: 4d,
+                deltaTimeSeconds: 0.1d));
+    }
+
+    [Test]
     public void Resolve_RejectsInvalidPhysicalInputs()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() =>
