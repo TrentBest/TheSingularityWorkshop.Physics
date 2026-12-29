@@ -90,6 +90,21 @@ public sealed class WheelRailCrossSectionPenetrationDepthQueryTests
     }
 
     [Test]
+    public void Evaluate_UsesNearestBoundaryForOffCenterContainment()
+    {
+        var result = WheelRailCrossSectionPenetrationDepthQuery.Evaluate(
+            Place(Rectangle(0d, 0d, 4d, 4d)),
+            Place(Rectangle(1.5d, 1d, 2.5d, 2d)));
+
+        Assert.That(result.Status, Is.EqualTo(WheelRailCrossSectionPenetrationStatus.InteriorOverlap));
+        Assert.That(result.PenetrationDepthMetres, Is.EqualTo(2d).Within(1e-12d));
+        Assert.That(Math.Abs(result.MinimumTranslationAxis.X), Is.LessThan(1e-12d));
+        Assert.That(Math.Abs(result.MinimumTranslationAxis.Y), Is.EqualTo(1d).Within(1e-12d));
+        Assert.That(result.AxisRegion, Is.EqualTo(WheelRailPenetrationAxisRegion.Wheel));
+        Assert.That(result.AxisEdgeIndex, Is.EqualTo(0));
+    }
+
+    [Test]
     public void Evaluate_RejectsNonConvexRegionExplicitly()
     {
         var concave = new WheelRailClosedMaterialRegion2D(
