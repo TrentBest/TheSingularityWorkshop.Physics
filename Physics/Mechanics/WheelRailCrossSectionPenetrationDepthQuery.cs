@@ -15,6 +15,8 @@ public enum WheelRailCrossSectionPenetrationStatus
     InteriorOverlap,
     /// <summary>At least one region is not strictly convex.</summary>
     UnsupportedNonConvex,
+    /// <summary>Distinct minimum-translation axes tie, so a unique reference feature cannot be selected.</summary>
+    AmbiguousMinimumTranslationAxis,
     /// <summary>Required projection or axis arithmetic exceeded finite binary64 range.</summary>
     UnsupportedNumericRange
 }
@@ -76,15 +78,24 @@ public static class WheelRailCrossSectionPenetrationDepthQuery
         var bestAxis = default(Vector2d);
         WheelRailPenetrationAxisRegion? bestRegion = null;
         int? bestEdge = null;
+        var ambiguousMinimumAxis = false;
 
         if (!EvaluateAxes(wheel.Region, rail.Region, WheelRailPenetrationAxisRegion.Wheel,
-                ref bestDepth, ref bestAxis, ref bestRegion, ref bestEdge) ||
+                ref bestDepth, ref bestAxis, ref bestRegion, ref bestEdge, ref ambiguousMinimumAxis) ||
             !EvaluateAxes(rail.Region, wheel.Region, WheelRailPenetrationAxisRegion.Rail,
-                ref bestDepth, ref bestAxis, ref bestRegion, ref bestEdge))
+                ref bestDepth, ref bestAxis, ref bestRegion, ref bestEdge, ref ambiguousMinimumAxis))
             return Result(WheelRailCrossSectionPenetrationStatus.UnsupportedNumericRange);
 
         if (!double.IsFinite(bestDepth) || bestDepth <= 0d || bestRegion is null || bestEdge is null)
             return Result(WheelRailCrossSectionPenetrationStatus.UnsupportedNumericRange);
+
+        if (ambiguousMinimumAxis)
+            return new WheelRailCrossSectionPenetrationDepthResult(
+                WheelRailCrossSectionPenetrationStatus.AmbiguousMinimumTranslationAxis,
+                bestDepth,
+                default,
+                null,
+                null);
 
         return new WheelRailCrossSectionPenetrationDepthResult(
             WheelRailCrossSectionPenetrationStatus.InteriorOverlap,
@@ -126,7 +137,8 @@ public static class WheelRailCrossSectionPenetrationDepthQuery
         ref double bestDepth,
         ref Vector2d bestAxis,
         ref WheelRailPenetrationAxisRegion? bestRegion,
-        ref int? bestEdge)
+        ref int? bestEdge,
+        ref bool ambiguousMinimumAxis)
     {
         var origin = axisRegion.Vertices[0];
         for (var edge = 0; edge < axisRegion.EdgeCount; edge++)
@@ -166,6 +178,7 @@ public static class WheelRailCrossSectionPenetrationDepthQuery
 
             if (depth < bestDepth)
             {
+                ambiguousMinimumAxis = false;
                 // Canonicalize the unoriented axis so reversing polygon winding does not reverse it.
                 if (axisX < 0d || (axisX == 0d && axisY < 0d))
                 {
@@ -177,6 +190,14 @@ public static class WheelRailCrossSectionPenetrationDepthQuery
                 bestAxis = new Vector2d(axisX, axisY);
                 bestRegion = source;
                 bestEdge = edge;
+            }
+            else if (depth == bestDepth &&
+                     (axisX < 0d || (axisX == 0d && axisY < 0d)
+                         ? new Vector2d(-axisX, -axisY)
+                         : new Vector2d(axisX, axisY)) != bestAxis)
+            {
+                // Equal-depth but geometrically distinct axes do not identify one stable face.
+                ambiguousMinimumAxis = true;
             }
         }
 
