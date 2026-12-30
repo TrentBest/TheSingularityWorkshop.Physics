@@ -30,7 +30,9 @@ public sealed record WheelRailExtrudedContactObservationResult(
 /// local X=tangent, Y=normal, Z=binormal. Therefore the contact point maps to
 /// (longitudinal station, vertical, lateral), and the cross-section normal maps to
 /// (0, vertical component, lateral component). Body A is the wheel and body B is the rail.
-/// Both supplied body snapshots must share one logical step and elapsed time.
+/// Both supplied body snapshots must share one logical step and elapsed time. The caller
+/// must ensure that the supplied prisms represent those same bodies at that sample;
+/// this adapter does not register geometry against body poses or verify shape ownership.
 /// The observation reports zero signed separation because the geometry query establishes
 /// boundary touching. Relative contact-point velocity is recomputed from each body's
 /// linear and angular velocity. This is an observation adapter only: it does not calculate
