@@ -96,3 +96,22 @@ The wheel/rail geometry path now includes explicit closed material polygons, rig
 `WheelRailExtrudedMaterialRegion3D` composes one closed cross-section polygon with one explicit longitudinal interval as a constant-section, axis-aligned prism. Its relationship query classifies separated, boundary-touching, and interior-overlap product sets using the 2D polygon and 1D interval topology. Both regions must already share the same track-local frame and units.
 
 This prism is a narrow exact geometry abstraction, not a curved/tapered rail, swept wheel, 3D contact manifold, or physical contact solver. It produces no contact point, patch, penetration depth, normal load, force, friction, support, or derailment result. Dedicated tests cover factor separation, endpoint contact, cross-section boundary contact, containment, and interior overlap. See [Wheel/Rail Extruded Material Region 3D V1](WHEEL_RAIL_EXTRUDED_MATERIAL_REGION_3D_V1.md).
+
+
+## Explicitly bounded extruded wheel/rail side-face normal evidence
+
+`WheelRailExtrudedMaterialContactNormalQuery` validates a caller-selected wheel
+and rail cross-section edge pair on two constant-section prisms. The caller
+supplies the cross-section point and longitudinal station; the station must be
+inside both inclusive longitudinal extents. The query reuses the exact 2D
+boundary-touching and opposed-normal predicates and reports the selected
+cross-section normal components.
+
+This is not a general 3D contact-normal solver. The represented side faces are
+parallel extrusions, so their longitudinal normal components are zero by
+construction. The query does not infer feature identity, contact location,
+physical contact, patch area, load, force, friction, support, or derailment.
+It does not cover end caps, tapered/curved profiles, swept wheel geometry, or
+deformation. Tests cover valid interior and endpoint stations, extent rejection,
+cross-section overlap, selected-edge mismatch, non-opposing features, and
+invalid inputs.
