@@ -133,3 +133,9 @@ support, or derailment. See
 `WheelRailExtrudedMaterialContactSpanQuery` intersects the caller-supplied longitudinal intervals of two constant-section prisms and validates the existing selected-edge side-face witness at the common interval start. A valid result reports the positive-length inclusive interval and the selected opposed cross-section normals. Under the constant-section, parallel-extrusion assumption, this caller-selected point and normal evidence is invariant throughout that interval.
 
 Separated intervals and endpoint-only interval contact are distinct unavailable outcomes. Invalid cross-section evidence retains its underlying status. This is a longitudinal span of a point witness, not a physical contact patch: it calculates no area, pressure, load, force, friction, support, or derailment. See [Extruded Wheel/Rail Side-Face Contact-Evidence Span V1](WHEEL_RAIL_EXTRUDED_CONTACT_SPAN_V1.md).
+
+## Explicit extruded coincident side-face boundary patch
+
+`WheelRailExtrudedMaterialBoundaryPatchQuery` accepts caller-selected cross-section edges on two constant-section prisms. It measures their exact represented-coordinate collinear segment overlap and intersects their finite longitudinal extents. A valid result reports the shared cross-section segment, positive longitudinal span, and the resulting rectangular coincident boundary area; selected outward normals must oppose under the existing angular-tolerance contract.
+
+This is geometric coincidence area only, not a pressure distribution or physical load-bearing contact solution. It infers no feature and calculates no pressure, load, force, friction, adhesion, support, or derailment response. Curved, tapered, swept, and deforming geometry remain outside the contract. See [Extruded Wheel/Rail Coincident Boundary Patch V1](WHEEL_RAIL_EXTRUDED_BOUNDARY_PATCH_V1.md).
