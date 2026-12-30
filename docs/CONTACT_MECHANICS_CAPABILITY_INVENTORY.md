@@ -149,7 +149,9 @@ snapshots. It transforms the caller-selected local contact point and wheel-to-ra
 normal into world coordinates, computes relative velocity at that point from
 linear and angular body velocities, and emits the existing `ContactObservation`
 contract. Wheel and rail snapshots must share the same logical step and elapsed
-time. Geometry-unavailable cases publish no observation.
+time. The caller must ensure the prisms represent those same bodies at that sample;
+the adapter does not register geometry against body poses or verify shape ownership.
+Geometry-unavailable cases publish no observation.
 
 The resulting observation has zero signed separation because the source geometry
 query establishes boundary touching; it contains no inferred force or impulse.
