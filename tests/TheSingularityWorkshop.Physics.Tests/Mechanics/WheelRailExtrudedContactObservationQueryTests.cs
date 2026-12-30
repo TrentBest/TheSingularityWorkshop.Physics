@@ -102,17 +102,16 @@ public sealed class WheelRailExtrudedContactObservationQueryTests
     }
 
     [Test]
-    public void Evaluate_RejectsNonFiniteBodyVelocity()
+    public void Evaluate_RejectsDefaultBodySnapshot()
     {
-        var wheel = Body("wheel", Vector3d.Zero,
-            new Vector3d(double.NaN, 0d, 0d), Vector3d.Zero);
+        var invalidWheel = default(RigidBodyState);
         var rail = Body("rail", Vector3d.Zero, Vector3d.Zero, Vector3d.Zero);
 
         Assert.Throws<ArgumentException>(() =>
             WheelRailExtrudedContactObservationQuery.Evaluate(
                 "invalid-state", Prism(Rectangle(0d, 0d, 1d, 1d)), 1,
                 Prism(Rectangle(1d, 0d, 2d, 1d)), 3, P(1d, 0.5d), 1d,
-                Frame(), wheel, rail));
+                Frame(), invalidWheel, rail));
     }
 
     [Test]
