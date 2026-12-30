@@ -88,3 +88,11 @@ frictionless overload leaves those inertia-dependent fields absent. A world-leve
 are now present. The iteration cap is caller-configurable and validated as
 positive. Generated reference record, stronger analytical accounting checks,
 and correctness-gated benchmark evidence remain outstanding.
+
+## Wheel/rail cross-section and bounded prism geometry
+
+The wheel/rail geometry path now includes explicit closed material polygons, rigid placement into a track-local cross-section, same-station 2D relationship classification, selected-edge material-side normal candidates, and a convex-only cross-section penetration-depth candidate. Longitudinal extents are caller-supplied finite intervals; they are not inferred from profile placement.
+
+`WheelRailExtrudedMaterialRegion3D` composes one closed cross-section polygon with one explicit longitudinal interval as a constant-section, axis-aligned prism. Its relationship query classifies separated, boundary-touching, and interior-overlap product sets using the 2D polygon and 1D interval topology. Both regions must already share the same track-local frame and units.
+
+This prism is a narrow exact geometry abstraction, not a curved/tapered rail, swept wheel, 3D contact manifold, or physical contact solver. It produces no contact point, patch, penetration depth, normal load, force, friction, support, or derailment result. Dedicated tests cover factor separation, endpoint contact, cross-section boundary contact, containment, and interior overlap. See [Wheel/Rail Extruded Material Region 3D V1](WHEEL_RAIL_EXTRUDED_MATERIAL_REGION_3D_V1.md).
