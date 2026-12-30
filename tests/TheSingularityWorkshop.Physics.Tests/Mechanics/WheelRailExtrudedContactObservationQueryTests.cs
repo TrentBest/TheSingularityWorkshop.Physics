@@ -1,6 +1,8 @@
 using NUnit.Framework;
+using TheSingularityWorkshop.Physics.Collision;
 using TheSingularityWorkshop.Physics.Dynamics;
 using TheSingularityWorkshop.Physics.Mechanics;
+using TheSingularityWorkshop.Physics.Materials;
 using TheSingularityWorkshop.Physics.Spatial;
 
 namespace TheSingularityWorkshop.Physics.Tests.Mechanics;
@@ -112,4 +114,45 @@ public sealed class WheelRailExtrudedContactObservationQueryTests
                 Prism(Rectangle(1d, 0d, 2d, 1d)), 3, P(1d, 0.5d), 1d,
                 Frame(), wheel, rail));
     }
+
+    [Test]
+    public void Evaluate_ProducesObservationAcceptedByExistingInertiaAwareSingleContactSolver()
+    {
+        var wheelBody = Body("wheel", new Vector3d(0d, -1d, 0.5d),
+            new Vector3d(0d, -2d, 0d), new Vector3d(0d, 0d, 1d));
+        var railBody = Body("rail", new Vector3d(1d, -1d, 0.5d),
+            Vector3d.Zero, Vector3d.Zero);
+        var observation = WheelRailExtrudedContactObservationQuery.Evaluate(
+            "wheel-rail-side",
+            Prism(Rectangle(0d, 0d, 1d, 1d)), 1,
+            Prism(Rectangle(1d, 0d, 2d, 1d)), 3,
+            P(1d, 0.5d), 1d, Frame(), wheelBody, railBody);
+
+        Assert.That(observation.Contact, Is.Not.Null);
+        var friction = new ContactFrictionDefinition(
+            Property(ContactFrictionDefinition.StaticCoefficientPropertyId, 0.5d),
+            Property(ContactFrictionDefinition.DynamicCoefficientPropertyId, 0.3d));
+
+        var response = CoupledContactImpulseResolver.Resolve(
+            observation.Contact!.Value,
+            wheelBody, 2d, new DiagonalInertia(1d, 1d, 1d),
+            railBody, 10d, new DiagonalInertia(1d, 1d, 1d),
+            friction);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(response.Status, Is.EqualTo(CoupledContactSolveStatus.Success));
+            Assert.That(response.ImpulseCoordinatesNewtonSeconds.X, Is.GreaterThan(0d));
+            Assert.That(response.BodyA, Is.Not.Null);
+            Assert.That(response.BodyB, Is.Not.Null);
+            Assert.That(response.Contact!.Value.NormalImpulseNewtonSeconds, Is.GreaterThan(0d));
+        });
+    }
+
+    private static MaterialPropertyDefinition Property(string propertyId, double value) =>
+        new("illustrative-wheel-rail", propertyId, value, "1",
+            PropertyEvidenceStatus.Illustrative, "wheel-rail-contact-observation-tests",
+            "1", "declared-test-domain", "1", 0d, 2d,
+            "Illustrative test coefficient; not measured wheel/rail material data.");
+
 }
