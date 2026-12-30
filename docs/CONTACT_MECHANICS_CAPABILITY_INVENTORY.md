@@ -127,3 +127,9 @@ single point witness with signed longitudinal normal components; it does not
 calculate intersection area, contact patch, penetration, load, force, friction,
 support, or derailment. See
 [Extruded Wheel/Rail End-Cap Contact Evidence V1](WHEEL_RAIL_EXTRUDED_END_CAP_CONTACT_V1.md).
+
+## Explicitly bounded extruded wheel/rail side-face contact-evidence span
+
+`WheelRailExtrudedMaterialContactSpanQuery` intersects the caller-supplied longitudinal intervals of two constant-section prisms and validates the existing selected-edge side-face witness at the common interval start. A valid result reports the positive-length inclusive interval and the selected opposed cross-section normals. Under the constant-section, parallel-extrusion assumption, this caller-selected point and normal evidence is invariant throughout that interval.
+
+Separated intervals and endpoint-only interval contact are distinct unavailable outcomes. Invalid cross-section evidence retains its underlying status. This is a longitudinal span of a point witness, not a physical contact patch: it calculates no area, pressure, load, force, friction, support, or derailment. See [Extruded Wheel/Rail Side-Face Contact-Evidence Span V1](WHEEL_RAIL_EXTRUDED_CONTACT_SPAN_V1.md).
