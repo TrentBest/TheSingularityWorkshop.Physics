@@ -39,8 +39,8 @@ public sealed class WheelRailExtrudedEndCapContactQueryTests
     public void Evaluate_AcceptsBoundaryPointAndReverseEndOrder()
     {
         var result = WheelRailExtrudedEndCapContactQuery.Evaluate(
-            Prism(Rectangle(0d, 0d, 1d, 1d), 0d, 1d), WheelRailExtrudedEndFace.Start,
-            Prism(Rectangle(0d, 0d, 1d, 1d), 1d, 2d), WheelRailExtrudedEndFace.End,
+            Prism(Rectangle(0d, 0d, 1d, 1d), 1d, 2d), WheelRailExtrudedEndFace.Start,
+            Prism(Rectangle(0d, 0d, 1d, 1d), 0d, 1d), WheelRailExtrudedEndFace.End,
             P(0d, 0.5d));
 
         Assert.That(result.Status, Is.EqualTo(WheelRailExtrudedEndCapContactStatus.Valid));
@@ -63,7 +63,7 @@ public sealed class WheelRailExtrudedEndCapContactQueryTests
     {
         var result = WheelRailExtrudedEndCapContactQuery.Evaluate(
             Prism(Rectangle(0d, 0d, 1d, 1d), 0d, 1d), WheelRailExtrudedEndFace.End,
-            Prism(Rectangle(0d, 0d, 1d, 1d), 1d, 2d), WheelRailExtrudedEndFace.End,
+            Prism(Rectangle(0d, 0d, 1d, 1d), 0d, 1d), WheelRailExtrudedEndFace.End,
             P(0.5d, 0.5d));
 
         Assert.That(result.Status, Is.EqualTo(WheelRailExtrudedEndCapContactStatus.EndCapNormalsNotOpposed));
