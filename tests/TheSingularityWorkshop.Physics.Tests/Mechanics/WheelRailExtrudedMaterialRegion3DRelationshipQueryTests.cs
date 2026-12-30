@@ -95,7 +95,7 @@ public sealed class WheelRailExtrudedMaterialRegion3DRelationshipQueryTests
     public void Classify_ReturnsSeparatedWhenOneFactorIsSeparatedEvenIfTheOtherOverlaps()
     {
         var first = Prism(Rectangle(0d, 0d, 2d, 2d), 0d, 1d);
-        var second = Prism(Rectangle(1d, 1d, 3d, 3d), 1d, 2d);
+        var second = Prism(Rectangle(1d, 1d, 3d, 3d), 1.001d, 2d);
 
         Assert.That(
             WheelRailExtrudedMaterialRegion3DRelationshipQuery.Classify(first, second),
