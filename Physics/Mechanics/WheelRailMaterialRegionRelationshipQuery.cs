@@ -36,8 +36,23 @@ public static class WheelRailMaterialRegionRelationshipQuery
         if (first.LongitudinalOffsetMetres != second.LongitudinalOffsetMetres)
             return WheelRailMaterialRegionRelationship.DifferentLongitudinalStation;
 
-        var a = first.Region;
-        var b = second.Region;
+        return ClassifyCrossSections(first.Region, second.Region);
+    }
+
+    /// <summary>Classifies two closed material regions already expressed in one shared cross-section plane.</summary>
+    /// <remarks>
+    /// Unlike the placed-region overload, this overload has no longitudinal station to compare.
+    /// Callers must establish that both regions use the same track-local frame and units.
+    /// </remarks>
+    public static WheelRailMaterialRegionRelationship ClassifyCrossSections(
+        WheelRailClosedMaterialRegion2D first,
+        WheelRailClosedMaterialRegion2D second)
+    {
+        ArgumentNullException.ThrowIfNull(first);
+        ArgumentNullException.ThrowIfNull(second);
+
+        var a = first;
+        var b = second;
         var boundaryContact = false;
 
         for (var i = 0; i < a.EdgeCount; i++)
