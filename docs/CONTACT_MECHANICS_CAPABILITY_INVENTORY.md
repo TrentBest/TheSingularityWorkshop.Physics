@@ -115,3 +115,15 @@ It does not cover end caps, tapered/curved profiles, swept wheel geometry, or
 deformation. Tests cover valid interior and endpoint stations, extent rejection,
 cross-section overlap, selected-edge mismatch, non-opposing features, and
 invalid inputs.
+
+
+## Explicitly bounded extruded wheel/rail end-cap evidence
+
+`WheelRailExtrudedEndCapContactQuery` validates a caller-selected start/end
+cap pair on two constant-section prisms. The selected end stations must match
+exactly, their longitudinal outward normals must oppose, and the supplied
+cross-section point must belong to both closed polygons. The result is a
+single point witness with signed longitudinal normal components; it does not
+calculate intersection area, contact patch, penetration, load, force, friction,
+support, or derailment. See
+[Extruded Wheel/Rail End-Cap Contact Evidence V1](WHEEL_RAIL_EXTRUDED_END_CAP_CONTACT_V1.md).
