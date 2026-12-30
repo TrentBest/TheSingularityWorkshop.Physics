@@ -139,3 +139,26 @@ Separated intervals and endpoint-only interval contact are distinct unavailable 
 `WheelRailExtrudedMaterialBoundaryPatchQuery` accepts caller-selected cross-section edges on two constant-section prisms. It measures their exact represented-coordinate collinear segment overlap and intersects their finite longitudinal extents. A valid result reports the shared cross-section segment, positive longitudinal span, and the resulting rectangular coincident boundary area; selected outward normals must oppose under the existing angular-tolerance contract.
 
 This is geometric coincidence area only, not a pressure distribution or physical load-bearing contact solution. It infers no feature and calculates no pressure, load, force, friction, adhesion, support, or derailment response. Curved, tapered, swept, and deforming geometry remain outside the contract. See [Extruded Wheel/Rail Coincident Boundary Patch V1](WHEEL_RAIL_EXTRUDED_BOUNDARY_PATCH_V1.md).
+
+
+## Extruded wheel/rail side-face contact-observation bridge
+
+`WheelRailExtrudedContactObservationQuery` composes the existing selected-edge
+side-face normal witness with `TrackLocalFrame` and two achieved rigid-body
+snapshots. It transforms the caller-selected local contact point and wheel-to-rail
+normal into world coordinates, computes relative velocity at that point from
+linear and angular body velocities, and emits the existing `ContactObservation`
+contract. Wheel and rail snapshots must share the same logical step and elapsed
+time. Geometry-unavailable cases publish no observation.
+
+The resulting observation has zero signed separation because the source geometry
+query establishes boundary touching; it contains no inferred force or impulse.
+A focused integration test passes the observation to the existing inertia-aware
+`CoupledContactImpulseResolver`, demonstrating the bounded handoff into its
+single-contact impulse response.
+
+This adapter is not a contact detector, load model, support test, or articulated
+wheelset solver. It does not derive penetration, pressure, normal load, force,
+adhesion, suspension distribution, or derailment. It remains limited to
+caller-selected constant-section extruded side faces in one supplied track
+frame. See [Extruded Wheel/Rail Contact Observation Bridge V1](WHEEL_RAIL_EXTRUDED_CONTACT_OBSERVATION_V1.md).
