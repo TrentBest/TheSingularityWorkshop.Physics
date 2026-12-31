@@ -197,3 +197,20 @@ support forces is not proof of equilibrium against an applied bogie load or
 conservation with `BogieStaticWheelLoadDistribution`. There is no corner
 coupling, suspension geometry, anti-roll mechanism, body integration, or
 articulated solver. See [Four-Corner Bogie Suspension Load Accounting V1](BOGIE_CORNER_SUSPENSION_LOAD_SET_V1.md).
+
+
+## Bogie vertical force balance
+
+`BogieVerticalForceBalance` combines the total support reported by
+`BogieCornerSuspensionLoadSet` with explicit sprung mass, gravity magnitude,
+and signed external vertical force. It evaluates the upward-positive equation
+`net force = suspension support + external force - weight` and divides by
+sprung mass to report vertical acceleration. The result can be transformed
+through a supplied `TrackLocalFrame` normal for an explicit caller-controlled
+handoff to `RigidBodyIntegrator`.
+
+This is a one-axis force-balance calculation, not a complete bogie dynamics
+solver. It does not integrate body state, update suspension compression, solve
+pitch/roll or anti-roll coupling, or derive forces from wheel/rail contact. It
+does not reconcile dynamic support with the separate static two-axle reaction
+calculation. See [Bogie Vertical Force Balance V1](BOGIE_VERTICAL_FORCE_BALANCE_V1.md).
