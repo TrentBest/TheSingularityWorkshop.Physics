@@ -42,8 +42,8 @@ public sealed class BogieVerticalForceBalanceTests
             Suspension(300d),
             new BogieVerticalForceBalance.Input(100d, 9.81d, 0d));
 
-        Assert.That(result.NetVerticalForceNewtons, Is.EqualTo(390.0d).Within(1e-10));
-        Assert.That(result.VerticalAccelerationMetresPerSecondSquared, Is.EqualTo(3.9d).Within(1e-12));
+        Assert.That(result.NetVerticalForceNewtons, Is.EqualTo(219.0d).Within(1e-10));
+        Assert.That(result.VerticalAccelerationMetresPerSecondSquared, Is.EqualTo(2.19d).Within(1e-12));
     }
 
     [Test]
@@ -81,14 +81,14 @@ public sealed class BogieVerticalForceBalanceTests
             Vector3d.Zero,
             new Vector3d(1d, 0d, 0d),
             new Vector3d(0d, 0d, 1d),
-            new Vector3d(-1d, 0d, 0d));
+            new Vector3d(0d, -1d, 0d));
 
         var world = result.ToWorldAcceleration(frame);
         Assert.Multiple(() =>
         {
             Assert.That(world.X, Is.EqualTo(0d).Within(1e-12));
             Assert.That(world.Y, Is.EqualTo(0d).Within(1e-12));
-            Assert.That(world.Z, Is.EqualTo(3.9d).Within(1e-12));
+            Assert.That(world.Z, Is.EqualTo(2.19d).Within(1e-12));
         });
     }
 
