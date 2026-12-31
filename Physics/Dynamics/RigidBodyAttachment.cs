@@ -64,6 +64,61 @@ public readonly record struct RigidBodyAttachmentState
     }
 }
 
+
+/// <summary>
+/// Caller-supplied, revision-bound evidence authorizing one body/anchor interaction transition.
+/// </summary>
+/// <remarks>
+/// This value records what an interaction system claims to have observed; Physics does not
+/// authenticate the actor, detect reach, or prove contact. Evidence is bound to a body,
+/// anchor, observed body step, and expected attachment revision. Revisions prevent replay
+/// after a successful transition.
+/// </remarks>
+public readonly record struct RigidBodyInteractionEvidence
+{
+    /// <summary>Gets the stable identity of this interaction observation.</summary>
+    public string EvidenceId { get; }
+    /// <summary>Gets the stable identity of the actor that supplied the observation.</summary>
+    public string ActorId { get; }
+    /// <summary>Gets the body identity to which the observation applies.</summary>
+    public string BodyId { get; }
+    /// <summary>Gets the anchor identity to which the observation applies.</summary>
+    public string AnchorId { get; }
+    /// <summary>Gets the body step observed by the caller.</summary>
+    public long ObservedBodyStepIndex { get; }
+    /// <summary>Gets the attachment revision observed; -1 means the body was free.</summary>
+    public long ExpectedAttachmentRevision { get; }
+
+    /// <summary>Creates validated caller-supplied interaction evidence.</summary>
+    public RigidBodyInteractionEvidence(
+        string evidenceId, string actorId, string bodyId, string anchorId,
+        long observedBodyStepIndex, long expectedAttachmentRevision)
+    {
+        if (string.IsNullOrWhiteSpace(evidenceId)) throw new ArgumentException("A stable evidence identity is required.", nameof(evidenceId));
+        if (string.IsNullOrWhiteSpace(actorId)) throw new ArgumentException("A stable actor identity is required.", nameof(actorId));
+        if (string.IsNullOrWhiteSpace(bodyId)) throw new ArgumentException("A stable body identity is required.", nameof(bodyId));
+        if (string.IsNullOrWhiteSpace(anchorId)) throw new ArgumentException("A stable anchor identity is required.", nameof(anchorId));
+        if (observedBodyStepIndex < 0) throw new ArgumentOutOfRangeException(nameof(observedBodyStepIndex));
+        if (expectedAttachmentRevision < -1) throw new ArgumentOutOfRangeException(nameof(expectedAttachmentRevision));
+
+        EvidenceId = evidenceId;
+        ActorId = actorId;
+        BodyId = bodyId;
+        AnchorId = anchorId;
+        ObservedBodyStepIndex = observedBodyStepIndex;
+        ExpectedAttachmentRevision = expectedAttachmentRevision;
+    }
+
+    internal void Validate(string bodyId, string anchorId, long bodyStepIndex, long expectedRevision)
+    {
+        if (!string.Equals(BodyId, bodyId, StringComparison.Ordinal) ||
+            !string.Equals(AnchorId, anchorId, StringComparison.Ordinal))
+            throw new InvalidOperationException("Interaction evidence targets a different body or anchor.");
+        if (ObservedBodyStepIndex != bodyStepIndex || ExpectedAttachmentRevision != expectedRevision)
+            throw new InvalidOperationException("Interaction evidence is stale for the supplied body or attachment revision.");
+    }
+}
+
 /// <summary>Deterministic transitions for attaching, moving, and releasing a rigid body.</summary>
 public static class RigidBodyAttachment
 {
@@ -91,6 +146,15 @@ public static class RigidBodyAttachment
             revision: 0,
             body.StepIndex,
             body.ElapsedTime);
+    }
+
+    /// <summary>Creates an attachment only when caller evidence matches the free body snapshot.</summary>
+    public static RigidBodyAttachmentState Attach(
+        RigidBodyState body, string anchorId, Pose3d anchorPose,
+        RigidBodyInteractionEvidence evidence)
+    {
+        evidence.Validate(body.BodyId, anchorId, body.StepIndex, expectedRevision: -1);
+        return Attach(body, anchorId, anchorPose);
     }
 
     /// <summary>Computes the held body's world pose from the latest anchor pose.</summary>
@@ -123,6 +187,16 @@ public static class RigidBodyAttachment
             elapsedTime);
     }
 
+    /// <summary>Updates a held pose only when caller evidence matches the current attachment revision.</summary>
+    public static RigidBodyAttachmentState UpdateHeld(
+        RigidBodyAttachmentState attachment, long expectedRevision,
+        RigidBodyInteractionEvidence evidence, Pose3d anchorPose,
+        long stepIndex, double elapsedTime)
+    {
+        evidence.Validate(attachment.BodyId, attachment.AnchorId, attachment.StepIndex, expectedRevision);
+        return UpdateHeld(attachment, expectedRevision, anchorPose, stepIndex, elapsedTime);
+    }
+
     /// <summary>Releases the body as a free rigid-body snapshot with caller-supplied world velocities.</summary>
     public static RigidBodyState Release(
         RigidBodyAttachmentState attachment,
@@ -141,6 +215,16 @@ public static class RigidBodyAttachment
             angularVelocity,
             stepIndex,
             elapsedTime);
+    }
+
+    /// <summary>Releases only when caller evidence matches the current attachment revision.</summary>
+    public static RigidBodyState Release(
+        RigidBodyAttachmentState attachment, long expectedRevision,
+        RigidBodyInteractionEvidence evidence, Vector3d linearVelocity,
+        Vector3d angularVelocity, long stepIndex, double elapsedTime)
+    {
+        evidence.Validate(attachment.BodyId, attachment.AnchorId, attachment.StepIndex, expectedRevision);
+        return Release(attachment, expectedRevision, linearVelocity, angularVelocity, stepIndex, elapsedTime);
     }
 
     private static void ValidateCurrent(RigidBodyAttachmentState attachment, long expectedRevision)
