@@ -171,3 +171,10 @@ frame. See [Extruded Wheel/Rail Contact Observation Bridge V1](WHEEL_RAIL_EXTRUD
 `BogieStaticWheelLoadDistribution` computes leading and trailing axle reactions from an explicit total vertical bogie load, axle spacing, and signed longitudinal centre-of-gravity offset. It enforces vertical force and pitch-moment equilibrium for a two-support rigid bogie. Each axle reaction is split equally between its two wheels under an explicit zero-roll-moment/symmetric-support assumption. A centre of gravity outside the support span is rejected; at either support-line limit the opposite axle reaction is zero and `BothAxlesLoaded` reports false.
 
 This is a static input-to-reaction calculation only. It does not infer load from mass or gravity, calculate dynamic load transfer, suspension response, left/right imbalance, rail contact pressure, adhesion, friction, or derailment. The output is a declared static per-wheel normal-load assumption for bounded fixtures, not a dynamic wheel/rail load solver. See [Static Bogie Wheel-Load Distribution V1](BOGIE_STATIC_WHEEL_LOAD_DISTRIBUTION_V1.md).
+
+
+## Bounded vertical suspension force evaluation
+
+`VerticalSuspensionSpringDamper` evaluates a compression-only vertical support force from explicit preload, stiffness, damping, achieved compression, and compression velocity. Compression is clamped to declared minimum/maximum travel and the corresponding travel-limit state is reported. The support force is not allowed to become tensile; a negative raw spring/damper result is reported as zero support and an unloaded element.
+
+This is a force-evaluation primitive, not a suspension integrator or bogie solver. It does not infer compression from wheel/rail geometry, apply hard-stop impulses, distribute load among suspension elements, or decide derailment. See [Vertical Suspension Spring-Damper Force Evaluation V1](VERTICAL_SUSPENSION_SPRING_DAMPER_V1.md).
