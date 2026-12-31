@@ -16,6 +16,12 @@ public static class VerticalSuspensionSpringDamper
         double MinimumCompressionMetres,
         double MaximumCompressionMetres)
     {
+        /// <summary>
+        /// Validates the element identity, non-negative finite force coefficients,
+        /// and finite ordered compression travel limits.
+        /// </summary>
+        /// <exception cref="ArgumentException">The element identity is missing.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">A coefficient or travel limit is invalid.</exception>
         public void Validate()
         {
             if (string.IsNullOrWhiteSpace(ElementId))
