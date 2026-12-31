@@ -79,4 +79,61 @@ public sealed class RigidBodyAttachmentTests
         Assert.Throws<ArgumentException>(() =>
             RigidBodyAttachment.Attach(Body(), " ", Pose(0d, 0d, 0d)));
     }
+    [Test]
+    public void Attach_AcceptsEvidenceBoundToFreeBodySnapshot()
+    {
+        var evidence = new RigidBodyInteractionEvidence(
+            "evidence:1", "actor:player", "body:locomotive", "anchor:right-hand", 4, -1);
+
+        var attached = RigidBodyAttachment.Attach(
+            Body(), "anchor:right-hand", Pose(1d, 0d, 0d), evidence);
+
+        Assert.That(attached.IsValid, Is.True);
+        Assert.That(attached.Revision, Is.Zero);
+    }
+
+    [Test]
+    public void Attach_RejectsEvidenceForDifferentBodyOrStaleBodyStep()
+    {
+        var wrongBody = new RigidBodyInteractionEvidence(
+            "evidence:2", "actor:player", "body:freight-car", "anchor:right-hand", 4, -1);
+        var staleStep = new RigidBodyInteractionEvidence(
+            "evidence:3", "actor:player", "body:locomotive", "anchor:right-hand", 3, -1);
+
+        Assert.Throws<InvalidOperationException>(() =>
+            RigidBodyAttachment.Attach(Body(), "anchor:right-hand", Pose(1d, 0d, 0d), wrongBody));
+        Assert.Throws<InvalidOperationException>(() =>
+            RigidBodyAttachment.Attach(Body(), "anchor:right-hand", Pose(1d, 0d, 0d), staleStep));
+    }
+
+    [Test]
+    public void UpdateHeld_RejectsEvidenceForDifferentAnchorOrRevision()
+    {
+        var attached = RigidBodyAttachment.Attach(Body(), "anchor:right-hand", Pose(1d, 0d, 0d));
+        var wrongAnchor = new RigidBodyInteractionEvidence(
+            "evidence:4", "actor:player", "body:locomotive", "anchor:left-hand", 4, 0);
+        var staleRevision = new RigidBodyInteractionEvidence(
+            "evidence:5", "actor:player", "body:locomotive", "anchor:right-hand", 4, 1);
+
+        Assert.Throws<InvalidOperationException>(() =>
+            RigidBodyAttachment.UpdateHeld(attached, 0, wrongAnchor, Pose(2d, 0d, 0d), 5, 0.5d));
+        Assert.Throws<InvalidOperationException>(() =>
+            RigidBodyAttachment.UpdateHeld(attached, 0, staleRevision, Pose(2d, 0d, 0d), 5, 0.5d));
+    }
+
+    [Test]
+    public void Release_AcceptsCurrentEvidenceAndRejectsReplayedRevision()
+    {
+        var attached = RigidBodyAttachment.Attach(Body(), "anchor:right-hand", Pose(1d, 0d, 0d));
+        var evidence = new RigidBodyInteractionEvidence(
+            "evidence:6", "actor:player", "body:locomotive", "anchor:right-hand", 4, 0);
+
+        var released = RigidBodyAttachment.Release(
+            attached, 0, evidence, Vector3d.Zero, Vector3d.Zero, 5, 0.5d);
+
+        Assert.That(released.IsValid, Is.True);
+        Assert.Throws<InvalidOperationException>(() =>
+            RigidBodyAttachment.Release(attached, 1, evidence, Vector3d.Zero, Vector3d.Zero, 5, 0.5d));
+    }
+
 }
