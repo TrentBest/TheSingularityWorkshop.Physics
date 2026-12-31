@@ -16,9 +16,13 @@ public static class BogieCornerSuspensionLoadSet
     /// <summary>Stable physical location of one corner element.</summary>
     public enum Corner
     {
+        /// <summary>Leading axle, left side.</summary>
         LeadingLeft = 0,
+        /// <summary>Leading axle, right side.</summary>
         LeadingRight = 1,
+        /// <summary>Trailing axle, left side.</summary>
         TrailingLeft = 2,
+        /// <summary>Trailing axle, right side.</summary>
         TrailingRight = 3
     }
 
