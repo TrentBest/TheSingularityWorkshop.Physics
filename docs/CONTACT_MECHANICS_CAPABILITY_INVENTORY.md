@@ -178,3 +178,22 @@ This is a static input-to-reaction calculation only. It does not infer load from
 `VerticalSuspensionSpringDamper` evaluates a compression-only vertical support force from explicit preload, stiffness, damping, achieved compression, and compression velocity. Compression is clamped to declared minimum/maximum travel and the corresponding travel-limit state is reported. The support force is not allowed to become tensile; a negative raw spring/damper result is reported as zero support and an unloaded element.
 
 This is a force-evaluation primitive, not a suspension integrator or bogie solver. It does not infer compression from wheel/rail geometry, apply hard-stop impulses, distribute load among suspension elements, or decide derailment. See [Vertical Suspension Spring-Damper Force Evaluation V1](VERTICAL_SUSPENSION_SPRING_DAMPER_V1.md).
+
+
+## Four-corner bogie suspension force accounting
+
+`BogieCornerSuspensionLoadSet` composes four independently evaluated
+`VerticalSuspensionSpringDamper` elements at explicit leading-left,
+leading-right, trailing-left, and trailing-right corners. It requires exactly
+one sample per corner and unique element identities, then reports per-corner
+results, leading/trailing axle sums, left/right side sums, total bogie support,
+and travel/unloaded corner counts. Corner order is normalized for deterministic
+accounting and non-finite sums are rejected.
+
+This is a force-accounting adapter only. Each achieved compression and
+compression velocity is caller-supplied; no state is inferred from body pose,
+wheel/rail geometry, mass, gravity, or contact response. The sum of four
+support forces is not proof of equilibrium against an applied bogie load or
+conservation with `BogieStaticWheelLoadDistribution`. There is no corner
+coupling, suspension geometry, anti-roll mechanism, body integration, or
+articulated solver. See [Four-Corner Bogie Suspension Load Accounting V1](BOGIE_CORNER_SUSPENSION_LOAD_SET_V1.md).
