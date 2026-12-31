@@ -83,8 +83,13 @@ public sealed class BogieVerticalForceBalanceTests
             new Vector3d(0d, 0d, 1d),
             new Vector3d(-1d, 0d, 0d));
 
-        Assert.That(result.ToWorldAcceleration(frame),
-            Is.EqualTo(new Vector3d(0d, 0d, 3.9d)).Using(Vector3dComparer.Instance));
+        var world = result.ToWorldAcceleration(frame);
+        Assert.Multiple(() =>
+        {
+            Assert.That(world.X, Is.EqualTo(0d).Within(1e-12));
+            Assert.That(world.Y, Is.EqualTo(0d).Within(1e-12));
+            Assert.That(world.Z, Is.EqualTo(3.9d).Within(1e-12));
+        });
     }
 
     [Test]
