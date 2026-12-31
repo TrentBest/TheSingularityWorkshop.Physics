@@ -122,6 +122,26 @@ public sealed class RigidBodyAttachmentTests
     }
 
     [Test]
+    public void ReleaseTransition_ReturnsRevisionedTerminalSnapshot()
+    {
+        var attached = RigidBodyAttachment.Attach(Body(), "anchor:right-hand", Pose(1d, 0d, 0d));
+        var evidence = new RigidBodyInteractionEvidence(
+            "evidence:terminal-release", "actor:player", "body:locomotive",
+            "anchor:right-hand", 4, 0);
+
+        var released = RigidBodyAttachment.ReleaseTransition(
+            attached, 0, evidence, new Vector3d(0d, -1d, 0d),
+            Vector3d.Zero, 5, 0.5d);
+
+        Assert.That(released.IsValid, Is.True);
+        Assert.That(released.Revision, Is.EqualTo(1));
+        Assert.That(released.EvidenceId, Is.EqualTo(evidence.EvidenceId));
+        Assert.That(released.AnchorId, Is.EqualTo(attached.AnchorId));
+        Assert.That(released.Body.Pose, Is.EqualTo(attached.WorldPose));
+        Assert.That(released.Body.StepIndex, Is.EqualTo(5));
+    }
+
+    [Test]
     public void Release_AcceptsCurrentEvidenceAndRejectsReplayedRevision()
     {
         var attached = RigidBodyAttachment.Attach(Body(), "anchor:right-hand", Pose(1d, 0d, 0d));
