@@ -164,3 +164,10 @@ wheelset solver. It does not derive penetration, pressure, normal load, force,
 adhesion, suspension distribution, or derailment. It remains limited to
 caller-selected constant-section extruded side faces in one supplied track
 frame. See [Extruded Wheel/Rail Contact Observation Bridge V1](WHEEL_RAIL_EXTRUDED_CONTACT_OBSERVATION_V1.md).
+
+
+## Static two-axle bogie vertical load distribution
+
+`BogieStaticWheelLoadDistribution` computes leading and trailing axle reactions from an explicit total vertical bogie load, axle spacing, and signed longitudinal centre-of-gravity offset. It enforces vertical force and pitch-moment equilibrium for a two-support rigid bogie. Each axle reaction is split equally between its two wheels under an explicit zero-roll-moment/symmetric-support assumption. A centre of gravity outside the support span is rejected; at either support-line limit the opposite axle reaction is zero and `BothAxlesLoaded` reports false.
+
+This is a static input-to-reaction calculation only. It does not infer load from mass or gravity, calculate dynamic load transfer, suspension response, left/right imbalance, rail contact pressure, adhesion, friction, or derailment. The output is a declared static per-wheel normal-load assumption for bounded fixtures, not a dynamic wheel/rail load solver. See [Static Bogie Wheel-Load Distribution V1](BOGIE_STATIC_WHEEL_LOAD_DISTRIBUTION_V1.md).
