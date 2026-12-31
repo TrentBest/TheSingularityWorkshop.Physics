@@ -227,6 +227,31 @@ public static class RigidBodyAttachment
         return Release(attachment, expectedRevision, linearVelocity, angularVelocity, stepIndex, elapsedTime);
     }
 
+    /// <summary>Commits a release as a revisioned terminal lifecycle snapshot.</summary>
+    /// <remarks>
+    /// The returned revision is the compare-and-swap token for the released body.
+    /// Callers must atomically replace the held snapshot with this result; a stale
+    /// held snapshot must not be accepted after that commit. This value makes the
+    /// terminal phase explicit but does not provide shared storage or synchronization.
+    /// </remarks>
+    public static RigidBodyReleaseState ReleaseTransition(
+        RigidBodyAttachmentState attachment,
+        long expectedRevision,
+        RigidBodyInteractionEvidence evidence,
+        Vector3d linearVelocity,
+        Vector3d angularVelocity,
+        long stepIndex,
+        double elapsedTime)
+    {
+        var body = Release(attachment, expectedRevision, evidence,
+            linearVelocity, angularVelocity, stepIndex, elapsedTime);
+        return new RigidBodyReleaseState(
+            body,
+            checked(attachment.Revision + 1),
+            evidence.EvidenceId,
+            attachment.AnchorId);
+    }
+
     private static void ValidateCurrent(RigidBodyAttachmentState attachment, long expectedRevision)
     {
         if (!attachment.IsValid)
