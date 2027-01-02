@@ -276,3 +276,19 @@ feedback, solve pitch/roll or articulation, couple wheel/rail contact, or prove
 dynamic equilibrium. Timestep sequencing and snapshot/geometry ownership remain
 caller responsibilities. See
 [Four-Corner Bogie Suspension Kinematic Sampling V1](BOGIE_CORNER_SUSPENSION_KINEMATIC_SAMPLER_V1.md).
+
+
+## Explicit suspension-to-vertical-state dynamics composition
+`BogieCornerSuspensionDynamicsPipeline` composes achieved four-corner
+kinematics, spring/damper load accounting, one-axis vertical force balance, and
+one sprung-body state step. It returns the input-sample suspension/force
+observations alongside the next immutable sprung-body snapshot. The force input
+(mass, gravity magnitude, and signed external vertical force) and timestep are
+explicit caller inputs.
+
+This is a one-pass explicit composition, not an iterated or implicit coupled
+bogie solver. It does not advance unsprung wheelsets, re-sample suspension after
+integration, solve pitch/roll, update articulation constraints, or perform
+wheel/rail contact response. Callers own fixed-step sequencing and must provide
+new synchronized body snapshots for the next evaluation. See
+[Four-Corner Bogie Suspension Kinematic Sampling V1](BOGIE_CORNER_SUSPENSION_KINEMATIC_SAMPLER_V1.md).
