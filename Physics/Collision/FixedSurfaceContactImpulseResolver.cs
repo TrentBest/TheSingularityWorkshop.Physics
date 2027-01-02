@@ -86,6 +86,10 @@ public static class FixedSurfaceContactImpulseResolver
 
         var offset = contact.Point - body.Pose.Position;
         var relativeWorld = PointVelocity(body, offset);
+        if (!NearlyEqual(relativeWorld, contact.RelativeVelocity))
+            throw new ArgumentException(
+                "The observed relative velocity must agree with the dynamic body's contact-point velocity against a fixed surface.",
+                nameof(contact));
         var normalSpeed = relativeWorld.Dot(contact.NormalFromAToB);
         if (normalSpeed >= 0d)
             return NoImpulse(friction);
@@ -258,6 +262,13 @@ public static class FixedSurfaceContactImpulseResolver
         var orientation = body.Pose.Orientation.Normalized();
         return orientation.Rotate(inertia.Solve(
             orientation.Conjugate().Rotate(angularImpulse)));
+    }
+
+    private static bool NearlyEqual(Vector3d left, Vector3d right)
+    {
+        var difference = left - right;
+        var scale = Math.Max(1d, Math.Max(left.Magnitude, right.Magnitude));
+        return difference.Magnitude <= 1e-9 * scale;
     }
 
     private static bool IsFinite(Vector3d value) =>
