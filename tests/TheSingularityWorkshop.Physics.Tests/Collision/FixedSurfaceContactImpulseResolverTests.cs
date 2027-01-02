@@ -218,6 +218,41 @@ public sealed class FixedSurfaceContactImpulseResolverTests
     }
 
 
+
+    [Test]
+    public void Resolve_ZeroDynamicFriction_AppliesNoTangentialImpulse()
+    {
+        var body = Body(new Vector3d(-2d, -4d, 0.5d));
+        var result = FixedSurfaceContactImpulseResolver.Resolve(
+            Contact(body), "ground", body, 2d, Inertia(), Friction(0d, 0d));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Status, Is.EqualTo(FixedSurfaceContactSolveStatus.Success));
+            Assert.That(result.FrictionRegime, Is.EqualTo(FixedSurfaceContactFrictionRegime.Dynamic));
+            Assert.That(result.ImpulseCoordinatesNewtonSeconds.Y, Is.EqualTo(0d).Within(1e-12));
+            Assert.That(result.ImpulseCoordinatesNewtonSeconds.Z, Is.EqualTo(0d).Within(1e-12));
+            Assert.That(result.Body!.Value.LinearVelocity.Y, Is.EqualTo(-4d).Within(1e-12));
+            Assert.That(result.Body.Value.LinearVelocity.Z, Is.EqualTo(0.5d).Within(1e-12));
+        });
+    }
+
+    [Test]
+    public void Resolve_UnitRestitution_ProducesEqualSpeedRebound()
+    {
+        var body = Body(new Vector3d(-2d, 0d, 0d));
+        var result = FixedSurfaceContactImpulseResolver.Resolve(
+            Contact(body), "ground", body, 2d, Inertia(), Friction(0d, 0d),
+            restitution: 1d);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Status, Is.EqualTo(FixedSurfaceContactSolveStatus.Success));
+            Assert.That(result.ImpulseCoordinatesNewtonSeconds.X, Is.EqualTo(8d).Within(1e-10));
+            Assert.That(result.Body!.Value.LinearVelocity.X, Is.EqualTo(2d).Within(1e-10));
+        });
+    }
+
     [Test]
     public void Resolve_RejectsContactVelocityThatDisagreesWithBodyKinematics()
     {
