@@ -253,6 +253,25 @@ public sealed class FixedSurfaceContactImpulseResolverTests
         });
     }
 
+
+    [Test]
+    public void Resolve_RejectsInvalidMassAndRestitution()
+    {
+        var body = Body(new Vector3d(-2d, 0d, 0d));
+        var contact = Contact(body);
+
+        Assert.Multiple(() =>
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                FixedSurfaceContactImpulseResolver.Resolve(
+                    contact, "ground", body, 0d, Inertia(), Friction(0.8d, 0.5d)));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                FixedSurfaceContactImpulseResolver.Resolve(
+                    contact, "ground", body, 2d, Inertia(), Friction(0.8d, 0.5d),
+                    restitution: 1.01d));
+        });
+    }
+
     [Test]
     public void Resolve_RejectsContactVelocityThatDisagreesWithBodyKinematics()
     {
