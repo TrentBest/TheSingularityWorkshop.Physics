@@ -260,3 +260,19 @@ the body, solve articulation or anti-roll coupling, calculate wheel/rail load,
 or integrate either sprung or unsprung bodies. The caller must ensure body
 snapshots and attachment definitions describe the same physical assembly.
 See [Four-Corner Bogie Suspension Kinematic Sampling V1](BOGIE_CORNER_SUSPENSION_KINEMATIC_SAMPLER_V1.md).
+
+
+## Stateless four-corner bogie suspension pipeline
+
+`BogieCornerSuspensionPipeline` composes the achieved-geometry kinematic
+sampler with the four-corner spring/damper load-set evaluator. One call returns
+the synchronized logical step/time/frame, the ordered compression and
+compression-rate samples, and the resulting per-corner/axle/side/total support
+accounting. The adapter is deterministic and stateless; it propagates
+validation and arithmetic failures from its two component contracts.
+
+This does not advance sprung or unsprung bodies, iterate force/geometry
+feedback, solve pitch/roll or articulation, couple wheel/rail contact, or prove
+dynamic equilibrium. Timestep sequencing and snapshot/geometry ownership remain
+caller responsibilities. See
+[Four-Corner Bogie Suspension Kinematic Sampling V1](BOGIE_CORNER_SUSPENSION_KINEMATIC_SAMPLER_V1.md).
