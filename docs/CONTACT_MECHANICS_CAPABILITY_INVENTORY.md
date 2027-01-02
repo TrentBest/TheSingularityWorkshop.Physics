@@ -241,3 +241,22 @@ calculation. See [Bogie Vertical Force Balance V1](BOGIE_VERTICAL_FORCE_BALANCE_
 `BogieVerticalStateStepper` maps an already evaluated `BogieVerticalForceBalance` acceleration through the supplied track-frame upward normal and advances an immutable `RigidBodyState` with the existing `RigidBodyIntegrator`. It preserves the integrator's semi-implicit Euler translational update and logical step/time progression. Existing angular velocity is retained and orientation is advanced by the integrator; no angular acceleration is supplied or calculated. The result retains the force-balance and world-acceleration evidence.
 
 This is a vertical-only state-step adapter, not a coupled suspension solver. It does not recompute suspension forces, update corner compression, solve pitch/roll or anti-roll coupling, integrate unsprung masses, or perform wheel/rail contact response. Force sampling and timestep sequencing remain caller-owned. See [Bogie Vertical State Stepper V1](BOGIE_VERTICAL_STATE_STEPPER_V1.md).
+
+## Four-corner bogie suspension kinematic sampling
+
+`BogieCornerSuspensionKinematicSampler` derives the four achieved compression
+and compression-velocity samples from explicit body-local attachment points,
+one sprung-body snapshot, and distinct leading/trailing wheelset snapshots.
+It transforms attachment points through each achieved pose and includes
+angular point velocity (`v + omega x r`). All repeated body snapshots must be
+identical and all four corners must share one logical step and elapsed time.
+The supplied track-frame upward normal is the fixed measurement axis; the
+caller supplies the zero-compression separation for each element. The ordered
+samples feed directly into `BogieCornerSuspensionLoadSet.Evaluate`.
+
+This is a kinematic sampler, not a suspension or contact solver. It does not
+infer attachment geometry or rest separation, rotate the measurement axis with
+the body, solve articulation or anti-roll coupling, calculate wheel/rail load,
+or integrate either sprung or unsprung bodies. The caller must ensure body
+snapshots and attachment definitions describe the same physical assembly.
+See [Four-Corner Bogie Suspension Kinematic Sampling V1](BOGIE_CORNER_SUSPENSION_KINEMATIC_SAMPLER_V1.md).
