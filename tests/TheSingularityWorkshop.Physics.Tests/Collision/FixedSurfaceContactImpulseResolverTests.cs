@@ -255,6 +255,38 @@ public sealed class FixedSurfaceContactImpulseResolverTests
 
 
 
+
+    [Test]
+    public void Resolve_RollingWheelWithoutSlip_DoesNotApplyTangentialBrakingImpulse()
+    {
+        const double radius = 0.5d;
+        var body = new RigidBodyState("wheel",
+            new Pose3d(new Vector3d(0d, radius, 0d), Quaterniond.Identity),
+            new Vector3d(3d, -1d, 0d), new Vector3d(0d, 0d, -6d), 4, 0.4d);
+        var contactPoint = Vector3d.Zero;
+        var offset = contactPoint - body.Pose.Position;
+        var contactVelocity = body.LinearVelocity + body.AngularVelocity.Cross(offset);
+        var contact = new ContactObservation("wheel-ground", "ground", body.BodyId,
+            contactPoint, new Vector3d(0d, 1d, 0d), contactVelocity,
+            -0.01d, true, body.StepIndex, body.ElapsedTime);
+
+        var result = FixedSurfaceContactImpulseResolver.Resolve(
+            contact, "ground", body, 2d, new DiagonalInertia(0.25d, 0.25d, 0.125d),
+            Friction(0.8d, 0.5d));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Status, Is.EqualTo(FixedSurfaceContactSolveStatus.Success));
+            Assert.That(result.FrictionRegime, Is.EqualTo(FixedSurfaceContactFrictionRegime.Static));
+            Assert.That(result.ImpulseCoordinatesNewtonSeconds.Y, Is.EqualTo(0d).Within(1e-10));
+            Assert.That(result.ImpulseCoordinatesNewtonSeconds.Z, Is.EqualTo(0d).Within(1e-10));
+            Assert.That(result.Body!.Value.LinearVelocity.X, Is.EqualTo(3d).Within(1e-10));
+            Assert.That(result.Body.Value.LinearVelocity.Y, Is.EqualTo(0d).Within(1e-10));
+            Assert.That(result.Body.Value.AngularVelocity.Z, Is.EqualTo(-6d).Within(1e-10));
+            Assert.That(result.Contact!.Value.RelativeVelocity.X, Is.EqualTo(0d).Within(1e-10));
+        });
+    }
+
     [Test]
     public void Resolve_RejectsBodyAndContactFromDifferentLogicalSteps()
     {
