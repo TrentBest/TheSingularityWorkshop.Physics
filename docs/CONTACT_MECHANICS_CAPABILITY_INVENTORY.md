@@ -214,3 +214,10 @@ solver. It does not integrate body state, update suspension compression, solve
 pitch/roll or anti-roll coupling, or derive forces from wheel/rail contact. It
 does not reconcile dynamic support with the separate static two-axle reaction
 calculation. See [Bogie Vertical Force Balance V1](BOGIE_VERTICAL_FORCE_BALANCE_V1.md).
+
+
+## Explicit vertical bogie body-state stepping
+
+`BogieVerticalStateStepper` maps an already evaluated `BogieVerticalForceBalance` acceleration through the supplied track-frame upward normal and advances an immutable `RigidBodyState` with the existing `RigidBodyIntegrator`. It preserves the integrator's semi-implicit Euler translational update, logical step/time progression, and unchanged angular state. The result retains the force-balance and world-acceleration evidence.
+
+This is a vertical-only state-step adapter, not a coupled suspension solver. It does not recompute suspension forces, update corner compression, solve pitch/roll or anti-roll coupling, integrate unsprung masses, or perform wheel/rail contact response. Force sampling and timestep sequencing remain caller-owned. See [Bogie Vertical State Stepper V1](BOGIE_VERTICAL_STATE_STEPPER_V1.md).
