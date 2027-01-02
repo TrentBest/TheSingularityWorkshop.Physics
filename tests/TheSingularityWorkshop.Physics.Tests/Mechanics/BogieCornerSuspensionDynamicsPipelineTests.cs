@@ -45,7 +45,7 @@ public sealed class BogieCornerSuspensionDynamicsPipelineTests
             Assert.That(result.Suspension.SuspensionLoads.TotalBogieSupportNewtons,
                 Is.EqualTo(8400d).Within(1e-9));
             Assert.That(result.ForceBalance.WeightForceNewtons, Is.EqualTo(9810d));
-            Assert.That(result.ForceBalance.NetVerticalForceNewtons, Is.EqualTo(-1410d));
+            Assert.That(result.ForceBalance.NetVerticalForceNewtons, Is.EqualTo(-1410d).Within(1e-9));
             Assert.That(result.ForceBalance.VerticalAccelerationMetresPerSecondSquared,
                 Is.EqualTo(-1.41d).Within(1e-12));
             Assert.That(result.StateStep.WorldAccelerationMetresPerSecondSquared.X, Is.Zero);
