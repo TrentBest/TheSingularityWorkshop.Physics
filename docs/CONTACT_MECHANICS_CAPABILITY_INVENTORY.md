@@ -130,15 +130,35 @@ support, or derailment. See
 
 ## Explicitly bounded extruded wheel/rail side-face contact-evidence span
 
-`WheelRailExtrudedMaterialContactSpanQuery` intersects the caller-supplied longitudinal intervals of two constant-section prisms and validates the existing selected-edge side-face witness at the common interval start. A valid result reports the positive-length inclusive interval and the selected opposed cross-section normals. Under the constant-section, parallel-extrusion assumption, this caller-selected point and normal evidence is invariant throughout that interval.
+`WheelRailExtrudedMaterialContactSpanQuery` intersects the caller-supplied
+longitudinal intervals of two constant-section prisms and validates the existing
+selected-edge side-face witness at the common interval start. A valid result
+reports the positive-length inclusive interval and the selected opposed
+cross-section normals. Under the constant-section, parallel-extrusion assumption,
+this caller-selected point and normal evidence is invariant throughout that
+interval.
 
-Separated intervals and endpoint-only interval contact are distinct unavailable outcomes. Invalid cross-section evidence retains its underlying status. This is a longitudinal span of a point witness, not a physical contact patch: it calculates no area, pressure, load, force, friction, support, or derailment. See [Extruded Wheel/Rail Side-Face Contact-Evidence Span V1](WHEEL_RAIL_EXTRUDED_CONTACT_SPAN_V1.md).
+Separated intervals and endpoint-only interval contact are distinct unavailable
+outcomes. Invalid cross-section evidence retains its underlying status. This is
+a longitudinal span of a point witness, not a physical contact patch: it
+calculates no area, pressure, load, force, friction, support, or derailment. See
+[Extruded Wheel/Rail Side-Face Contact-Evidence Span V1](WHEEL_RAIL_EXTRUDED_CONTACT_SPAN_V1.md).
 
 ## Explicit extruded coincident side-face boundary patch
 
-`WheelRailExtrudedMaterialBoundaryPatchQuery` accepts caller-selected cross-section edges on two constant-section prisms. It measures their exact represented-coordinate collinear segment overlap and intersects their finite longitudinal extents. A valid result reports the shared cross-section segment, positive longitudinal span, and the resulting rectangular coincident boundary area; selected outward normals must oppose under the existing angular-tolerance contract.
+`WheelRailExtrudedMaterialBoundaryPatchQuery` accepts caller-selected cross-
+section edges on two constant-section prisms. It measures their exact represented-
+coordinate collinear segment overlap and intersects their finite longitudinal
+extents. A valid result reports the shared cross-section segment, positive
+longitudinal span, and the resulting rectangular coincident boundary area;
+selected outward normals must oppose under the existing angular-tolerance
+contract.
 
-This is geometric coincidence area only, not a pressure distribution or physical load-bearing contact solution. It infers no feature and calculates no pressure, load, force, friction, adhesion, support, or derailment response. Curved, tapered, swept, and deforming geometry remain outside the contract. See [Extruded Wheel/Rail Coincident Boundary Patch V1](WHEEL_RAIL_EXTRUDED_BOUNDARY_PATCH_V1.md).
+This is geometric coincidence area only, not a pressure distribution or physical
+load-bearing contact solution. It infers no feature and calculates no pressure,
+load, force, friction, adhesion, support, or derailment response. Curved, tapered,
+swept, and deforming geometry remain outside the contract. See
+[Extruded Wheel/Rail Coincident Boundary Patch V1](WHEEL_RAIL_EXTRUDED_BOUNDARY_PATCH_V1.md).
 
 
 ## Extruded wheel/rail side-face contact-observation bridge
@@ -218,6 +238,6 @@ calculation. See [Bogie Vertical Force Balance V1](BOGIE_VERTICAL_FORCE_BALANCE_
 
 ## Explicit vertical bogie body-state stepping
 
-`BogieVerticalStateStepper` maps an already evaluated `BogieVerticalForceBalance` acceleration through the supplied track-frame upward normal and advances an immutable `RigidBodyState` with the existing `RigidBodyIntegrator`. It preserves the integrator's semi-implicit Euler translational update, logical step/time progression, and unchanged angular state. The result retains the force-balance and world-acceleration evidence.
+`BogieVerticalStateStepper` maps an already evaluated `BogieVerticalForceBalance` acceleration through the supplied track-frame upward normal and advances an immutable `RigidBodyState` with the existing `RigidBodyIntegrator`. It preserves the integrator's semi-implicit Euler translational update and logical step/time progression. Existing angular velocity is retained and orientation is advanced by the integrator; no angular acceleration is supplied or calculated. The result retains the force-balance and world-acceleration evidence.
 
 This is a vertical-only state-step adapter, not a coupled suspension solver. It does not recompute suspension forces, update corner compression, solve pitch/roll or anti-roll coupling, integrate unsprung masses, or perform wheel/rail contact response. Force sampling and timestep sequencing remain caller-owned. See [Bogie Vertical State Stepper V1](BOGIE_VERTICAL_STATE_STEPPER_V1.md).
