@@ -54,7 +54,7 @@ public sealed class BogieCornerSuspensionKinematicSamplerTests
     [Test]
     public void Sample_ReturnsFourOrderedCompressionSamplesAtOneLogicalInstant()
     {
-        var sprung = Body("bogie:body", new Vector3d(0d, 0.9d, 0d));
+        var sprung = Body("bogie:body", new Vector3d(0d, 0d, 0.9d));
         var leading = Body("wheelset:leading", Vector3d.Zero);
         var trailing = Body("wheelset:trailing", Vector3d.Zero);
 
@@ -81,8 +81,8 @@ public sealed class BogieCornerSuspensionKinematicSamplerTests
     [Test]
     public void Sample_UsesRelativeLinearVelocityWithCompressionPositiveOnApproach()
     {
-        var sprung = Body("bogie:body", new Vector3d(0d, 1d, 0d),
-            linearVelocity: new Vector3d(0d, -0.2d, 0d));
+        var sprung = Body("bogie:body", new Vector3d(0d, 0d, 1d),
+            linearVelocity: new Vector3d(0d, 0d, -0.2d));
         var leading = Body("wheelset:leading", Vector3d.Zero);
         var trailing = Body("wheelset:trailing", Vector3d.Zero);
 
@@ -96,8 +96,8 @@ public sealed class BogieCornerSuspensionKinematicSamplerTests
     [Test]
     public void Sample_IncludesAngularVelocityAtBodyLocalAttachmentPoint()
     {
-        var sprung = Body("bogie:body", new Vector3d(0d, 1d, 0d),
-            angularVelocity: new Vector3d(0d, 0d, 2d));
+        var sprung = Body("bogie:body", new Vector3d(0d, 0d, 1d),
+            angularVelocity: new Vector3d(0d, -2d, 0d));
         var leading = Body("wheelset:leading", Vector3d.Zero);
         var trailing = Body("wheelset:trailing", Vector3d.Zero);
 
@@ -111,7 +111,7 @@ public sealed class BogieCornerSuspensionKinematicSamplerTests
     [Test]
     public void Sample_RejectsMissingDuplicateInvalidAndUnsynchronizedCorners()
     {
-        var sprung = Body("bogie:body", new Vector3d(0d, 1d, 0d));
+        var sprung = Body("bogie:body", new Vector3d(0d, 0d, 1d));
         var leading = Body("wheelset:leading", Vector3d.Zero);
         var trailing = Body("wheelset:trailing", Vector3d.Zero);
         var all = Attachments(sprung, leading, trailing);
@@ -128,7 +128,7 @@ public sealed class BogieCornerSuspensionKinematicSamplerTests
                     all.Select((item, index) => index == 0
                         ? item with { UnsprungWheelsetBody = Body("wheelset:leading", Vector3d.Zero, step: 8) }
                         : item), Frame()));
-            Assert.Throws<ArgumentException>(() =>
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
                 BogieCornerSuspensionKinematicSampler.Sample(
                     all.Select((item, index) => index == 0
                         ? item with { UncompressedSeparationMetres = 0d }
@@ -142,7 +142,7 @@ public sealed class BogieCornerSuspensionKinematicSamplerTests
     [Test]
     public void Sample_RejectsMismatchedWheelsetTopologyAndBodyIdentity()
     {
-        var sprung = Body("bogie:body", new Vector3d(0d, 1d, 0d));
+        var sprung = Body("bogie:body", new Vector3d(0d, 0d, 1d));
         var leading = Body("wheelset:leading", Vector3d.Zero);
         var trailing = Body("wheelset:trailing", Vector3d.Zero);
         var all = Attachments(sprung, leading, trailing);
@@ -157,7 +157,7 @@ public sealed class BogieCornerSuspensionKinematicSamplerTests
             Assert.Throws<ArgumentException>(() =>
                 BogieCornerSuspensionKinematicSampler.Sample(
                     all.Select((item, index) => index == 2
-                        ? item with { SprungBody = Body("bogie:other", new Vector3d(0d, 1d, 0d)) }
+                        ? item with { SprungBody = Body("bogie:other", new Vector3d(0d, 0d, 1d)) }
                         : item), Frame()));
             Assert.Throws<ArgumentOutOfRangeException>(() =>
                 BogieCornerSuspensionKinematicSampler.Sample(
