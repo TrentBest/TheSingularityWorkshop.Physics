@@ -54,3 +54,20 @@ state, re-sample geometry after force evaluation, iterate a suspension/contact
 feedback loop, calculate wheel/rail loads, or establish dynamic equilibrium.
 Callers remain responsible for timestep sequencing and for supplying achieved
 snapshots and attachment geometry from the same physical assembly.
+
+
+## Explicit suspension-to-vertical-state dynamics composition
+`BogieCornerSuspensionDynamicsPipeline` composes the existing stateless
+four-corner suspension pipeline, `BogieVerticalForceBalance`, and
+`BogieVerticalStateStepper` in one explicit call. It samples compression from
+the supplied achieved body snapshots, evaluates spring/damper support, applies
+the caller's sprung mass/gravity/external-force inputs, and advances the shared
+sprung body exactly once through the existing rigid-body integrator.
+
+This is a one-pass explicit handoff, not an implicit or iterated coupled solve.
+It does not advance either unsprung wheelset, re-sample suspension after the
+sprung-body step, solve pitch/roll, apply wheel/rail contact, or update
+articulation constraints. The returned suspension and force evidence describe
+the input instant; the returned body state is the next instant. Callers remain
+responsible for sequencing the next wheelset states and rebuilding the next
+synchronized sample. No claim of full bogie or wheel/rail dynamics is implied.
