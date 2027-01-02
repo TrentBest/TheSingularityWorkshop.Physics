@@ -141,17 +141,31 @@ public static class BogieCornerSuspensionKinematicSampler
 
     private static Vector3d WorldPoint(RigidBodyState body, Vector3d localPoint)
     {
-        var world = body.Pose.Position + body.Pose.TransformDirectionToWorld(localPoint);
-        EnsureFinite(world, "World attachment point");
-        return world;
+        try
+        {
+            var world = body.Pose.Position + body.Pose.TransformDirectionToWorld(localPoint);
+            EnsureFinite(world, "World attachment point");
+            return world;
+        }
+        catch (ArgumentOutOfRangeException exception)
+        {
+            throw new ArithmeticException("World attachment point calculation exceeded finite vector range.", exception);
+        }
     }
 
     private static Vector3d PointVelocity(RigidBodyState body, Vector3d worldPoint)
     {
-        var offset = worldPoint - body.Pose.Position;
-        var velocity = body.LinearVelocity + body.AngularVelocity.Cross(offset);
-        EnsureFinite(velocity, "Attachment point velocity");
-        return velocity;
+        try
+        {
+            var offset = worldPoint - body.Pose.Position;
+            var velocity = body.LinearVelocity + body.AngularVelocity.Cross(offset);
+            EnsureFinite(velocity, "Attachment point velocity");
+            return velocity;
+        }
+        catch (ArgumentOutOfRangeException exception)
+        {
+            throw new ArithmeticException("Attachment point velocity calculation exceeded finite vector range.", exception);
+        }
     }
 
     private static void EnsureFinite(Vector3d value, string name)
