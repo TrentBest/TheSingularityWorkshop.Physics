@@ -111,7 +111,7 @@ public sealed class FixedSurfaceContactImpulseResolverTests
 
         Assert.That(result.Status, Is.EqualTo(FixedSurfaceContactSolveStatus.Success));
         Assert.That(result.Body, Is.Not.Null);
-        Assert.That(result.Body!.Value.AngularVelocity.DistanceTo(body.AngularVelocity),
+        Assert.That(Vector3d.Distance(result.Body!.Value.AngularVelocity, body.AngularVelocity),
             Is.GreaterThan(1e-8));
         Assert.That(result.Residual, Is.LessThan(1e-8));
     }
