@@ -312,11 +312,18 @@ evidence, world impulse on the body, and the equal/opposite reaction impulse on
 the fixed surface. Inactive, separated, and non-closing contacts publish no
 body state; a non-converged friction solve likewise publishes no partial state.
 
+The off-centre full-tensor test checks that the body's world angular-momentum
+change equals the moment of the applied contact impulse and that the fixed
+surface's equal-and-opposite reaction moment balances it. Repeated identical
+inputs are deterministic.
+
 This is an isolated single-contact response primitive. It does not detect
 geometry, represent moving or deformable surfaces, solve contact manifolds,
 integrate the body, or provide tire/terrain, suspension, wheelset, or vehicle
 dynamics. The existing two-dynamic-body `CoupledContactImpulseResolver`
-contract is unchanged. Focused tests cover the one-body central effective mass,
-off-centre matrix inversion, central impact, restitution, and separating-contact
-no-impulse behavior. These are initial analytical fixtures, not a claim of
-full contact-mechanics validation or empirical material calibration.
+contract is unchanged. Focused tests cover the one-body central effective mass, off-centre matrix
+inversion and angular-momentum accounting, static and dynamic friction, central
+impact, restitution, deterministic repetition, inconsistent observation
+rejection, and inactive/separated no-impulse behavior. These are analytical
+fixtures, not a claim of full contact-mechanics validation or empirical material
+calibration.
