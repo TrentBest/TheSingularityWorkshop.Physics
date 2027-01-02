@@ -99,10 +99,14 @@ public static class BogieCornerSuspensionKinematicSampler
                 item.UnsprungWheelsetBody.ElapsedTime != referenceSprung.ElapsedTime))
             throw new ArgumentException("All body snapshots must share one sprung body identity, logical step, and elapsed time.", nameof(attachments));
 
-        if (ordered[1].UnsprungWheelsetBody.BodyId != referenceLeading.BodyId ||
-            ordered[3].UnsprungWheelsetBody.BodyId != referenceTrailing.BodyId ||
+        if (ordered[1].UnsprungWheelsetBody != referenceLeading ||
+            ordered[2].UnsprungWheelsetBody != referenceTrailing ||
+            ordered[3].UnsprungWheelsetBody != referenceTrailing ||
+            ordered[1].SprungBody != referenceSprung ||
+            ordered[2].SprungBody != referenceSprung ||
+            ordered[3].SprungBody != referenceSprung ||
             referenceLeading.BodyId == referenceTrailing.BodyId)
-            throw new ArgumentException("Leading corners must share one wheelset body and trailing corners another.", nameof(attachments));
+            throw new ArgumentException("Repeated sprung and wheelset identities must carry identical snapshots, with distinct leading and trailing wheelsets.", nameof(attachments));
 
         var samples = new BogieCornerSuspensionLoadSet.CornerSample[4];
         for (var index = 0; index < ordered.Length; index++)
