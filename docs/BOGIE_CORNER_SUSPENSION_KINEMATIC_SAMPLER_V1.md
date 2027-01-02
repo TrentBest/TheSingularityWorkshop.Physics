@@ -39,3 +39,18 @@ This is a kinematic measurement adapter, not a force or motion solver. It does n
 The sampler does not detect wheel/rail contact, calculate normal loads, solve pitch/roll, couple left/right elements, model anti-roll bars, integrate sprung or unsprung bodies, enforce travel hard stops, or decide derailment. Compression may be outside the spring definition's travel; the downstream spring/damper evaluator applies its declared clamp and reports the travel-limit state.
 
 The caller remains responsible for ensuring that body snapshots and attachment geometry describe the same achieved simulation instant and physical assembly. A successful sample is not evidence of dynamic equilibrium or a stable coupled suspension simulation.
+
+
+## Stateless kinematics-to-load pipeline
+
+`BogieCornerSuspensionPipeline.Evaluate` composes the sampler and load-set
+evaluator for one achieved logical instant. Its result carries the common step,
+elapsed time, track frame, complete kinematic sample, and four-corner force
+accounting. It preserves the sampler's deterministic corner ordering and the
+load set's per-corner, axle, side, and total support results.
+
+This is a convenience/orchestration boundary only. It does not advance body
+state, re-sample geometry after force evaluation, iterate a suspension/contact
+feedback loop, calculate wheel/rail loads, or establish dynamic equilibrium.
+Callers remain responsible for timestep sequencing and for supplying achieved
+snapshots and attachment geometry from the same physical assembly.
