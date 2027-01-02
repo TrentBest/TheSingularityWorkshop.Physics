@@ -101,9 +101,12 @@ public sealed class FixedSurfaceContactImpulseResolverTests
                 new Quaterniond(Math.Cos(0.31d), 0d, 0d, Math.Sin(0.31d))),
             new Vector3d(-2d, -4d, 0.5d),
             new Vector3d(0.2d, 0.1d, -0.3d), 4, 0.4d);
+        var contactPoint = new Vector3d(0.1d, 0.8d, 0.6d);
+        var contactOffset = contactPoint - body.Pose.Position;
+        var observedPointVelocity = body.LinearVelocity + body.AngularVelocity.Cross(contactOffset);
         var contact = new ContactObservation("ground-contact", "ground", body.BodyId,
-            new Vector3d(0.1d, 0.8d, 0.6d), new Vector3d(1d, 0d, 0d),
-            body.LinearVelocity, -0.01d, true, body.StepIndex, body.ElapsedTime);
+            contactPoint, new Vector3d(1d, 0d, 0d),
+            observedPointVelocity, -0.01d, true, body.StepIndex, body.ElapsedTime);
         var inertia = new SymmetricInertiaTensor(2d, 3d, 5d, 0.2d, 0.1d, -0.15d);
 
         var result = FixedSurfaceContactImpulseResolver.Resolve(
@@ -114,6 +117,25 @@ public sealed class FixedSurfaceContactImpulseResolverTests
         Assert.That(Vector3d.Distance(result.Body!.Value.AngularVelocity, body.AngularVelocity),
             Is.GreaterThan(1e-8));
         Assert.That(result.Residual, Is.LessThan(1e-8));
+
+        // The body's angular-momentum change must equal r x J. The fixed
+        // environment receives the opposite angular impulse, so the pair balances.
+        var orientation = body.Pose.Orientation.Normalized();
+        var initialAngularMomentum = orientation.Rotate(
+            inertia.Multiply(orientation.Conjugate().Rotate(body.AngularVelocity)));
+        var achievedAngularMomentum = orientation.Rotate(
+            inertia.Multiply(orientation.Conjugate().Rotate(result.Body.Value.AngularVelocity)));
+        var bodyAngularImpulse = achievedAngularMomentum - initialAngularMomentum;
+        var expectedBodyAngularImpulse = contactOffset.Cross(result.ImpulseOnBodyNewtonSeconds);
+        var environmentAngularImpulse = contactOffset.Cross(result.ReactionOnSurfaceNewtonSeconds);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Vector3d.Distance(bodyAngularImpulse, expectedBodyAngularImpulse),
+                Is.LessThan(1e-9));
+            Assert.That(Vector3d.Distance(bodyAngularImpulse + environmentAngularImpulse, Vector3d.Zero),
+                Is.LessThan(1e-9));
+        });
     }
 
     [Test]
@@ -193,6 +215,21 @@ public sealed class FixedSurfaceContactImpulseResolverTests
         Assert.Throws<ArgumentException>(() =>
             FixedSurfaceContactImpulseResolver.Resolve(
                 Contact(body), "another-ground", body, 2d, Inertia(), Friction(0.8d, 0.5d)));
+    }
+
+
+    [Test]
+    public void Resolve_RejectsContactVelocityThatDisagreesWithBodyKinematics()
+    {
+        var body = new RigidBodyState("truck", new Pose3d(Vector3d.Zero, Quaterniond.Identity),
+            new Vector3d(-2d, 0d, 0d), new Vector3d(0d, 0d, 1d), 4, 0.4d);
+        var contact = new ContactObservation("ground-contact", "ground", body.BodyId,
+            new Vector3d(0d, 1d, 0d), new Vector3d(1d, 0d, 0d),
+            body.LinearVelocity, -0.01d, true, body.StepIndex, body.ElapsedTime);
+
+        Assert.Throws<ArgumentException>(() =>
+            FixedSurfaceContactImpulseResolver.Resolve(
+                contact, "ground", body, 2d, Inertia(), Friction(0.8d, 0.5d)));
     }
 
     private static ContactObservation Contact(RigidBodyState body) =>
