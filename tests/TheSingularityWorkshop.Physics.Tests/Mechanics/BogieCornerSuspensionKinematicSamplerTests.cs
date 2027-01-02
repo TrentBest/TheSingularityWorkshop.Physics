@@ -141,6 +141,19 @@ public sealed class BogieCornerSuspensionKinematicSamplerTests
     }
 
     [Test]
+    public void Sample_ReportsDerivedVectorOverflowAsArithmeticException()
+    {
+        var sprung = Body("bogie:body", new Vector3d(double.MaxValue, 0d, 0d));
+        var leading = Body("wheelset:leading", Vector3d.Zero);
+        var trailing = Body("wheelset:trailing", Vector3d.Zero);
+        var attachments = Attachments(sprung, leading, trailing,
+            new Vector3d(double.MaxValue, 0d, 0d));
+
+        Assert.Throws<ArithmeticException>(() =>
+            BogieCornerSuspensionKinematicSampler.Sample(attachments, Frame()));
+    }
+
+    [Test]
     public void Sample_RejectsMismatchedWheelsetTopologyAndBodyIdentity()
     {
         var sprung = Body("bogie:body", new Vector3d(0d, 0d, 1d));
