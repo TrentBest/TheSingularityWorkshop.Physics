@@ -292,3 +292,31 @@ integration, solve pitch/roll, update articulation constraints, or perform
 wheel/rail contact response. Callers own fixed-step sequencing and must provide
 new synchronized body snapshots for the next evaluation. See
 [Four-Corner Bogie Suspension Kinematic Sampling V1](BOGIE_CORNER_SUSPENSION_KINEMATIC_SAMPLER_V1.md).
+
+
+## Single dynamic body against an explicitly fixed surface
+
+`FixedSurfaceContactSpaceEffectiveMassMatrix` constructs the three-axis
+contact-space effective inverse-mass operator for one dynamic rigid body and an
+immovable surface. Only the dynamic body's finite positive mass and body-frame
+inertia contribute; the fixed surface contributes exactly zero inverse mass and
+zero rotational response. The normal is oriented from the fixed surface toward
+the dynamic body.
+
+`FixedSurfaceContactImpulseResolver` consumes an already-established
+`ContactObservation` whose BodyA identity is the fixed surface and BodyB is
+the dynamic body. It solves coupled normal/tangent Coulomb response with explicit
+restitution and provenance-bearing static/dynamic friction. A successful result
+publishes the achieved immutable dynamic-body snapshot, contact-point velocity
+evidence, world impulse on the body, and the equal/opposite reaction impulse on
+the fixed surface. Inactive, separated, and non-closing contacts publish no
+body state; a non-converged friction solve likewise publishes no partial state.
+
+This is an isolated single-contact response primitive. It does not detect
+geometry, represent moving or deformable surfaces, solve contact manifolds,
+integrate the body, or provide tire/terrain, suspension, wheelset, or vehicle
+dynamics. The existing two-dynamic-body `CoupledContactImpulseResolver`
+contract is unchanged. Focused tests cover the one-body central effective mass,
+off-centre matrix inversion, central impact, restitution, and separating-contact
+no-impulse behavior. These are initial analytical fixtures, not a claim of
+full contact-mechanics validation or empirical material calibration.
