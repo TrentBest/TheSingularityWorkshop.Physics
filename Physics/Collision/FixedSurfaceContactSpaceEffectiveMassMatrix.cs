@@ -17,14 +17,23 @@ namespace TheSingularityWorkshop.Physics.Collision;
 /// </remarks>
 public sealed class FixedSurfaceContactSpaceEffectiveMassMatrix
 {
+    /// <summary>Unit contact normal from the fixed surface toward the dynamic body.</summary>
     public Vector3d Normal { get; }
+    /// <summary>First deterministic unit tangent axis.</summary>
     public Vector3d Tangent1 { get; }
+    /// <summary>Second deterministic unit tangent axis.</summary>
     public Vector3d Tangent2 { get; }
+    /// <summary>Normal-normal effective inverse-mass coefficient.</summary>
     public double K00 { get; }
+    /// <summary>Normal/tangent-1 effective inverse-mass coefficient.</summary>
     public double K01 { get; }
+    /// <summary>Normal/tangent-2 effective inverse-mass coefficient.</summary>
     public double K02 { get; }
+    /// <summary>Tangent-1/tangent-1 effective inverse-mass coefficient.</summary>
     public double K11 { get; }
+    /// <summary>Tangent-1/tangent-2 effective inverse-mass coefficient.</summary>
     public double K12 { get; }
+    /// <summary>Tangent-2/tangent-2 effective inverse-mass coefficient.</summary>
     public double K22 { get; }
 
     private FixedSurfaceContactSpaceEffectiveMassMatrix(
