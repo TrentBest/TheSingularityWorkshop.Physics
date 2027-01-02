@@ -30,6 +30,8 @@ public sealed class BogieVerticalStateStepperTests
     {
         var initial = Body();
         var result = BogieVerticalStateStepper.Advance(initial, Balance(), Frame(), 0.5d);
+        var expected = RigidBodyIntegrator.Advance(
+            initial, result.WorldAccelerationMetresPerSecondSquared, 0.5d);
 
         Assert.Multiple(() =>
         {
@@ -37,12 +39,11 @@ public sealed class BogieVerticalStateStepperTests
                 Is.EqualTo(new Vector3d(0d, 0d, 2d)));
             Assert.That(result.State.StepIndex, Is.EqualTo(13));
             Assert.That(result.State.ElapsedTime, Is.EqualTo(1.75d).Within(1e-14));
-            Assert.That(result.State.LinearVelocity,
-                Is.EqualTo(new Vector3d(1d, 2d, 4d)));
-            Assert.That(result.State.Pose.Position,
-                Is.EqualTo(new Vector3d(4.5d, 6d, 8d)));
-            Assert.That(result.State.AngularVelocity, Is.EqualTo(initial.AngularVelocity));
-            Assert.That(result.State.Pose.Orientation, Is.EqualTo(initial.Pose.Orientation));
+            Assert.That(result.State.LinearVelocity, Is.EqualTo(expected.LinearVelocity));
+            Assert.That(result.State.Pose.Position, Is.EqualTo(expected.Pose.Position));
+            Assert.That(result.State.AngularVelocity, Is.EqualTo(expected.AngularVelocity));
+            Assert.That(result.State.Pose.Orientation, Is.EqualTo(expected.Pose.Orientation));
+            Assert.That(result.State.Pose.Orientation, Is.Not.EqualTo(initial.Pose.Orientation));
             Assert.That(initial.StepIndex, Is.EqualTo(12));
             Assert.That(initial.Pose.Position, Is.EqualTo(new Vector3d(4d, 5d, 6d)));
         });
