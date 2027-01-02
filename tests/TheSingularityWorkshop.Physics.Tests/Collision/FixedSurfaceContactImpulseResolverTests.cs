@@ -254,6 +254,22 @@ public sealed class FixedSurfaceContactImpulseResolverTests
     }
 
 
+
+    [Test]
+    public void Resolve_RejectsBodyAndContactFromDifferentLogicalSteps()
+    {
+        var body = new RigidBodyState("truck",
+            new Pose3d(Vector3d.Zero, Quaterniond.Identity),
+            new Vector3d(-2d, 0d, 0d), Vector3d.Zero, 4, 0.4d);
+        var contact = new ContactObservation("ground-contact", "ground", body.BodyId,
+            Vector3d.Zero, new Vector3d(1d, 0d, 0d), body.LinearVelocity,
+            -0.01d, true, body.StepIndex - 1, body.ElapsedTime);
+
+        Assert.Throws<ArgumentException>(() =>
+            FixedSurfaceContactImpulseResolver.Resolve(
+                contact, "ground", body, 2d, Inertia(), Friction(0.8d, 0.5d)));
+    }
+
     [Test]
     public void Resolve_RejectsInvalidMassAndRestitution()
     {
