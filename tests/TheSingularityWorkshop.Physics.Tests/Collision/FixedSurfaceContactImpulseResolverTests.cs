@@ -133,6 +133,68 @@ public sealed class FixedSurfaceContactImpulseResolverTests
         });
     }
 
+
+    [Test]
+    public void Resolve_InactiveAndSeparatedContactsPublishNoImpulse()
+    {
+        var body = Body(new Vector3d(-2d, 0d, 0d));
+        var active = Contact(body);
+        var inactive = new ContactObservation(active.ContactId, active.BodyAId, active.BodyBId,
+            active.Point, active.NormalFromAToB, active.RelativeVelocity,
+            active.SignedSeparation, false, active.StepIndex, active.ElapsedTime);
+        var separated = new ContactObservation(active.ContactId, active.BodyAId, active.BodyBId,
+            active.Point, active.NormalFromAToB, active.RelativeVelocity,
+            0.001d, true, active.StepIndex, active.ElapsedTime);
+
+        var first = FixedSurfaceContactImpulseResolver.Resolve(
+            inactive, "ground", body, 2d, Inertia(), Friction(0.8d, 0.5d));
+        var second = FixedSurfaceContactImpulseResolver.Resolve(
+            separated, "ground", body, 2d, Inertia(), Friction(0.8d, 0.5d));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(first.Status, Is.EqualTo(FixedSurfaceContactSolveStatus.NoImpulse));
+            Assert.That(second.Status, Is.EqualTo(FixedSurfaceContactSolveStatus.NoImpulse));
+            Assert.That(first.Body, Is.Null);
+            Assert.That(second.Body, Is.Null);
+            Assert.That(first.ImpulseCoordinatesNewtonSeconds, Is.EqualTo(Vector3d.Zero));
+            Assert.That(second.ImpulseCoordinatesNewtonSeconds, Is.EqualTo(Vector3d.Zero));
+        });
+    }
+
+    [Test]
+    public void Resolve_RepeatedInput_IsDeterministic()
+    {
+        var body = Body(new Vector3d(-2d, -4d, 0d));
+        var contact = Contact(body);
+        var friction = Friction(0.5d, 0.25d);
+
+        var first = FixedSurfaceContactImpulseResolver.Resolve(
+            contact, "ground", body, 2d, Inertia(), friction);
+        var second = FixedSurfaceContactImpulseResolver.Resolve(
+            contact, "ground", body, 2d, Inertia(), friction);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(second.Status, Is.EqualTo(first.Status));
+            Assert.That(second.FrictionRegime, Is.EqualTo(first.FrictionRegime));
+            Assert.That(second.Iterations, Is.EqualTo(first.Iterations));
+            Assert.That(second.Residual, Is.EqualTo(first.Residual));
+            Assert.That(second.ImpulseCoordinatesNewtonSeconds, Is.EqualTo(first.ImpulseCoordinatesNewtonSeconds));
+            Assert.That(second.Body, Is.EqualTo(first.Body));
+            Assert.That(second.ReactionOnSurfaceNewtonSeconds, Is.EqualTo(first.ReactionOnSurfaceNewtonSeconds));
+        });
+    }
+
+    [Test]
+    public void Resolve_RejectsMismatchedFixedSurfaceIdentity()
+    {
+        var body = Body(new Vector3d(-2d, 0d, 0d));
+        Assert.Throws<ArgumentException>(() =>
+            FixedSurfaceContactImpulseResolver.Resolve(
+                Contact(body), "another-ground", body, 2d, Inertia(), Friction(0.8d, 0.5d)));
+    }
+
     private static ContactObservation Contact(RigidBodyState body) =>
         new("ground-contact", "ground", body.BodyId, Vector3d.Zero,
             new Vector3d(1d, 0d, 0d), body.LinearVelocity,
