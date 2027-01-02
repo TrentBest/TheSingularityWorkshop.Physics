@@ -75,7 +75,8 @@ public sealed class BogieCornerSuspensionKinematicSamplerTests
         });
 
         var forceSet = BogieCornerSuspensionLoadSet.Evaluate(result.CornerSamples);
-        Assert.That(forceSet.TotalBogieSupportNewtons, Is.EqualTo(4d * (100d + 20000d * 0.1d)));
+        Assert.That(forceSet.TotalBogieSupportNewtons,
+            Is.EqualTo(4d * (100d + 20000d * 0.1d)).Within(1e-9));
     }
 
     [Test]
