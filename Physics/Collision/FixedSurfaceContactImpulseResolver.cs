@@ -7,16 +7,22 @@ namespace TheSingularityWorkshop.Physics.Collision;
 /// <summary>Outcome classification for a single dynamic body contacting a fixed surface.</summary>
 public enum FixedSurfaceContactSolveStatus
 {
+    /// <summary>A resolved immutable dynamic-body snapshot is available.</summary>
     Success,
+    /// <summary>The contact was inactive, separated, or not closing.</summary>
     NoImpulse,
+    /// <summary>The bounded dynamic-friction iteration did not converge.</summary>
     NonConverged
 }
 
 /// <summary>Friction regime selected by a fixed-surface contact solve.</summary>
 public enum FixedSurfaceContactFrictionRegime
 {
+    /// <summary>No impulse was applied.</summary>
     None,
+    /// <summary>The unconstrained sticking impulse lies inside the static Coulomb cone.</summary>
     Static,
+    /// <summary>The maximum-dissipation impulse lies on the dynamic Coulomb cone.</summary>
     Dynamic
 }
 
@@ -51,7 +57,9 @@ public static class FixedSurfaceContactImpulseResolver
         MaterialPropertyDefinition StaticCoefficientEvidence,
         MaterialPropertyDefinition DynamicCoefficientEvidence)
     {
+        /// <summary>Gets the stable identity of the friction material.</summary>
         public string MaterialId => StaticCoefficientEvidence.MaterialId;
+        /// <summary>Gets whether an achieved body snapshot is available.</summary>
         public bool IsSuccess => Status == FixedSurfaceContactSolveStatus.Success;
     }
 
