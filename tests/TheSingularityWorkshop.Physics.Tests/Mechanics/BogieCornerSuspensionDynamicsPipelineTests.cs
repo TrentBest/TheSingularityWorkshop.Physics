@@ -48,8 +48,10 @@ public sealed class BogieCornerSuspensionDynamicsPipelineTests
             Assert.That(result.ForceBalance.NetVerticalForceNewtons, Is.EqualTo(-1410d));
             Assert.That(result.ForceBalance.VerticalAccelerationMetresPerSecondSquared,
                 Is.EqualTo(-1.41d).Within(1e-12));
-            Assert.That(result.StateStep.WorldAccelerationMetresPerSecondSquared,
-                Is.EqualTo(new Vector3d(0d, 0d, -1.41d)).Using(Vector3dComparer.Instance));
+            Assert.That(result.StateStep.WorldAccelerationMetresPerSecondSquared.X, Is.Zero);
+            Assert.That(result.StateStep.WorldAccelerationMetresPerSecondSquared.Y, Is.Zero);
+            Assert.That(result.StateStep.WorldAccelerationMetresPerSecondSquared.Z,
+                Is.EqualTo(-1.41d).Within(1e-12));
             Assert.That(result.StateStep.State.StepIndex, Is.EqualTo(13));
             Assert.That(result.StateStep.State.ElapsedTime, Is.EqualTo(1.3d).Within(1e-12));
             Assert.That(result.StateStep.State.LinearVelocity.Z, Is.EqualTo(-0.141d).Within(1e-12));
